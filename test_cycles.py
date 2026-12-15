@@ -1,6 +1,8 @@
 """Check the cycle criteria against the original integer factorization of the equation."""
 
-from math import isqrt
+from collections import Counter
+from itertools import combinations
+from math import isqrt, prod
 import unittest
 
 from search import solutions_at
@@ -47,7 +49,49 @@ def index_six(p, q, h, a):
     return by_divisors, by_primes
 
 
+def fails_at_31(primes):
+    """Failure lists for x = 2m, with primes the factors of m."""
+    images = Counter(pow(r, 5, 31) for r in primes)
+    if set(images) <= {1, 5, 25}:
+        return True
+    if set(images) <= {1, 6, 26} and max(images[6], images[26]) <= 1:
+        return True
+    remaining = Counter(r % 31 for r in primes if r % 31 != 1)
+    return any(not (remaining - Counter(row)) for row in (
+        (11, 21, 18), (22, 22, 10), (26, 26, 20), (7, 6, 6),
+        (19, 17, 17), (28, 12, 24), (22, 22, 17, 17),
+    ))
+
+
+def shortest_at_31(primes):
+    """Smallest number of extra prime factors that work, up to three."""
+    for count in range(4):
+        for subset in combinations(primes, count):
+            ds = divisors(2 * prod(subset))
+            if any((u+v) % 31 == 0 or (1+4*u*v) % 31 == 0 for u in ds for v in ds):
+                return count
+    return None
+
+
 class CycleTests(unittest.TestCase):
+    def test_all_even_first_denominators_at_31(self):
+        for p in range(33, 20000, 8):
+            if list(factors(p)) != [p]:
+                continue
+            m = (p+31)//8
+            primes = list(factors(m))
+            direct = any(solutions_at(p, 2*m))
+            self.assertEqual(not fails_at_31(primes), direct, p)
+            self.assertEqual(shortest_at_31(primes) is not None, direct, p)
+
+    def test_sharp_three(self):
+        self.assertTrue(fails_at_31([7, 967]))
+        self.assertIsNone(shortest_at_31([7, 967]))
+        self.assertEqual(shortest_at_31([17, 17, 331]), 3)
+        self.assertFalse(fails_at_31([17, 17, 331]))
+        triples = {(y, z) for y, z, _, _ in solutions_at(765241, 191318)}
+        self.assertIn((8846185960, 10131790840), triples)
+
     def test_index_six(self):
         for q, h, a, primes in (
             (31, 5, 2, [3889, 30241, 65521]),

@@ -37,6 +37,26 @@ At [shift 31](../ErdosStraus/ShiftThirtyOne.lean), h = 5 and a = 2 suffice. The 
 
 With just one factor of 2, p = 54,121 gives x = 13,538 = 2 × 7 × 967. The images 5 and 26 escape both sets, yet the slice fails. The same prime succeeds at x = 13,532. The [certificate](../Certificates/DivisorOrbit.lean) proves the failed slice by checking the complete divisor list. At shift 223, h = 37 and a = 18 suffice. This requires p + 223 to be divisible by 2²⁰.
 
+## The even case at shift 31
+
+Now take **every** prime p > 31 with p ≡ 1 modulo 8 and write x = 2m = (p+31)/4. This includes the six remaining classes modulo 840. [ThreeFactors.lean](../ErdosStraus/ThreeFactors.lean) gives the complete rule. Use the same two tests on the fifth powers as above, now factoring m = x/2. A third way to fail is possible. List the original prime residues modulo 31, strike out all copies of 1, and keep the repetitions. Failure also occurs if this list fits inside any one row below, in any order.
+
+```
+11  21  18
+22  22  10
+26  26  20
+ 7   6   6
+19  17  17
+28  12  24
+22  22  17  17
+```
+
+These three ways exhaust failure. For 54,121 the original residues are 7 and 6, so the fourth row explains the example.
+
+**A short certificate for success.** If x works, there is a product n of at most three prime factors of m, counted with multiplicity, and divisors u, v of 2n with 31 dividing u+v or 1+4uv. The first denominator stays 2m. For p = 765,241, x = 191,318 and m = 17² × 331. Take u = 289 and v = 331. Their sum is 20 × 31. No choice using only two factors works. [Lean checks sharpness](../Certificates/Products.lean) and the triple (191318, 8846185960, 10131790840).
+
+The [paper proof](../output/pdf/divisor-cycles.pdf) treats a general family with a = (h−3)/2, including shift 223 at a = 17. The exact three-factor classification is formalized at 31. [SixthSupport.lean](../ErdosStraus/SixthSupport.lean) separately gives a sufficient condition over the wider range a ≥ 1, h ≤ 3(a+1). At least five images different from 1, with at least one whose cube differs from 1, force success. This applies at 223 as early as a = 12.
+
 ## The earlier one-sided test
 
 [DivisorOrbit.lean](../ErdosStraus/DivisorOrbit.lean) treats powers of p with p^d ≡ −1 modulo q. If a single cycle contains at least d distinct divisor residues of x then the slice succeeds. Starting from 1, it also suffices to have a list of d−1 factors whose product divides x, each a power of p modulo q and each having a power equal to −1. Repetitions count.

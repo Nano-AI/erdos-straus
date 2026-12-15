@@ -12,7 +12,7 @@ namespace ErdosStraus
 open scoped NumberTheorySymbols
 
 /-- A prime in two progressions, chosen larger than N. -/
-private theorem simultaneous_prime {L Q : ℕ} (hl : 0 < L) (hq : 0 < Q)
+theorem simultaneous_prime {L Q : ℕ} (hl : 0 < L) (hq : 0 < Q)
     (co : L.Coprime Q) (N : ℕ) :
     ∃ p : ℕ, p.Prime ∧ N < p ∧ p ≡ 1 [MOD L] ∧ Q ∣ p+1 := by
   obtain ⟨a,h1,h2⟩ := Nat.chineseRemainder co 1 (Q-1)

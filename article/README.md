@@ -6,22 +6,25 @@ We ask how long it can take to find a representation of 4/p with denominators x,
 
 For primes congruent to 1 modulo 840, Lean proves that the limiting fraction with no such index through 5 is **7/12**, even when we require any fixed K disjoint pairs. For every fixed B, almost every prime in this class that passes the B exclusions has the required pairs. This leaves open the possibility of exceptional primes and gives no uniform estimate when B or K grows with the counting limit.
 
-## Companion note on a prescribed first denominator
+## Companion note on divisor cycles and Type I solutions
 
 [Divisor cycles, PDF](../output/pdf/divisor-cycles.pdf) · [LaTeX](divisor-cycles.tex) · [Examples and proof guide](../research/orbits.md)
 
-The companion note treats a separate question. After choosing x, can we decide whether y and z exist? The cyclic bound and exact short-period criterion are in [CyclicBlock.lean](../ErdosStraus/CyclicBlock.lean). The general classification and its prime-factor version are in [IndexSix.lean](../ErdosStraus/IndexSix.lean) and [IndexSixFactors.lean](../ErdosStraus/IndexSixFactors.lean). The [two specializations](../ErdosStraus/ShiftThirtyOne.lean) and [certificates](../Certificates/DivisorOrbit.lean) cover shifts 31 and 223 and the limitation when x has only one factor of 2.
+The first part asks when a chosen x extends to a solution. The cyclic bound and exact short-period criterion are in [CyclicBlock.lean](../ErdosStraus/CyclicBlock.lean). The general classification and its prime-factor version are in [IndexSix.lean](../ErdosStraus/IndexSix.lean) and [IndexSixFactors.lean](../ErdosStraus/IndexSixFactors.lean). The [two specializations](../ErdosStraus/ShiftThirtyOne.lean) and [certificates](../Certificates/DivisorOrbit.lean) cover shifts 31 and 223 and the limitation of the two-list test when x has only one factor of 2. [ThreeFactors.lean](../ErdosStraus/ThreeFactors.lean) supplies the exact rule for all even x at shift 31. The general result one power of 2 below the short-cycle threshold is a paper proof.
+
+The second part compares different first denominators. [A descent](../ErdosStraus/NoSwap.lean) gives [a unique integer for each Type I solution](../ErdosStraus/ProductTriple.lean) and [the prime density for a fixed integer](../ErdosStraus/ProductDensity.lean). [ProductFirst.lean](../ErdosStraus/ProductFirst.lean) forces the first success through the product alone. The simultaneous first success in Section 14 is a paper argument. The [guide](../research/products.md) derives the [two tests](../ErdosStraus/Adjacent.lean), explains why the first success can be arbitrarily late and describes [the exact density for fixed patterns](../ErdosStraus/AdjacentDensity.lean). [Certificates/Products.lean](../Certificates/Products.lean) checks the sharp example at 765,241, the fraction 1/6 and the axiom dependencies. [test_products.py](../test_products.py) compares the implementation with independent searches.
 
 ## Rebuild
 
-Run these commands from the repository root with the pinned Lean and Mathlib 4.36.0 toolchain, Python 3.9 or later, and a full TeX Live distribution. The PDF was compiled with pdfLaTeX and latexmk on TeX Live 2026. On a fresh checkout, `lake exe cache get` fetches Mathlib's precompiled dependencies.
+Run these commands from the repository root with the pinned Lean and Mathlib 4.36.0 toolchain, Python 3.9 or later, and a full TeX Live distribution. The PDFs were compiled with pdfLaTeX and latexmk on TeX Live 2026. On a fresh checkout, `lake exe cache get` fetches Mathlib's precompiled dependencies.
 
 ```sh
 lake build
 lake env lean Certificates/Article.lean
 lake env lean Certificates/PairedCheck.lean
 lake env lean Certificates/DivisorOrbit.lean
-python3 -B -m unittest -v test_article test_cycles
+lake env lean Certificates/Products.lean
+python3 -B -m unittest -v test_article test_cycles test_products
 mkdir -p tmp/latex output/pdf
 latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
   -outdir=tmp/latex article/paired-primes.tex

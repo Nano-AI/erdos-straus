@@ -8,11 +8,25 @@ For each integer `n ≥ 2`, can we find **three** positive integers `x, y, z` sa
 
 We use the [Elsholtz–Tao formulation](https://arxiv.org/abs/1107.1010), which allows repeats. For example, `4/2 = 1/1 + 1/2 + 1/2`. The [historical paper](https://users.renyi.hu/~p_erdos/1950-02.pdf#page=4) asks for **at most three distinct** unit fractions when `n > 4` on printed page 195 (PDF page 4). Check the convention before comparing results.
 
+## What remains to prove
+
+[Research note (PDF)](output/pdf/divisor-cycles.pdf) · [Worked examples](research/products.md) · [Lean equivalence](ErdosStraus/Adjacent.lean) · [Checks](article/README.md)
+
+**The conjecture remains open in this project.** For each prime p in the six remaining residue classes modulo 840, it suffices to find one integer s with 0 < 2s < p where either of two divisor tests works. One uses 4s−1 and the other uses 4s. Lean proves both directions, including the reduction from all integers to these primes.
+
+We can also prescribe a long delay. For every T with 4T−1 prime and greater than 7, infinitely many primes p ≡ 1 modulo 840 first pass either test at exactly T. These primes have solutions. This rules out a fixed cutoff for these two tests. The missing step is to force a hit somewhere in the allowed range for *every* remaining prime.
+
+[Either test can be the first to succeed](research/products.md#when-the-product-succeeds-first), at arbitrarily large steps. In fact, [every finite pattern](ErdosStraus/AdjacentDensity.lean) of the two tests through B seen at a prime p > 4B congruent to 1 modulo 840 recurs on a positive proportion of primes. This remains true with any fixed number of later disjoint pairs of solutions.
+
+For a prime p ≡ 1 modulo 4, consider the increasing solutions where exactly one denominator is divisible by p. A [separate Lean proof](ErdosStraus/ProductTriple.lean) gives each such solution a unique positive integer d. It also recovers the solution uniquely from an admissible d. This makes it possible to count such solutions without double counting different choices of the first denominator.
+
 ## An exact test for one first denominator
 
 [Read the cycle note](output/pdf/divisor-cycles.pdf) · [LaTeX](article/divisor-cycles.tex) · [General proof](ErdosStraus/IndexSix.lean) · [Prime-factor version](ErdosStraus/IndexSixFactors.lean)
 
-For a prime p greater than 31 with p ≡ 1 modulo 16, set m = (p+31)/16 and x = 4m. Factor m and raise each prime factor to the fifth power modulo 31, counting repetitions. This x **fails** to extend to an ordered solution exactly when one of the following holds.
+For every prime p > 31 congruent to 1 modulo 8, write x = (p+31)/4 = 2m. If this x works, [at most three prime factors of m](ErdosStraus/ThreeFactors.lean), counted with multiplicity, suffice to certify it alongside the fixed 2. At [p = 765,241](Certificates/Products.lean) all three are necessary. The [complete failure rule](research/orbits.md#the-even-case-at-shift-31) includes seven extra lists when x has only one factor of 2.
+
+For the simpler case p ≡ 1 modulo 16, redefine m = (p+31)/16 and x = 4m. Factor m and raise each prime factor to the fifth power modulo 31, counting repetitions. This x **fails** to extend to an ordered solution exactly when one of the following holds.
 
 * Every value lies in {1, 5, 25}.
 * Every value lies in {1, 6, 26}, with at most one 6 and at most one 26.

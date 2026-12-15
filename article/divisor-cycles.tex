@@ -8,6 +8,7 @@
 \usepackage[scaled=0.89]{sourcesans}
 \usepackage[scaled=0.90]{zi4}
 \usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage{tikz}
 \usepackage[unicode,colorlinks]{hyperref}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
@@ -16,13 +17,13 @@
 \definecolor{accent}{HTML}{006962}
 \definecolor{muted}{HTML}{50666D}
 \definecolor{hairline}{HTML}{B3C9C6}
-\hypersetup{allcolors=accent,pdftitle={Divisor cycles and an index-six criterion in the Erdős--Straus equation},
-  pdfauthor={\ArticleAuthor},pdfsubject={An exact criterion for a fixed first denominator}}
+\hypersetup{allcolors=accent,pdftitle={Divisor cycles and Type I solutions in the Erdős--Straus equation},
+  pdfauthor={\ArticleAuthor},pdfsubject={Index-six criteria, an integer parameter for Type I solutions and prime densities}}
 \newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
 \newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Divisor cycles and an index-six criterion\fi}}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Divisor cycles and Type I solutions\fi}}
 \fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
 \fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Lean 4.36.0}}
 \fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
@@ -38,6 +39,7 @@
 \newcommand{\D}{\mathcal{D}}
 \newcommand{\Q}{\mathcal{Q}}
 \newcommand{\E}{\mathcal{E}}
+\newcommand{\Test}{\mathsf{W}}
 \setlength{\parindent}{1.18em}
 \setlength{\parskip}{1.5pt}
 \setlength{\emergencystretch}{1em}
@@ -50,12 +52,12 @@
 \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
 \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
 \noindent{\fontsize{21.2}{25}\selectfont\bfseries
-Divisor cycles and an index-six criterion\\
+Divisor cycles and Type I solutions\\
 in the Erd\H{o}s--Straus equation\par}
 \ifx\ArticleAuthor\empty\else\smallskip\noindent\textit{\ArticleAuthor}\par\fi
 \medskip
 \begin{quotation}\small\noindent
-\lead{Abstract.} We ask when a prescribed first denominator $x$ extends to a strictly increasing triple representing $4/p$. With $q=4x-p$, we count divisor residues and their negatives along a cycle of multiplication modulo $q$. Once both sets are nonempty, a repeated factor forces them to grow until they meet. When $2$ has odd order $h$ and index six modulo a prime $q$, we obtain an exact test on the prime factors of $m$ in $x=2^a m$, provided $2a+1\ge h$. We give explicit instances at $q=31$ and $223$ and show why one fewer factor of $2$ can invalidate the test at $31$. We formalize the criteria in Lean.
+\lead{Abstract.} For primes $p>q=4x-p>2$, we ask when $x=2^a m$ begins a strictly increasing triple representing $4/p$. Suppose $2$ has odd order $h$ and index six modulo $q$. For $h\le 2a+1$, two sets of sixth roots of unity describe all failures. At $h=2a+3$, a cycle of length $2h$ yields six additional lists of prime residues and, only at $q=31$, a seventh. In this case three prime factors of $m$ suffice to witness any success. For primes $p\equiv1\pmod4$ we also parametrize Type~I triples by a single integer and compute the prime density for each parameter.
 \end{quotation}
 
 \section{A criterion for a fixed first denominator}
@@ -136,6 +138,10 @@ Suppose $r$ is prime, $px=r^aM$ and $h\le2a+1$. The slice succeeds if and only i
 Two nonempty sets violate~\eqref{eq:capacity}. In the other direction, write the opposite divisors of $px$ as $r^i u$ and $r^j v$, where $u,v\mid M$ and $0\le i,j\le a$. Then $u$ and $-v$ belong to the same cycle, since multiplication by $r$ is invertible.
 \end{proof}
 
+\smallskip
+\noindent\lead{What the bound measures.}
+The two signs need only appear somewhere in a common cycle. Even when $-1\notin\langle r\rangle$, a second divisor of $M$ can supply the missing sign. Section~5 gives an example at a composite shift.
+
 \newpage
 \section{The six classes of powers of two}
 \begin{proof}[Proof of Theorem~\ref{thm:six}]
@@ -186,36 +192,446 @@ In each row $h$ is prime, $2^h\equiv1\pmod q$ and $2\not\equiv1\pmod q$, so the 
 The cycle argument also works at composite shifts. Take $p=2689$, $q=15$ and $x=676$. Then $px=2^2\cdot454\,441$, and the cycle of $1$ is $\{1,2,4,8\}$. It contains $1$ and $-13\equiv2$, with $13\mid454\,441$. The opposite divisors $13,2$ give $(x,y,z)=(676,139\,828,908\,882)$ by~\eqref{eq:recover}.
 
 \newpage
-\section{The boundary at shift 31}
-The fifth-power map modulo $31$ gives
+\section{Removing one factor of two}\label{sec:boundary}
+Retain the hypotheses on $q,h$ and the notation $\chi,H,T$ from Sections 1 and 4, but now take
 \[
- \Q=\{1,5,25\},\qquad \E=\{1,6,26\}.
+ h=2a+3\ge5,\qquad x=2^a m,\qquad \kappa=a+1,\qquad D=\D_q(m).
 \]
-The element $6$ belongs to $\E$, but $6^2\equiv5$ does not. Two examples distinguish the information contained in these sets from the number of times we may multiply by $2$.
+All labels below belong to $\mathbb Z/h\mathbb Z$. Thus $2\kappa\equiv-1\pmod h$. Choose $g$ with $\chi(g)$ a nonidentity cube root of unity. For each label $i$ put
+\begin{equation}\label{eq:labels}
+ A_i=g2^i,\qquad B_i=g^{-1}2^{\kappa-i},\qquad
+ Q_i=\{A_i,B_i\},\qquad E_i=\{-A_i,-B_i\}.
+\end{equation}
+Together with $H$ and $-H$, these pairs partition $\mathbb F_q^\times$. We mark $Q_i$ or $E_i$ when it meets $D$. The $Q_i$ map under $\chi$ into $\Q\setminus\{1\}$, and the $E_i$ into $\E\setminus\{1\}$.
 
-\smallskip\noindent\lead{Two factors of $2$.}
-For $p=65\,521$ we have $x=16\,388=4\cdot4097$ and $4097=17\cdot241$. Since $17^5\equiv26$ and $4097^5\equiv25\pmod{31}$, the set $T$ escapes both $\Q$ and $\E$. Theorem~\ref{thm:six} gives a solution. For example, $u=17$, $v=4097$ satisfy the second test of~\eqref{eq:two}. Taking $A=pv$ and $B=x/u$ in~\eqref{eq:recover} gives
+\begin{thm}[Cycle of allowed pairs]\label{thm:cycle}
+The slice fails if and only if $D\cap(-H)=\varnothing$ and every marked $Q_i$ and marked $E_j$ satisfy
+\begin{equation}\label{eq:adj}
+ i-j\equiv\pm\kappa\pmod h.
+\end{equation}
+The allowed pairs form one cycle on $2h$ vertices. If both sides are marked on failure, one side has a single marked vertex and the other has at most its two neighbors.
+\end{thm}
+\begin{proof}
+Write the divisors in~\eqref{eq:two} as $2^u d$ and $2^v e$, with $0\le u,v\le a$ and $d,e\mid m$. Since $v-u$ and $-2-u-v$ range over $[-a,a]$ and $[-2a-2,-2]$, respectively, a solution exists precisely when some $d,e$ satisfy
+\begin{equation}\label{eq:windows}
+ -d/e\in H\setminus\{2^{\kappa},2^{-\kappa}\}
+ \quad\text{or}\quad
+ -de\in H\setminus\{1,2^{-1}\}.
+\end{equation}
+The two omitted pairs are disjoint for $h\ge5$. Hence $d\in-H$ already works with $e=1$.
+
+In the absence of $-H$, the projection~\eqref{eq:images} leaves only pairs $d\in Q_i$, $e\in E_j$. If both use the $A$ entries or both use the $B$ entries, only the signed ratio $-d/e$ belongs to $H$, and it is $2^{\pm(i-j)}$. With opposite entries only the signed product $-de$ belongs to $H$, and it is $2^{\kappa\pm(i-j)}$. In each case both tests fail exactly under~\eqref{eq:adj}, since $2\kappa\equiv-1$.
+
+Every vertex has degree two. Following $Q_i,E_{i+\kappa},Q_{i+2\kappa}$ decreases the $Q$ label by one, giving a single cycle. Two vertices on each side with all four edges would form a cycle of length four, which is impossible.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=2.99cm,y=1.12cm,
+ box/.style={draw=accent,rounded corners=2pt,inner sep=4pt,minimum width=2.53cm,font=\small},
+ leftbox/.style={box,fill=accent!8},rightbox/.style={box,fill=white}]
+ \draw[accent,line width=.8pt] (0,0) rectangle (4,1);
+ \node[leftbox] at (0,1) {$Q_0=\{25,20\}$};
+ \node[rightbox] at (1,1) {$E_2=\{24,26\}$};
+ \node[leftbox] at (2,1) {$Q_4=\{28,9\}$};
+ \node[rightbox] at (3,1) {$E_1=\{12,21\}$};
+ \node[leftbox] at (4,1) {$Q_3=\{14,18\}$};
+ \node[rightbox] at (0,0) {$E_3=\{17,13\}$};
+ \node[leftbox] at (1,0) {$Q_1=\{19,10\}$};
+ \node[rightbox] at (2,0) {$E_4=\{3,22\}$};
+ \node[leftbox] at (3,0) {$Q_2=\{7,5\}$};
+ \node[rightbox] at (4,0) {$E_0=\{6,11\}$};
+\end{tikzpicture}
+\par\smallskip
+\small\lead{Figure 1.} The cycle for $q=31$ and $g=25$. Each edge permits a mixed pair on failure.
+\end{center}
+
+\noindent\lead{Reading the cycle.}
+For $p=54\,121$ and $q=31$ one has $x=13\,538=2\cdot7\cdot967$. The divisor residues of $m=7\cdot967$ are
 \[
- \frac4{65\,521}
-   =\frac1{16\,388}+\frac1{34\,637\,484}+\frac1{9\,645\,301\,003\,947}.
+ D=\{1,7,6,11\}\pmod{31}.
 \]
+The only marks are $Q_2$ and $E_0$. They are adjacent in Figure~1, and no divisor lies in $-H$. This explains the failure even though $7^5\equiv5$ and $967^5\equiv26$, so $T$ escapes both sets in~\eqref{eq:failure}. The same prime has a solution at $q=7$, namely $(13\,532,107\,700\,790,3\,661\,826\,860)$.
 
-\smallskip\noindent\lead{One factor of $2$.}
-For $p=54\,121$ we have $x=13\,538=2\cdot6769$ and $6769=7\cdot967$. Again $T$ escapes both sets, since $967^5\equiv26$ and $7^5\equiv5\pmod{31}$. This time $h=5>2a+1=3$. Put $D=\D_{31}(x)$. The eight divisors of $x$ give
+\newpage
+\section{Three prime factors suffice}\label{sec:three}
+For $n\mid m$, let $\Test(n)$ mean that two divisors of $2^a n$ satisfy~\eqref{eq:two}. The prime $p$, the shift $q$ and the first denominator $x$ stay fixed. Only the supply of divisors changes. Write $\Omega(n)$ for the number of prime factors of $n$, with repetitions, and put $\Omega(1)=0$.
+
+\begin{thm}[Three factors]\label{thm:three}
+Under the hypotheses of Section~\ref{sec:boundary}, the slice succeeds if and only if $\Test(n)$ holds for some $n\mid m$ with $\Omega(n)\le3$.
+\end{thm}
+
+\smallskip\noindent Call a failure \emph{mixed} when both $Q$ and $E$ vertices are marked. The other failures satisfy~\eqref{eq:failure}. To state the classification, let $R$ be the multiset of residues modulo $q$ of prime factors of $m$, with multiplicity, omitting residue $1$. Set
+\begin{equation}\label{eq:constants}
+ g^3=2^\delta,\qquad L=\kappa-\delta,\qquad M=2\kappa-\delta,
+ \qquad s_i=-A_i,\qquad t_i=-B_i .
+\end{equation}
+The label $\delta$ exists because $\chi(g)^3=1$. The multiset $R$ records the residues themselves. A prime with residue $2$ belongs to $R$ even though $\chi(2)=1$.
+
+\begin{thm}[Classification of failures]\label{thm:lists}
+Under the same hypotheses, the slice fails if and only if~\eqref{eq:failure} holds or $R$ is a submultiset of a list below. For each $C=L,M$, take all solutions
+\begin{equation}\label{eq:linear}
+ 3r=C-(\epsilon+\eta)\kappa,\qquad
+ i=r+\epsilon\kappa,\qquad j=r+\eta\kappa,\qquad
+ \epsilon,\eta\in\{-1,1\},\quad \epsilon\le\eta.
+\end{equation}
+Use $(s_i,s_j,A_r)$ for $C=L$ and $(t_i,t_j,B_r)$ for $C=M$. This gives six triples in all. At $q=31$ include the additional list $(17,17,22,22)$.
+\end{thm}
+
+\begin{proof}[Proof of Theorems~\ref{thm:three} and~\ref{thm:lists}]
+Suppose $\Test(n)$ fails for every $n\mid m$ with $\Omega(n)\le3$. We shall deduce the stated list of possibilities and show that each implies failure for $m$. The reverse implication for the small tests follows from divisibility. For any $n\mid m$, the proof of Theorem~\ref{thm:cycle} applies to $\Test(n)$ by replacing $D$ with $\D_q(n)$ in~\eqref{eq:windows}.
+
+\smallskip\noindent\lead{Restricting the prime factors.}
+For each prime factor $\ell$ of $m$ write $\chi(\ell)=\alpha^k$ with $k\in\mathbb Z/6\mathbb Z$, where $\alpha=-\chi(g)$ has order six. The exponents for $s_i,t_i,A_i,B_i$ are $1,-1,-2,2$, respectively. No sum of at most three exponents is $3$ modulo $6$, since such a product would lie in $-H$. If neither $1$ nor $-1$ occurs as an exponent, all exponents are even and $T\subseteq\Q$. Otherwise each of $1,-1$ occurs at most twice. If both occur, neither $2$ nor $-2$ can occur. If only $1$ occurs among the odd exponents, it excludes $2$ and two copies of $-2$. Reversing signs gives the other case.
+
+Assume now that~\eqref{eq:failure} does not hold. If the only nonzero exponents were one copy each of $1$ and $-1$, or a single odd exponent, then $T\subseteq\E$. Thus we can choose either two factors with the same odd exponent or one with an odd exponent and one with a nonzero even exponent. Their divisors mark both sides. In the first case the product supplies the $Q$ mark.
+
+A further prime factor with residue $z\in H\setminus\{1\}$ is impossible. Write $z=2^b$. Multiplication by $z$ shifts the label of any $A$ entry by $b$ and of any $B$ entry by $-b$, preserving its sign. Thus each of the two marks gives a second, distinct vertex on its own side. Failure for these three factors would require all four edges between two vertices on each side, contrary to Theorem~\ref{thm:cycle}.
+
+\newpage
+\noindent\lead{Factors with one odd exponent value.}
+Suppose first that the odd exponents are all $1$. The remaining possibilities for $R$ consist of at most two $s$ entries and at most one $A$ entry. The identities
+\begin{equation}\label{eq:mult}
+ s_i s_j=B_{L-i-j},\qquad t_i t_j=A_{M-i-j},\qquad A_r B_r=2^\kappa
+\end{equation}
+follow from~\eqref{eq:labels} and~\eqref{eq:constants}. The formulas for odd exponent $-1$ are obtained throughout by interchanging $s,t$ and $A,B$ and exchanging $L,M$.
+
+If $s_i,s_j$ occur, put $r=L-i-j$. The marks $E_i,E_j$ must both be adjacent to $Q_r$, giving~\eqref{eq:linear} after relabeling $i,j$ if necessary. Conversely, every such pair extends to the failing triple $(s_i,s_j,A_r)$. In fact $s_i A_r=t_j$, $s_j A_r=t_i$ and $s_i s_j A_r=2^\kappa$. The only marks are $Q_r,E_i,E_j$.
+
+If the list contains $s_i,A_k$, the mark from $s_i A_k$ is $E_{L-i-k}$. Both $E_i$ and $E_{L-i-k}$ must be adjacent to $Q_k$, so this pair too extends to a listed triple. Finally, if $s_i,s_j,A_k$ all occur, then $k=r$. Otherwise $Q_k,Q_r$ are distinct, so all marked $E$ labels coincide by Theorem~\ref{thm:cycle}. In particular $i=j=L-i-k$, forcing $k=L-i-j=r$.
+
+For each $C$, equation~\eqref{eq:linear} has exactly three solutions in $(r,\epsilon,\eta)$. If $3\nmid h$, each of the three sign choices gives one solution. If $3\mid h$, the three right sides run through the residues modulo $3$ because $2\kappa\equiv-1\pmod h$. Exactly one choice then gives three solutions. The pair of labels $i,j$ and the label $r$ recover the unordered signs, so the triples are distinct.
+
+\smallskip\noindent\lead{Factors with both odd exponent values.}
+At most two $s$ and two $t$ entries remain. With only one of each, $T\subseteq\E$. Otherwise take $s_i,s_j,t_k$, interchanging the two families if necessary. Put $r=L-i-j$. The pair $s_i,s_j$ already gives~\eqref{eq:linear} for $C=L$. Since
 \[
-\begin{aligned}
- D &=\{1,2,6,7,11,12,14,22\},\\
- -D &=\{9,17,19,20,24,25,29,30\},\\
- \{-(4v)^{-1}:v\in D\}&=\{9,19,20,21,23,25,26,27\}.
-\end{aligned}
+ s_i s_j t_k=B_r t_k=s_{M-r-k},
 \]
-The first set is disjoint from both others. Lemma~\ref{lem:opposite} therefore rules out this slice. The same prime has a solution at $q=7$, namely $(13\,532,107\,700\,790,3\,661\,826\,860)$.
+both $k$ and $M-r-k$ are neighbors of $r$. Thus for some $\mu,\nu\in\{-1,1\}$,
+\[
+ 3r=M-(\mu+\nu)\kappa,\qquad
+ (\mu+\nu)-(\epsilon+\eta)\equiv1\pmod h,
+\]
+where the second relation uses $M-L=\kappa$ and $\gcd(\kappa,h)=1$. If the repeated entries are $t$'s, one obtains the same two equations for $3r$ with the roles reversed. We assign $\epsilon,\eta$ to the $L$ equation in either case.
 
+The difference is even and lies between $-4$ and $4$. Consequently $h=5$, $q=31$ and the difference is $-4$. At $31$, choose $g=25$ to label the two families, so $\delta=0$ and $\kappa=2$. The $L$ signs are both positive and the $M$ signs both negative. Hence $r=1$, the $s$ entries are $s_3=17$ and the $t$ entries are $t_4=22$. This also fixes a fourth entry, if present, by applying the argument to its triple with the repeated pair. The full list $(17,17,22,22)$ gives the divisor residues
+\[
+ \{1,2,4,10,19,17,22,3,13\}\pmod{31}.
+\]
+These avoid $-H$ and mark only $Q_1,E_3,E_4$, so the list fails.
+
+Deleting entries can only remove divisor residues. Reinstating prime factors congruent to $1$ changes none. Finally,~\eqref{eq:failure} implies failure by the projection~\eqref{eq:images} for every $a$. This proves both results.
+\end{proof}
+
+\newpage
+\section{Exceptional lists at 31 and 223}
+For $q=31$, $h=5$ and $a=1$, take $g=25$. For $q=223$, $h=37$ and $a=17$, take $g=9$, with $9^{37}\equiv183$ and $9^3\equiv2^{21}\pmod{223}$. The table lists the triples from~\eqref{eq:linear}, grouped by $C$ and the sum of the signs. Only $31$ has the additional list $(17,17,22,22)$.
+\begin{center}
+\begin{tabular*}{0.93\linewidth}{@{\extracolsep{\fill}}crrlrl@{}}
+\toprule
+& & \multicolumn{2}{c}{$q=31$} & \multicolumn{2}{c}{$q=223$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$C$ & $\epsilon+\eta$ & $r$ & Residues & $r$ & Residues\\
+\midrule
+$L$ & $-2$ & $2$ & $(6,6,7)$    & $11$ & $(40,40,146)$\\
+    & $ 0$ & $4$ & $(12,24,28)$ & $36$ & $(22,44,116)$\\
+    & $ 2$ & $1$ & $(17,17,19)$ & $24$ & $(158,158,83)$\\
+\addlinespace[2pt]
+$M$ & $-2$ & $1$ & $(22,22,10)$ & $17$ & $(147,147,25)$\\
+    & $ 0$ & $3$ & $(11,21,18)$ & $5$  & $(12,24,43)$\\
+    & $ 2$ & $0$ & $(26,26,20)$ & $30$ & $(184,184,181)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent\lead{Why the extra lists matter.}
+If $p>31$ is a prime congruent to $1$ modulo $8$, then $(p+31)/4$ is even. Thus the column for $31$, together with~\eqref{eq:failure} and the four-entry list, covers every such first denominator.
+\par
+At $31$ the two sets in Theorem~\ref{thm:six} are $\Q=\{1,5,25\}$ and $\E=\{1,6,26\}$. For $p=65\,521$ and $x=16\,388=4\cdot4097$, the fifth powers of $17$ and $4097=17\cdot241$ are $26$ and $25$ modulo $31$. Thus $T$ escapes both sets. The divisors $17,4097$ pass the product test, giving $(16\,388,34\,637\,484,9\,645\,301\,003\,947)$.
+
+The failed example from Figure~1 has $R=(7,6)$, a submultiset of the first triple. Here $x$ has only one factor of $2$.
+
+\smallskip\noindent\lead{Three factors can be necessary.}
+Take $p=765\,241$, $q=31$ and $x=191\,318=2\cdot17^2\cdot331$. Neither $17^2$ nor $17\cdot331$ suffices in Theorem~\ref{thm:three}. The pair $(17,17)$ occurs in the table, and $17,331$ have inverse fifth powers $26,6$, giving $T\subseteq\E$ for this pair. Yet $289+331=20\cdot31$, so~\eqref{eq:recover} gives $(191\,318,8\,846\,185\,960,10\,131\,790\,840)$.
+
+\smallskip\noindent\lead{When $p\equiv1\pmod q$.}
+In a mixed failure this congruence holds precisely when $R$ is a full listed multiset. Indeed $p\equiv2^{a+2}m$, so the condition is $m\equiv2^\kappa\pmod q$. Each full list has product $2^\kappa$. A proper mixed submultiset of a triple omits one entry different from $1$. In the four-entry list a proper mixed submultiset has unequal numbers of $17$ and $22$, so its product has nonidentity image.
+
+\smallskip\noindent\lead{When $3$ divides $h$.}
+At the prime $q=919$ the order is $h=153$. Indeed $2^{153}\equiv1$, $2^{51}\equiv52$ and $2^9\equiv512\pmod{919}$. With $g=5$ we have $g^3\equiv2^{77}$ and $g^{153}\equiv866$. Thus $\kappa=76$, $L=-1$ and $M=75$. In~\eqref{eq:linear} the $L$ triples all have $\epsilon+\eta=2$ and $r=0,51,102$. The $M$ triples all have $\epsilon+\eta=0$ and $r=25,76,127$.
+
+\smallskip\noindent\lead{A wider range for the bound on prime images.}
+Part of the proof works whenever $a\ge1$ and $h\le3(a+1)$, under the same index-six and odd-order hypotheses. The intervals $[-a,a]$ and $[-2a-2,-2]$ then cover all labels modulo $h$. Again a divisor in $-H$ works with $e=1$. The exponent argument on page~\pageref{thm:three} shows that if the slice fails and some prime image lies outside $\Q$, at most four prime factors of $m$, with repetitions, have image different from $1$. For some primitive sixth root $w$ the multiset of these images is contained in
+\[
+ (w,w,w^{-1},w^{-1})\qquad\text{or}\qquad(w,w,-w).
+\]
+This bound already applies at $q=223$ with $a=12$. The six exceptional triples above use the stronger hypothesis $a=17$.
+
+\newpage
+\section{A product determines at most one shift}
+We now vary $x$ at fixed $p$. In the product test in~\eqref{eq:two}, the integer $d=uv$ divides $x^2$. Conversely, any $d\mid x^2$ splits as $uv$ with $u,v\mid x$. A descent shows that different shifts cannot use the same product when $p\equiv1\pmod4$. No hypothesis on the order of $2$ is needed.
+
+\begin{lem}[Divisor collision]\label{lem:collision}
+Let $n\ge2$ and $d\ge1$ be integers. Suppose $q<r$ are positive divisors of $nd+1$ with $r=q+nt$ for some positive integer $t$ satisfying $d\mid t^2$. Then
+\[
+ qr=nd+1,\qquad q\equiv r\equiv1\pmod n.
+\]
+\end{lem}
+\begin{proof}
+Let $g=\gcd(q,r)$ and write $q=ga$, $r=gb$. Since $g\mid nd+1$, we have $\gcd(g,n)=\gcd(g,d)=1$. Thus $g\mid t$. Write $t=gH$, giving $b=a+nH$ and $d\mid H^2$. Set $c=H^2/d$. The least common multiple $gab$ divides $nd+1$, so $nd+1=wab$ with $g\mid w$. Consequently
+\begin{equation}\label{eq:descent}
+ cwa(a+nH)=nH^2+c.
+\end{equation}
+If $wa^2>1$, let $e=H-cwa$. Rearrangement gives $nHe=c(wa^2-1)>0$. As $cwa<H$, this also gives $nHe<Ha$, hence $0<ne<a$. With $a'=a-ne$ we get
+\[
+ cwa'(a'+ne)=cwa^2-ne(H-e)=ne^2+c.
+\]
+Replacing $(a,H)$ by $(a',e)$ preserves~\eqref{eq:descent}, the coefficients $w,c$ and the residue of $a$ modulo $n$. Descent in $a$ ends at $wa^2=1$. Thus $w=1$, the original $a$ is $1$ modulo $n$, and $g=1$ since $g\mid w$. The result follows.
+\end{proof}
+
+\begin{thm}[Uniqueness across shifts]\label{thm:unique}
+Fix positive integers $p\equiv1\pmod4$ and $d$. There is at most one positive integer $x$ satisfying
+\[
+ q=4x-p>0,\qquad d\mid x^2,\qquad q\mid 4d+1.
+\]
+\end{thm}
+\begin{proof}
+Suppose $x<x'$ both work. Put $r=4x'-p$ and $t=x'-x$, so $r=q+4t$. Since $d$ divides both $x^2$ and $(x')^2$, it divides $xx'$ by prime valuations. Hence $d\mid t^2$. Lemma~\ref{lem:collision} with $n=4$ gives $q\equiv1\pmod4$, contradicting $q=4x-p\equiv3\pmod4$.
+\end{proof}
+
+The condition on $p$ matters. For $p=43$ the product $d=6^2$ works at $x=12$ and $x'=18$. The two shifts are $5$ and $29$, and $4d+1=145=5\cdot29$.
+
+\begin{cor}[Distinct residue classes]\label{cor:classes}
+For $d\ge1$ let $s$ be the least positive integer with $d\mid s^2$. The divisors $q\equiv3\pmod4$ of $4d+1$ give pairwise distinct reduced classes $-q$ modulo $4s$. A prime $p\equiv1\pmod4$ with $p>4d+1$ admits the product $d$ at a shift $2<q<p$ if and only if $p$ belongs to one of these classes.
+\end{cor}
+\begin{proof}
+The exponent of a prime $\ell$ in $s$ is $\lceil v_\ell(d)/2\rceil$. Thus each $q$ is coprime to $4s$, and $d\mid x^2$ is equivalent to $s\mid x$. With $4x=p+q$, this gives exactly $p\equiv-q\pmod{4s}$. Distinct $q<r$ in the same class would have $r-q=4t$ with $s\mid t$, hence $d\mid t^2$, contradicting Lemma~\ref{lem:collision}.
+\end{proof}
+
+\newpage
+\section{A single integer for each Type I solution}
+Fix a prime $p\equiv1\pmod4$. A \emph{Type~I} solution has exactly one denominator divisible by $p$, in the terminology of Elsholtz and Tao~\cite{et}. Here we impose $x<y<z$.
+
+\begin{thm}[Product parameter]\label{thm:product}
+The strictly increasing Type~I solutions of~\eqref{eq:es} are in bijection with the positive integers $d$ for which
+\begin{equation}\label{eq:prod}
+ 4x=p+q,\qquad 2<q<p,\qquad d\mid x^2,\qquad q\mid4d+1
+\end{equation}
+for some positive integers $x,q$. For the unique such $x,q$, put $v=(4d+1)/q$. The solution is given by
+\begin{equation}\label{eq:triple}
+ k=\frac{x+pd}{q}=\frac{pv+1}{4},\qquad
+ y=\frac{xk}{d},\qquad z=pk.
+\end{equation}
+\end{thm}
+\begin{proof}
+Given $d$, Theorem~\ref{thm:unique} fixes $x$ and $q$. Write $d=u_1u_2$ with $u_1,u_2\mid x$. Taking $A=pu_2$ and $B=x/u_1$ in~\eqref{eq:recover} gives~\eqref{eq:triple} by substitution. These are strictly ordered since $A>B$ and $q<p$. Since $qk=x+pd$ and $0<x<p$, neither $x$ nor $k$ is divisible by $p$. Thus $dy=xk$ gives $p\nmid y$.
+
+Conversely, take any strictly increasing Type~I solution. Its least denominator satisfies $p/4<x<3p/4$ by~\eqref{eq:es}. In particular $p\nmid x$. Put $q=4x-p$, a positive integer congruent to $3$ modulo $4$. Write the multiple of $p$ as $pk$ and the other denominator as $w$. Clearing fractions gives
+\[
+ (qk-x)w=pxk.
+\]
+Since $p\nmid w$, we have $qk=x+pd$ for a positive integer $d$ and hence $dw=xk$. In particular $w\le xk<pk$, so $w=y$, $pk=z$. As $w>x$, we have $k>d$. Hence
+\[
+ qk=x+pd<p(d+1)\le pk.
+\]
+Now $x^2=x(qk-pd)=d(qw-px)$ and $4qk=p(4d+1)+q$. Since $q<p$ and $p$ is prime, these identities give~\eqref{eq:prod}. The triple recovers $k=z/p$ and $d=xk/y$ uniquely.
+\end{proof}
+
+\section{Counting primes for one product}
+Let $\tau_3(N)$ denote the number of positive divisors of $N$ congruent to $3$ modulo $4$. By Corollary~\ref{cor:classes} and the prime number theorem for arithmetic progressions~\cite{pnt}, the limiting fraction of primes $p\equiv1\pmod4$ admitting the product $d$ is
+\begin{equation}\label{eq:density}
+ \frac{2\tau_3(4d+1)}{\varphi(4s)}.
+\end{equation}
+Each class contributes a fraction $1/\varphi(4s)$ of all primes and lies in the class $1$ modulo $4$, which has density $1/2$ among primes. Removing the finitely many $p\le4d+1$ leaves the limit unchanged.
+
+\smallskip\noindent\lead{Example.}
+Take $d=26$. Then $s=26$, $4d+1=105$ and $\varphi(104)=48$. The four eligible divisors give the following classes, so the fraction in~\eqref{eq:density} is $1/6$.
+\begin{center}
+\begin{tabular*}{0.80\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Shift $q$ & $3$ & $7$ & $15$ & $35$\\
+$p\bmod104$ & $101$ & $97$ & $89$ & $69$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For any fixed finite set of products, adding the fractions in~\eqref{eq:density} gives the limiting mean number of corresponding Type~I solutions per prime $p\equiv1\pmod4$ by Theorem~\ref{thm:product}.
+
+\newpage
+\section{Two residues for a family of products}
+Fix $s\ge1$ and a prime $p\equiv1\pmod4$ with $p>s$. Let $D$ run through the positive divisors of $s$. We seek solutions in~\eqref{eq:prod} with
+\[
+ d=sD,\qquad s\mid x,\qquad N_D=4sD+1.
+\]
+These conditions imply $d\mid x^2$. Here $s$ need not be minimal for $d$. If we want the least $s$ from Corollary~\ref{cor:classes}, we retain just the $D$ for which $s/D$ is squarefree, by comparing prime exponents.
+
+Take the least positive residues
+\[
+ a\equiv-p\pmod{4s},\qquad b\equiv-p^{-1}\pmod{4s}.
+\]
+They exist because $p>s$, and both are $3$ modulo $4$. The same two residues work for all $D\mid s$.
+\begin{thm}[Two divisibility tests]\label{thm:residues}
+For a fixed $D$, the desired solution exists precisely when at least one row applies.
+\begin{center}
+\begin{tabular*}{0.9\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Condition & Shift $q$ & Cofactor $v$\\
+\midrule
+$a\le2s$, $a<p$ and $a\mid N_D$ & $a$ & $N_D/a$\\
+$b\le2s$, $N_D<bp$ and $b\mid N_D$ & $N_D/b$ & $b$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+If both rows apply then $ab=N_D$, so they give the same solution.
+\end{thm}
+\begin{proof}
+A solution requires $qv=N_D$ with $q\equiv a\pmod{4s}$. Since $N_D\equiv1\pmod{4s}$, this is equivalent to $v\equiv b\pmod{4s}$. At least one factor is at most $2s$, as $N_D\le4s^2+1<(2s+1)^2$. This factor equals its least positive residue. In both rows the middle inequality is exactly $q<p$. Conversely each row supplies $q\equiv a\equiv3\pmod4$ with $2<q<p$ and $s\mid(p+q)/4$. If both rows apply, Theorem~\ref{thm:unique} forces $a=N_D/b$.
+\end{proof}
+
+When $p>4s^2+1$, the two middle inequalities are automatic. For $s\ge p$ there are no solutions in the family, as $x<p$.
+
+Let $\mathcal A,\mathcal B$ be the sets of $D$ passing the first and second tests. The first row fixes $q=a$ and hence $x=(p+a)/4$. The second fixes $v=b$ and hence $z=p(pb+1)/4$ by~\eqref{eq:triple}. Therefore at most two solutions in this family can have pairwise disjoint denominator sets. More precisely,
+\[
+ \#\{\text{triples}\}=|\mathcal A\cup\mathcal B|,\qquad
+ \#\{\text{shifts}\}=\mathbf 1_{\mathcal A\ne\varnothing}+|\mathcal B|-|\mathcal A\cap\mathcal B|.
+\]
+Indeed each $D$ gives a distinct product. The shifts from the second row increase with $D$, and one equals $a$ exactly when $D\in\mathcal A\cap\mathcal B$. The equality $ab=4sD+1$ determines at most one such $D$.
+
+\smallskip\noindent\lead{Overlap.}
+At $s=8$, $p=277$ the two residues are $a=11$, $b=3$. Here $\mathcal A=\{1\}$ and $\mathcal B=\{1,4\}$. Both rows give $(72,1872,57\,616)$ at $D=1$. The second also gives $(80,520,57\,616)$ at $D=4$.
+
+\smallskip\noindent\lead{Sharpness.}
+For $s=144$ and $p=83\,477$, the residues are $a=43$, $b=67$. The two rows give disjoint triples, even with the least-$s$ restriction.
+\begin{center}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$D$ & $d$ & $q$ & $x$ & $y$ & $z$\\
+\midrule
+$48$ & $6912$ & $43$ & $20\,880$ & $40\,536\,345$ & $1\,120\,171\,852\,656$\\
+$72$ & $10\,368$ & $619$ & $21\,024$ & $2\,835\,320$ & $116\,720\,880\,480$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\newpage
+\section{A search at two consecutive moduli}
+Fix a prime $p\equiv1\pmod4$. For $0<2s<p$, put $R=4s-1$ and take $a,b$ as in Theorem~\ref{thm:residues}.
+\begin{center}
+\begin{tabular*}{0.97\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Test & Range & Condition\\
+\midrule
+Split & $r\mid s^2$, $1\le r\le s$ & $R\mid p+4r$ or $R\mid 4pr+1$\\
+Product & $D\mid s$, $c\in\{a,b\}$ & $c\le2s$ and $c\mid 4sD+1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\begin{thm}[Consecutive moduli]\label{thm:adjacent}
+The fraction $4/p$ is a sum of three positive unit fractions if and only if at least one test succeeds at some such $s$. The Erd\H{o}s--Straus conjecture is therefore equivalent to this condition for every prime $p$ with
+$p\bmod840\in\{1,121,169,289,361,529\}$.
+\end{thm}
+\begin{proof}
+By the factor argument of Theorem~\ref{thm:residues}, the product test is equivalent to having $D\mid s$ and $q\mid 4sD+1$ with $4s\mid p+q$. For existence we may drop $q<p$. Put
+\[
+ u=\frac{p+q}{4s},\qquad k=\frac{u+pD}{q},\qquad
+ (x,y,z)=\bigl(su,(s/D)uk,psk\bigr).
+\]
+Since $u+pD+qD=(4sD+1)u$, the triple is integral and gives the desired sum in some order.
+
+The split test asks for $ef=s^2$ with $R\mid p+4e$. Taking the smaller factor as $r$ gives the two forms in the table since $16ef\equiv1\pmod R$. Then $x=(ps+e)/R$ and $Z=(pf+s)/R$ are integers since $p\equiv-4e\pmod R$. As $eZ=sx$, the triple $(x,ps,pZ)$ works.
+
+Conversely, order a solution. Repeats $v,v,w$ give $(2v-p)(4w-p)=p^2$, yet $4w-p>0$ is $3$ modulo $4$ and every divisor of $p^2$ is $1$ modulo $4$. Thus $x<y<z$, and $x<3p/4$ gives $p\nmid x$. Clearing fractions gives $p\mid yz$. In Type~I, take the least $s$ from Corollary~\ref{cor:classes} for $d$ in Theorem~\ref{thm:product}. Then $D=d/s\mid s$ and $s\mid x=(p+q)/4<p/2$.
+
+In Type~II write $y=ps$, $z=pZ$ and $q=4x-p\ge3$. We have $q/x=1/s+1/Z$, hence $x<qs<2x$. Thus $q(2s-1)<p$, giving $2s<p$. Set $e=qs-x$. Then $eZ=sx$ gives $e\mid qs^2$, and $\gcd(e,q)=\gcd(x,p)=1$. Therefore $e\mid s^2$ and $p+4e=Rq$.
+
+Scaling covers multiples of primes. Mordell's six classes~\cite[\S3]{bradford} give the last assertion.
+\end{proof}
+
+\begin{thm}[Unbounded first success]\label{thm:first}
+For every $T$ with $Q=4T-1$ prime and $Q>7$, infinitely many primes $p\equiv1\pmod{840}$ first pass either test at $s=T$.
+\end{thm}
+\begin{proof}
+Take $L=(Q+1)(Q-1)!$. Since $\gcd(L,Q)=1$, the Chinese remainder theorem and Dirichlet's theorem give infinitely many primes $p>Q$ with $p\equiv1\pmod L$ and $p\equiv-1\pmod Q$. Here $840\mid L$. For $s\le T$, $4s\mid L$ gives $a=b=4s-1>2s$. For $s<T$, $R\mid L$ would force $R\mid4r+1$ on a split. Yet $4r+1<2R$ and $4r+1\not\equiv R\pmod4$. At $s=T$, the split $r=T$ works since $Q\mid p+4T$. Primes $Q\equiv3\pmod4$ are unbounded.
+\end{proof}
+
+\noindent\lead{Both types at the same first denominator.}
+Suppose $0<2s<p$, $4s\mid p-1$ and a split $ef=s^2$ succeeds. Put $x=(p+R)/4$. Then $s\mid x$ and $R\mid x+e$. For Type~I take $d=xs/e=(x/s)f$. We have $x^2/d=(x/s)e$ and $R\mid4d+1$ since $4s\equiv1\pmod R$. For Type~II reduce $e/x=u/v$ to lowest terms. As $e\mid x^2$, both $u,v$ divide $x$ and $R\mid u+v$. Taking $A,B$ to be $u,v$ in decreasing order in~\eqref{eq:recover} gives $p\mid y$ and $p\mid z$. In the progression constructed in the proof of Theorem~\ref{thm:first}, take $s=e=f=T$. Then $d=x$ even though the product test fails through $T$.
+
+\newpage
+\section{Prime densities for prescribed test outcomes}
+Fix integers $B,K\ge1$. Let $P$ be any condition on the outcomes in Section~13 for $1\le s\le B$. For any positive common multiple $W$ of $840$ and the moduli $4s-1,4s$ in this range, put
+\[
+ C_W(P)=\{a\bmod W:\gcd(a,W)=1,\ a\equiv1\pmod{840},\ P(a)\}.
+\]
+For $P(a)$ we omit $2s<a$. The $2B$ answers depend only on the class, since the split test uses $a$ modulo $4s-1$ and the product test uses $a$ modulo $4s$.
+
+Let $H_{B,K}(p)$ mean that $K$ pairs of Type~I and Type~II solutions $(X,Y,Z)$ and $(x,y,z)$ satisfy
+\[
+ X<x<y<Y<z<Z,\qquad y=pt,\qquad 4X=p+4t-1,\qquad t>B,
+\]
+with all $6K$ denominators distinct across the pairs.
+
+\begin{thm}[Density of a prescribed pattern]\label{thm:prefix}
+With the denominator counting \emph{all} primes,
+\[
+ \lim_{N\to\infty}
+ \frac{\#\{p\le N:p\text{ prime},\ p\equiv1\pmod{840},\ P(p),\ H_{B,K}(p)\}}{\pi(N)}
+ =\frac{|C_W(P)|}{\varphi(W)}.
+\]
+The limit is independent of $K$ and positive if one prime $p>4B$, $p\equiv1\pmod{840}$, satisfies $P$.
+\end{thm}
+\begin{proof}
+Without $H_{B,K}$, sum the prime number theorem for progressions over $C_W(P)$, ignoring primes dividing $W$ or at most $2B$. For $W=(\max\{7,4B\})!$ the stated prime gives a reduced class.
+
+The companion note \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/paired-primes.pdf}{\emph{Delayed Type II solutions and disjoint pairs in the Erd\H{o}s--Straus equation}} (Theorem~2 and \S6) shows that among primes $p\equiv1\pmod{24}$ the exceptions to $H_{B,K}$ have relative density zero. Since $24\mid840$, imposing $H_{B,K}$ leaves the limit unchanged.
+\end{proof}
+
+\begin{thm}[First success by one test]\label{thm:onebranch}
+Among all primes, a positive proportion satisfy $p\equiv1\pmod{840}$ and first succeed at $s=T$ by the split test alone if $4T-1>7$ is prime. The same conclusion holds for the product test alone if $T=12j+5$ is prime with $j\ge1$.
+\end{thm}
+\begin{proof}
+For splits apply Theorem~\ref{thm:prefix} to the progression in Theorem~\ref{thm:first}. For products prescribe
+\[
+ p\equiv1\pmod{840},\qquad p\equiv1\pmod m\quad(1\le m\le4T,\ T\nmid m),\qquad
+ p\equiv-3\pmod T.
+\]
+The first two moduli are coprime to $T$ for every $m$, so the Chinese remainder theorem and Dirichlet's theorem give primes $p>4T$ in this progression. As in Theorem~\ref{thm:first}, earlier products fail and splits through $T$ fail unless $T\mid4s-1$. Since $T\equiv1\pmod4$, this forces $4s-1=3T$, or $s=9j+4$.
+
+A split there requires $4r\equiv3$ or $12r\equiv1\pmod T$. As $1\le r\le s<T$, this gives $r=3j+2$ or $7j+3$, respectively. Since $r\mid s^2$, either $s=3r-2$ gives $r\mid4$, or $7s=9r+1$ gives $r\mid1$. Both contradict $r\ge5$. At $T$, $4T\mid p+3$ and $3\mid4T+1$ give $D=1$, $q=3$. Thus the primes constructed here already succeed at the first shift in a search by $x$. Theorem~\ref{thm:prefix} gives the density claim.
+\end{proof}
+
+\noindent\lead{Both tests at once.}
+If both prime hypotheses hold, omit multiples of $Q=4T-1$ from the moduli $m$ and prescribe $p\equiv-1\pmod Q$. Only the last split changes, giving positive density for simultaneous first success. At $T=17$ direct enumeration gives split alone for $21\,841$, product alone for $26\,041$ and both for $2\,610\,721$. The successful witnesses are $r=17$ and $(D,q)=(1,3)$.
+
+\newpage
 \section{Context and formal verification}
-Dahan~\cite[Theorem 9.10(c)(ii)]{dahan} gives a growth criterion for divisor residues at prime shifts. Houze~\cite[Theorem CS]{houze} uses successive subgroup indices to determine when bounded exponents cover a generated subgroup. Related informal notes~\cite{notes} study a stabilizer obstruction for signed divisor products. Here we track the two signs in a single cycle and classify the resulting six images. We make no claim of priority. The criterion leaves open how to find a successful shift for every prime.
+Elsholtz and Tao~\cite[Propositions 1.9, 2.2 and 2.3]{et} parametrize Type~I triples and credit Nakayama~\cite[Theorem 4(ii)]{naka} with $p\equiv-f\pmod{4ad_0}$, $f\mid4a^2d_0+1$. Here $q=f$, $d=a^2d_0$ and the least $s$ is $ad_0$ for squarefree $d_0$. Bradford~\cite[Propositions 1 and 3]{bradford} uses pairs $(x,b)$ with $b\mid x^2$ and $b\equiv-px\pmod q$. His divisor is $b=x^2/d$. Dahan~\cite[equations (5)--(6) and Proposition 2.10]{dual} gives the product test $d\mid x^2$, $q\mid4d+1$. Lemma~\ref{lem:collision} lets us compare shifts at fixed $d$ and count their classes without duplication.
 
-\smallskip
-\noindent In Lean 4.36.0, \texttt{index\_six\_iff} proves Theorem~\ref{thm:six} and \texttt{no\_slice\_iff\_index\_six\_primes} proves Corollary~\ref{cor:prime}. The file \texttt{Certificates/DivisorOrbit.lean} checks the composite example and the two slice outcomes at $31$. The displayed triples can be checked directly by cross multiplication. This note and its proofs were developed with AI assistance.
+Dahan~\cite[Theorem 9.10(c)(ii)]{dahan} studies divisor growth at prime shifts. Houze~\cite[Theorem CS]{houze} uses subgroup indices to study coverage by bounded powers. Informal notes~\cite[\S7]{notes} use stabilizers of signed divisor products. We make no claim of priority. Existence for every prime remains open.
+
+Theorems~\ref{thm:cycle}--\ref{thm:lists} in general and the simultaneous case in Section~14 are paper proofs. Lean uses a finite check at $31$. The split case of Theorem~\ref{thm:onebranch} follows from Theorems~\ref{thm:first} and~\ref{thm:prefix}.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.03}
+\begin{tabular*}{0.99\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Statement & Lean 4.36.0, namespace \texttt{ErdosStraus}\\
+\midrule
+Theorem~\ref{thm:six} and Corollary~\ref{cor:prime} & \texttt{index\_six\_iff}, \texttt{no\_slice\_iff\_index\_six\_primes}\\
+Lemma~\ref{lem:opposite} & \texttt{slice\_iff\_opposite}, \texttt{slice\_iff\_two\_tests}\\
+Lemma~\ref{lem:capacity}, upper bound $h$, and Corollary~\ref{cor:short} & \texttt{cycle\_capacity}, \texttt{slice\_iff\_short\_cycle}\\
+Theorems~\ref{thm:three} and~\ref{thm:lists} at $q=31$ & \texttt{even\_shift\_thirty\_one\_iff}, \texttt{no\_even\_shift\_thirty\_one\_iff}\\
+Bound on images for $h\le3(a+1)$ & \texttt{SixthSupport.prime\_profiles}, \texttt{SixthSupport.slice\_of\_five}\\
+Lemma~\ref{lem:collision} and Theorem~\ref{thm:unique} & \texttt{shift\_divisor\_collision}, \texttt{typeI\_shift\_unique}\\
+Corollary~\ref{cor:classes}, distinctness and square test & \texttt{typeI\_residue\_card}, \texttt{squareStep\_iff}\\
+Theorem~\ref{thm:product} & \texttt{productTripleEquiv}\\
+Density~\eqref{eq:density} & \texttt{product\_prime\_density}, \texttt{product\_conditional\_density}\\
+Theorem~\ref{thm:residues}, divisor step and overlap & \texttt{two\_residue\_below\_iff}, \texttt{two\_residue\_overlap}\\
+Theorem~\ref{thm:adjacent} & \texttt{adjacent\_iff}, \texttt{conjecture\_iff\_adjacent}\\
+Theorem~\ref{thm:first} & \texttt{first\_adjacent\_primes}, \texttt{unbounded\_adjacent\_misses}\\
+Theorem~\ref{thm:prefix} & \texttt{prefix\_density}, \texttt{prefix\_positive}\\
+Theorem~\ref{thm:onebranch}, product case & \texttt{first\_product\_primes}, \texttt{first\_product\_density}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent The certificates \texttt{DivisorOrbit.lean} and \texttt{Products.lean} check examples at $15$ and $31$, sharpness at $p=765\,241$ and the density $1/6$ at $d=26$. This note and its proofs used AI assistance.
 
 \begingroup
 \small
@@ -223,6 +639,11 @@ Dahan~\cite[Theorem 9.10(c)(ii)]{dahan} gives a growth criterion for divisor res
 \raggedright
 \setlength{\itemsep}{2pt}
 \setlength{\parskip}{0pt}
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010\#page=8}{arXiv:1107.1010}.
+\bibitem{pnt} T. M. Apostol. Functions of number theory. In \emph{NIST Digital Library of Mathematical Functions}, \href{https://dlmf.nist.gov/27.11}{\S27.11}, final paragraph.
+\bibitem{bradford} K. Bradford. \emph{Elemental patterns from the Erd\H{o}s Straus conjecture.} \href{https://arxiv.org/pdf/2403.16047\#page=2}{arXiv:2403.16047} (2024).
+\bibitem{naka} M. Nakayama. \href{https://www.jstage.jst.go.jp/article/tmj1911/46/0/46_0_1/_pdf/-char/en\#page=3}{\emph{On the decomposition of a rational number into ``Stammbr\"uche''.}} T\^ohoku Math. J. (1) \textbf{46} (1940), 1--21.
+\bibitem{dual} B. Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2\#page=6}{arXiv:2608.24035v2} (2026).
 \bibitem{dahan} B. Dahan. \emph{Composite witness sieves, Kneser--Plancherel containers, and the exponent $5/7$ for the Erd\H{o}s--Straus conjecture.} \href{https://arxiv.org/pdf/2611.08717\#page=84}{arXiv:2611.08717}, p.~84 (2026).
 \bibitem{houze} W. C. Houze. \emph{What Has Been Proved So Far on the Erd\H{o}s--Straus Conjecture Under a Human-Directed, Two-System Research Protocol.} \href{https://aixiv.online/pdf/2611.00365v3\#page=15}{aiXiv:2611.00365v3}, p.~15 (2026).
 \bibitem{notes} nightwarelabz. \href{https://github.com/nightwarelabz/centl/blob/main/research/erdos-straus/BINARY-R-KNESER-DEFECT.md}{\emph{Kneser defect theorem for external binary-$r$ rescue.}} Informal research notes, 15 August 2026.

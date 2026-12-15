@@ -93,16 +93,12 @@ private theorem narrow_of_all (hq : 2 < q)
 end IndexSix
 
 open IndexSix in
-/-- A criterion using only prime residues and their multiplicities. -/
-theorem no_slice_iff_index_six_primes {p q m a h : ℕ} [Fact q.Prime] (hp : p.Prime)
-    (lt : q < p) (eq : 4*(2^a*m) = p+q) (size : q = 6*h+1)
-    (ord : IsPrimitiveRoot (2 : ZMod q) h) (odd : Odd h) (short : h ≤ 2*a+1) :
-    ¬Slice p (2^a*m) ↔ CubePrimes q h m ∨ NarrowPrimes q h m := by
-  have hm : 0 < m := by
-    by_contra! le
-    rw [show m=0 by omega,mul_zero,mul_zero] at eq
-    omega
-  rw [index_six_iff hp lt eq size ord odd short]
+/-- The two alternatives for divisor images are equivalent to conditions on
+the prime factorization. This step is independent of any slice or exponent bound. -/
+theorem index_six_factor_iff {q h m : ℕ} [Fact q.Prime] (hq : 2 < q) (hm : 0 < m) :
+    ¬ ((∃ r, r ∣ m ∧ ¬CubeClass ((r : ZMod q)^h)) ∧
+       (∃ s, s ∣ m ∧ ¬NarrowClass ((s : ZMod q)^h))) ↔
+      CubePrimes q h m ∨ NarrowPrimes q h m := by
   constructor
   · intro miss
     by_cases c : CubePrimes q h m
@@ -111,7 +107,7 @@ theorem no_slice_iff_index_six_primes {p q m a h : ℕ} [Fact q.Prime] (hp : p.P
     push Not at c
     obtain ⟨r,_,dr,bad⟩ := c
     right
-    apply narrow_of_all (by have := odd.pos; omega)
+    apply narrow_of_all hq
     intro d hd
     by_contra e
     exact miss ⟨⟨r,dr,bad⟩,⟨d,hd,e⟩⟩
@@ -122,5 +118,17 @@ theorem no_slice_iff_index_six_primes {p q m a h : ℕ} [Fact q.Prime] (hp : p.P
     · exact Or.inl one
     rw [et]
     exact e.1 t ht (dvd_trans dt ds)
+
+/-- A criterion using only prime residues and their multiplicities. -/
+theorem no_slice_iff_index_six_primes {p q m a h : ℕ} [Fact q.Prime] (hp : p.Prime)
+    (lt : q < p) (eq : 4*(2^a*m) = p+q) (size : q = 6*h+1)
+    (ord : IsPrimitiveRoot (2 : ZMod q) h) (odd : Odd h) (short : h ≤ 2*a+1) :
+    ¬Slice p (2^a*m) ↔ CubePrimes q h m ∨ NarrowPrimes q h m := by
+  have hm : 0 < m := by
+    by_contra! le
+    rw [show m=0 by omega,mul_zero,mul_zero] at eq
+    omega
+  rw [index_six_iff hp lt eq size ord odd short]
+  exact index_six_factor_iff (by have := odd.pos; omega) hm
 
 end ErdosStraus
