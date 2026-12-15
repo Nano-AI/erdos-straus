@@ -10,9 +10,13 @@ We use the [Elsholtz–Tao formulation](https://arxiv.org/abs/1107.1010), which 
 
 ## Delayed Type II solutions and disjoint pairs
 
-[Read the article](output/pdf/paired-primes.pdf) · [Typst source](article/paired-primes.typ) · [Lean theorem](ErdosStraus/PairedTheorem.lean) · [Reproduce the checks](article/README.md)
+[Read the article](output/pdf/paired-primes.pdf) · [LaTeX source](article/paired-primes.tex) · [Lean theorem](ErdosStraus/PairedTheorem.lean) · [Reproduce the checks](article/README.md)
 
 For any fixed positive B and K, we construct an arithmetic progression containing infinitely many primes. Each sufficiently large prime p in it has at least 2K solutions with 6K distinct denominators. In **every** solution with two multiples of p, both multiples exceed Bp. This includes unordered triples and allows repetition in the exclusion. The proof leaves primes outside the constructed class unresolved.
+
+The [exact divisor test](ErdosStraus/DivisorSplit.lean) applies to every positive integer n. For a fixed t, a solution with denominators x, nt, nu exists exactly when some divisor m of n passes the split test at t. [Scaling](ErdosStraus/PairedProducts.lean) transfers the 6K distinct denominators to all multiples of a covered prime. The delay survives products of primes from the selected progression, but doubling creates an index-one solution.
+
+[Lean proves](ErdosStraus/Five.lean) that among primes 1 modulo 840 the limiting fraction with no index through five is 7/12. It also gives a [positive lower density](ErdosStraus/PairedDensity.lean) for the simultaneous delay and pair conditions. The article proves on paper that for fixed B, requiring any fixed K pairs leaves the density of delayed primes unchanged. It credits Dahan for the common-divisor formulas and Murakami for the study of witness avoidance.
 
 The [worked example](Certificates/Article.lean) uses p = 68,041. The [independent check](Certificates/PairedCheck.lean) derives the case of a billion missed indices and 500,000 pairs from the general theorem.
 

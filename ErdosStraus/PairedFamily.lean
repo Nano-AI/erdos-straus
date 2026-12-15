@@ -35,6 +35,7 @@ in it. The modulus and the bound T depend on B,K only. -/
 theorem paired_progression (B K : ℕ) :
     ∃ a M T : ℕ, 0 < M ∧ a.Coprime M ∧
       ∀ p : ℕ, p.Prime → 4*T^3 < p → p ≡ a [MOD M] → p%840 = 1 ∧
+      (∀ j : ℕ, 0 < j → j ≤ B → p % (4*j-1) = 1) ∧
       (∀ j : ℕ, 0 < j → j ≤ B → ¬ SplitHit p j) ∧
       ∃ t b : Fin K → ℕ, StrictMono t ∧
         (∀ i, B < t i ∧ 4*t i-1 ≤ T ∧ PairedAt p (t i) ∧
@@ -95,7 +96,8 @@ theorem paired_progression (B K : ℕ) :
     by_contra! early
     exact (misses _ (by omega) early) hit.1
   obtain ⟨b,hb⟩ := Classical.axiomOfChoice factors
-  refine ⟨rem (by decide) (by omega),misses,t,b,inc,hb,?_⟩
+  refine ⟨rem (by decide) (by omega),fun j hj le => rem (by omega) (by omega),
+    misses,t,b,inc,hb,?_⟩
   intro i j ij
   have h := inc ij
   have big : 4*Q^2 < p := lt_of_le_of_lt
@@ -119,7 +121,7 @@ theorem many_paired_after_misses (B K N : ℕ) :
   obtain ⟨a,M,T,pos,co,all⟩ := paired_progression B K
   obtain ⟨p,gt,hp,hpm⟩ := Nat.forall_exists_prime_gt_and_modEq (max N (4*T^3))
     (Nat.ne_of_gt pos) co
-  obtain ⟨r,rest⟩ := all p hp (by omega) hpm
+  obtain ⟨r,_,rest⟩ := all p hp (by omega) hpm
   exact ⟨p,T,hp,by omega,r,by omega,rest⟩
 
 end ErdosStraus

@@ -69,19 +69,20 @@ private theorem unscale_pair {p B t b T : ℕ} (prime : p.Prime) (rem : p%840 = 
 theorem six_per_pair_progression (B K : ℕ) :
     ∃ a M C : ℕ, 0 < M ∧ a.Coprime M ∧
       ∀ p : ℕ, p.Prime → C < p → p ≡ a [MOD M] → p%840 = 1 ∧
+      (∀ j : ℕ, 0 < j → j ≤ B → p % (4*j-1) = 1) ∧
       (∀ j : ℕ, 0 < j → j ≤ B → ¬ SplitHit p j) ∧
       ∃ S : Fin K → Finset ℕ, (∀ i, DenominatorPair p B (S i)) ∧
         (univ.biUnion S).card = 6*K := by
   obtain ⟨a,M,T,pos,co,all⟩ := paired_progression B K
   refine ⟨a,M,4*T^3,pos,co,?_⟩
   intro p hp big eq
-  obtain ⟨rem,miss,t,b,_,f,sep⟩ := all p hp big eq
+  obtain ⟨rem,residues,miss,t,b,_,f,sep⟩ := all p hp big eq
   have pairs (i : Fin K) : ∃ S, DenominatorPair p B S ∧
       S.image (24 * ·) = PairedRanges.row p (4*t i-1) (b i) := by
     obtain ⟨late,le,_,mod,eq⟩ := f i
     exact unscale_pair hp rem big late le mod eq
   obtain ⟨S,hS⟩ := Classical.axiomOfChoice pairs
-  refine ⟨rem,miss,S,fun i => (hS i).1,?_⟩
+  refine ⟨rem,residues,miss,S,fun i => (hS i).1,?_⟩
   have dis : (↑(univ : Finset (Fin K)) : Set (Fin K)).PairwiseDisjoint S := by
     intro i _ j _ ne
     have scaled := (lt_or_gt_of_ne ne).elim (sep i j) (fun h => (sep j i h).symm)
@@ -101,6 +102,7 @@ theorem six_per_pair_after_misses (B K N : ℕ) :
   obtain ⟨a,M,C,pos,co,all⟩ := six_per_pair_progression B K
   obtain ⟨p,gt,hp,hpm⟩ := Nat.forall_exists_prime_gt_and_modEq (max N C)
     (Nat.ne_of_gt pos) co
-  exact ⟨p,hp,by omega,all p hp (by omega) hpm⟩
+  obtain ⟨rem,_,rest⟩ := all p hp (by omega) hpm
+  exact ⟨p,hp,by omega,rem,rest⟩
 
 end ErdosStraus

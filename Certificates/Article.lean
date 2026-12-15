@@ -1,4 +1,5 @@
-import ErdosStraus.PairedTheorem
+import ErdosStraus.Five
+import ErdosStraus.PairedProducts
 import Mathlib.Tactic.NormNum.Prime
 
 /-! The four printed triples, in the same order as the article.
@@ -23,7 +24,12 @@ theorem no_early_multiple {x t u : ℕ} (hx : 0 < x) (ht : 0 < t) (hu : 0 < u)
     (eq : 4 / (P : ℚ) = 1 / (x : ℚ) + 1 / ((P*t : ℕ) : ℚ) + 1 / ((P*u : ℕ) : ℚ)) :
     5 < t := by
   by_contra! le
-  exact no_early_split t ht le (split_of_two_multiples prime hx ht hu (by unfold P; omega) eq)
+  exact no_early_split t ht le (split_of_two_multiples prime hx ht hu eq)
+
+theorem first_is_six : TwoMultiples P 6 ∧ ∀ t, 0 < t → t < 6 → ¬TwoMultiples P t := by
+  constructor
+  · exact (two_multiples_iff_split prime (by decide)).mpr ⟨4,9,by decide +kernel⟩
+  · exact fun t ht le h => no_early_split t ht (by omega) ((two_multiples_iff_split prime ht).mp h)
 
 theorem printed_pairs :
     P % 840 = 1 ∧ FractionPair P 5 A ∧ FractionPair P 5 C ∧ (A ∪ C).card = 12 := by
@@ -33,9 +39,23 @@ theorem printed_pairs :
     ⟨18,17250,1224738,1760560875,17028,16318500,1665490587750,by decide +kernel⟩
   exact ⟨by decide,a.fractions prime.pos,c.fractions prime.pos,by decide +kernel⟩
 
+#print axioms conjecture_iff_primes
+#print axioms two_multiples_iff_divisor_split
+#print axioms two_multiples_iff_split
+#print axioms late_multiples_iff
 #print axioms split_of_two_multiples
 #print axioms paired_fractions_in_progression
 #print axioms infinitely_many_paired_primes
+#print axioms paired_on_multiples
+#print axioms paired_products_in_progression
+#print axioms first_multiple_iff
+#print axioms early_when_even
+#print axioms density_of_progression
+#print axioms positive_lower_density
+#print axioms five_exclusions_iff
+#print axioms delayed_five_density
+#print axioms delayed_five_conditional
 #print axioms no_early_multiple
+#print axioms first_is_six
 #print axioms printed_pairs
 end ErdosStraus.Article

@@ -1,0 +1,316 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,enumitem,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Delayed Type II solutions and disjoint pairs in the Erdős--Straus equation},
+  pdfauthor={\ArticleAuthor},pdfsubject={Divisor criteria, disjoint representations and relative densities}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Delayed Type II solutions and disjoint pairs\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Lean 4.36.0}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\delay}{\mathcal{D}}
+\newcommand{\pairset}{\mathcal{P}}
+\newcommand{\units}{\mathcal{U}}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1em}
+\setlist[enumerate]{leftmargin=1.85em,label=\textnormal{(\roman*)},itemsep=2pt,topsep=3pt,parsep=0pt}
+\linespread{1.035}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Delayed Type II solutions and disjoint pairs\\
+in the Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\smallskip\noindent\textit{\ArticleAuthor}\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} Can a prime have many representations of $4/p$ as a sum of three unit fractions while every representation with two multiples of $p$ requires both multiples to be large?
+We construct a reduced residue class with both properties. We give an exact divisor test that also works at composite inputs. For any fixed delay, imposing any fixed number of disjoint pairs leaves the limiting proportion of qualifying primes unchanged. Lean checks the progression, the divisor test, the product extension and the exact frequency of five initial exclusions. We prove the general density formula on paper.
+\end{quotation}
+
+\section{The question and the result}
+The Erd\H{o}s--Straus conjecture asks whether, for every integer $n\ge 2$, there are positive integers $x,y,z$ such that
+\begin{equation}\label{eq:es}
+  \frac4n=\frac1x+\frac1y+\frac1z.
+\end{equation}
+Repeated denominators are allowed. For a prime $p$, clearing denominators shows that $p$ divides at least one denominator. If it divided all three, the sum would be at most $3/p$. Following Elsholtz and Tao~\cite{et}, call the solution \emph{Type I} for one multiple of $p$ and \emph{Type II} for two.
+
+Write a Type II solution as $(x,pt,pu)$. Fix positive integers $B,K$. Let $\delay_B$ consist of the primes $p\equiv1\pmod{840}$ for which \emph{every} such solution has $t,u>B$. Let $\pairset_{B,K}$ consist of the primes in $\delay_B$ that admit $K$ pairs of solutions, each with a Type I triple $(X,Y,Z)$ and a Type II triple $(x,y,z)$ satisfying
+\begin{equation}\label{eq:link}
+ X<x<y<Y<z<Z,\qquad y=pt,\qquad 4X=p+4t-1.
+\end{equation}
+We require all $6K$ denominators to be distinct across the entire collection.
+
+\begin{thm}[Progression and products]\label{thm:main}
+There exist positive integers $a,M,C$ with $\gcd(a,M)=1$ such that every prime $p>C$ in the class $a\bmod M$ belongs to $\pairset_{B,K}$. In particular, there are infinitely many such primes. Every nonempty product of these primes, with repetition allowed, retains the delay and $K$ disjoint pairs with the scaled relation in~\eqref{eq:scaled}.
+\end{thm}
+
+\begin{thm}[Fixed delay]\label{thm:density}
+Among all primes, $\pairset_{B,K}$ and $\delay_B$ have the same positive relative density $\delta_B$. For example, among primes $1$ modulo $840$, the limiting proportion in $\pairset_{5,K}$ is $7/12$ for every fixed $K$.
+\end{thm}
+
+\noindent\lead{Relation to earlier work.}
+Elsholtz and Tao~\cite[Theorem 1.8]{et} give lower bounds for representation counts.
+Dahan~\cite[Corollary 3.15]{dual} gives the common divisor underlying our two formulas and, separately, an obstruction to small Type II witnesses~\cite[Theorem 9.7(a)]{depth}. Murakami~\cite[p.~2]{mur} studies the residue classes avoiding such witnesses. We combine these ingredients with a separation argument and study their joint frequency. We make no claim of priority.
+
+\newpage
+\section{An exact test at every positive integer}
+The following reformulation of the classical Type II parametrization keeps the index $t$ fixed. Compare Elsholtz and Tao~\cite[Propositions 2.6--2.7]{et} and Bloom and Elsholtz~\cite[Theorem 1]{be}. For a composite input we say \emph{two multiples} without imposing a coprimality condition on $x$.
+
+Fix $n,t\ge1$ and put $q=4t-1$. Say that $m$ \emph{passes the split test at $t$} if some positive integer $D$ satisfies
+\begin{equation}\label{eq:split}
+ D\mid t^2,\qquad q\mid m+4D.
+\end{equation}
+
+\begin{lem}[Divisor test]\label{lem:divisor}
+Equation~\eqref{eq:es} has a solution $(x,nt,nu)$ in positive integers $x,u$ if and only if some positive divisor $m$ of $n$ passes~\eqref{eq:split}. At a prime input $p$ it suffices to test $m=p$. There is no size restriction on $t$.
+\end{lem}
+\begin{proof}
+Clearing denominators gives $4xtu=ntu+x(t+u)$. Write $g=\gcd(x,n)$, $A=x/g$ and $m=n/g$. Then
+\[
+ 4Atu=mtu+A(t+u),\qquad (qA-mt)u=At.
+\]
+Since $\gcd(A,m)=1$, the first equality gives $A\mid tu$. Thus $v=tu/A$ and $D=qA-mt$ are positive integers. The second equality gives $Dv=t^2$, and
+\[
+ m+4D=q(4A-m).
+\]
+This proves necessity, with the explicit choice $m=n/\gcd(x,n)$.
+
+Conversely, given~\eqref{eq:split}, put $v=t^2/D$ and $k=n/m$. Set
+\[
+ A=\frac{mt+D}{q},\qquad u=\frac{mv+t}{q},\qquad x=kA.
+\]
+Both quotients are integral. Multiply $m+4D$ by $t$ and by $v$ in turn and use $4t\equiv1\pmod q$. Then $Du=At$, so $4Atu=mtu+A(t+u)$. Scaling by $k$ recovers the desired solution at $n$ with the same index $t$.
+
+Finally $16Dv=16t^2\equiv1\pmod q$, so multiplication by the unit $4v$ gives
+\[
+ q\mid m+4D\quad\Longleftrightarrow\quad q\mid 4mv+1.
+\]
+If $m\equiv1\pmod q$, the smaller factor $r=\min(D,v)\le t$ must satisfy $q\mid 4r+1$. But $0<4r+1<2q$ would give $4r+1=4t-1$, impossible modulo $4$. This excludes $m=1$ and proves the assertion for primes.
+\end{proof}
+
+\section{What survives multiplication}
+If $n=kp$ with $k>0$ and $p$ has a solution, multiplication of all three denominators by $k$ gives a solution at $n$. This proves the reduction of the conjecture to \emph{all} primes. Scaling is injective and $kp\mid kw$ exactly when $p\mid w$. For any $p\in\pairset_{B,K}$ we therefore retain $6K$ distinct denominators and their order. Writing the scaled entries with primes, the link becomes
+\begin{equation}\label{eq:scaled}
+ y'=nt,\qquad 4X'=n+k(4t-1).
+\end{equation}
+Other representations can appear. At $t=1$, Lemma~\ref{lem:divisor} says that some $m\mid n$ must be $2$ modulo $3$, and that this condition suffices. In particular every even $n$ has $(n/2,n,n)$. In the other direction, if every prime factor of $n$ is $1$ modulo every $4t-1$ for $1\le t\le B$, each divisor is too. The last part of the proof excludes every such index, including the second index by symmetry.
+
+\newpage
+\section{A pair from a divisor of \texorpdfstring{$3p+2$}{3p+2}}
+Suppose $p\equiv1\pmod{24}$ is prime. Put $N=3p+2$, and let $q$ be a positive divisor of $N$ with $q\equiv23\pmod{24}$ and $q<p$. Define
+\[
+ b=N/q,\qquad d=(q+1)/24,\qquad e=(p+q)/24,\qquad t=6d.
+\]
+Taking $(u,a,s)=(2,3,q)$ in Dahan~\cite[Theorems 3.9 and 3.14]{dual}, and ordering the entries as below, gives
+\begin{align*}
+ \text{Type I}\qquad &(X,Y,Z)=(6e,\,2be,\,3pbe),\\
+ \text{Type II}\qquad &(x,y,z)=(2bd,\,6pd,\,3pbd).
+\end{align*}
+The Type II identity is also a case of Trybushnyi~\cite[Lemma 2.1]{tryb}. To verify the triples, multiply~\eqref{eq:es} by $6pbe$ and $6pbd$, respectively. This gives
+\[
+ 24be=N+pb,\qquad 24bd=N+b.
+\]
+Both follow from $qb=N$. Since $p\nmid N$ and $0<d,e<p$, the prime $p$ divides none of $b,d,e$. The divisibilities are therefore as claimed, and $y=pt$, $4X=p+q=p+4t-1$.
+
+\begin{lem}[Separation]\label{lem:sep}
+If $p>4Q^2$, all the above choices $q\le Q$ satisfy~\eqref{eq:link}. The six positions remain strictly ordered even when they use different choices of $q$. No position repeats a value.
+\end{lem}
+\begin{proof}
+Since $23\le q\le Q$, we have $12Q<b<p$. Clearing the common factor $1/24$ gives
+\[
+\begin{array}{lll}
+ 24X=6(p+q),&24x=2(N+b),&24y=6p(q+1),\\
+ 24Y=2(N+pb),&24z=3p(N+b),&24Z=3p(N+pb).
+\end{array}
+\]
+For arbitrary choices, $3q<b$ gives $X<x$. Since $24x=2(N+b)<8p+4$, we have $x<p\le y$. Also $3(q+1)<b$ gives $y<Y$. Next $24Y<2(N+p^2)<3pN<24z$. Finally $b<pb'$ for any two cofactors $b,b'$, so $z<Z$. Each position increases strictly with either $q$ or $b$, and $b=N/q$ decreases strictly with $q$.
+\end{proof}
+
+\section{A single reduced progression}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Put $L=(4B+840)!$, $R=24L-1$ and $Q=R^{2K+1}$. Require
+\[
+  p\equiv 1\pmod L,\qquad p\equiv (Q-2)/3\pmod Q .
+\]
+Since $R\equiv-1\pmod{24}$, its odd power $Q$ is $23$ modulo $24$, so the second residue is integral. A common divisor with $Q$ would divide $2$, and $Q$ is odd. Also $\gcd(L,Q)=1$. The Chinese remainder theorem gives a reduced class $a$ modulo $M=LQ$. Take $p>C=4Q^3$ in this class.
+
+The first congruence ensures $p\equiv1\pmod{840}$. Each $4t-1$ with $1\le t\le B$ divides $L$, so Lemma~\ref{lem:divisor} rules out all these indices. The second gives $Q\mid 3p+2$. Each of the $K$ distinct divisors $q_i=R^{2i+1}$, $0\le i<K$, is $23$ modulo $24$ and at most $Q$. Lemma~\ref{lem:sep} yields $6K$ distinct denominators. Dirichlet's theorem gives infinitely many primes in the class. For products, scale from any one prime factor and apply the last paragraph of Section~3 to all factors.
+\end{proof}
+
+\newpage
+\section{How often do delayed primes have many pairs?}
+Write $\pi(H)$ for the number of primes at most $H$, and $\pi(H;M,a)$ for the count in the class $a$ modulo $M$. Let $A_{B,K}(H)=\#\{p\le H:p\in\pairset_{B,K}\}$. Theorem~\ref{thm:main} gives, for $H\ge C$,
+\[
+ A_{B,K}(H)\ \ge\ \pi(H;M,a)-\pi(C;M,a).
+\]
+The prime number theorem for fixed progressions~\cite{pnt} implies the bound
+\begin{equation}\label{eq:lower}
+ \liminf_{H\to\infty}\frac{A_{B,K}(H)}{\pi(H)}
+ \ \ge\ \frac{1}{\varphi(M)}>0,
+\end{equation}
+where $\varphi$ is Euler's totient. The modulus here grows with $K$. To obtain the exact density we first fix only the congruences needed to exclude small indices.
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}]
+Let $W=\lcm(840,4t-1:1\le t\le B)$. Write $\units_B$ for the reduced classes $a\bmod W$ such that $a\equiv1\pmod{840}$ and
+\[
+   a+4D\not\equiv0\pmod{4t-1}
+   \qquad(1\le t\le B,\ D>0,\ D\mid t^2).
+\]
+The class $1$ qualifies by Lemma~\ref{lem:divisor}. Apart from primes dividing $W$, these classes describe $\delay_B$ exactly. Their relative density among the primes is
+\begin{equation}\label{eq:density}
+  \delta_B=\frac{|\units_B|}{\varphi(W)}.
+\end{equation}
+
+To relate this cutoff to~\cite{mur}, write $D/t=h/c$ in lowest terms. Writing $D=gh$, $t=gc$, we see that $D\mid t^2$ forces $h\mid g$, hence $hc\mid t$. Then $4D\equiv h/c\pmod{4t-1}$. Conversely $hc\mid t$ gives $D=th/c\mid t^2$. Thus the excluded witnesses have $4t-1\mid cp+h$ and modulus at most $4B-1$.
+
+Fix $a\in\units_B$ and restrict attention to primes $p\equiv a\pmod W$. Take a finite set $F$ of primes $q>4B$ with $q\equiv23\pmod{24}$ and $q\nmid W$. For each $q$ exactly one of its $q-1$ nonzero classes satisfies $3p+2\equiv0\pmod q$. By the Chinese remainder theorem and the prime number theorem for the fixed modulus $W\prod_{q\in F}q$, each possible tuple of nonzero residues at these primes occurs with the same limiting proportion. In particular, for $E\subseteq F$, the limiting fraction with no divisor from $E$ is
+\[
+   \prod_{q\in E}\left(1-\frac{1}{q-1}\right)
+       \le \exp\!\left(-\sum_{q\in E}\frac{1}{q-1}\right).
+\]
+The reciprocal sum over all eligible $q$ diverges. Indeed, by the same prime number theorem modulo $24$, each interval $(2^j,2^{j+1}]$ contributes at least $c/j$ for some $c>0$ and all large $j$.
+
+Given $0<\varepsilon<1$, choose $K$ disjoint finite blocks of eligible primes, each with sum exceeding $\log(K/\varepsilon)$. Fix their union $F$ \emph{before} letting $H$ tend to infinity. By a union bound, the limiting upper proportion missing any block is at most $\varepsilon$. Outside the finite range $p\le4(\max F)^2$, one hit per block gives $K$ pairs by Lemma~\ref{lem:sep}. Since $\varepsilon$ was arbitrary, the conditional density in each class is one. Summing over the finitely many classes proves~\eqref{eq:density} for $\pairset_{B,K}$ as well.
+\end{proof}
+
+\noindent Both $B$ and $K$ stay fixed in this limit. A set of exceptional primes of relative density zero can still be infinite. This argument gives no universal bound on the first successful index.
+
+\newpage
+\section{Five excluded indices}
+For $B=5$, the relevant moduli are $3,7,11,15,19$. Among primes $1$ modulo $840$, the tests at $3,7,15$ always fail by Lemma~\ref{lem:divisor}. Each remaining test excludes three classes. The forbidden residues $-4D$ appear in the same order as the divisors $D$.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+$t$ & $q=4t-1$ & $D\mid t^2$ & Forbidden $p\bmod q$ & Admissible units\\
+\midrule
+% begin classes
+3 & 11 & $1,3,9$ & $7,10,8$ & $7$ of $10$\\
+5 & 19 & $1,5,25$ & $15,18,14$ & $15$ of $18$\\
+% end classes
+\bottomrule
+\end{tabular*}
+\end{center}
+Since $840,11,19$ are pairwise coprime, the prime number theorem for fixed progressions gives the conditional proportion
+\[
+  \frac{7}{10}\cdot\frac{15}{18}=\frac{7}{12}.
+  \qquad\text{Among all primes,}\qquad
+  \delta_5=\frac{7}{12\varphi(840)}=\frac{7}{2304}.
+\]
+By Theorem~\ref{thm:density}, adding a requirement of $500\,000$ disjoint pairs to the five exclusions leaves this limit unchanged. That gives a million representations using three million distinct denominators.
+
+\section{A prime with first index six}
+Take $p=68\,041=81\cdot840+1$. For a direct check, list all positive $r\mid t^2$ with $r\le t$. The equivalence at the end of Lemma~\ref{lem:divisor} lets us test both complementary divisors using just $r$. Neither residue column contains zero.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+$t$ & $4t-1$ & $r$ & $(p+4r)\bmod(4t-1)$ & $(4pr+1)\bmod(4t-1)$\\
+\midrule
+% begin residues
+1 & 3  & 1       & 2       & 2       \\
+2 & 7  & 1, 2    & 5, 2    & 5, 2    \\
+3 & 11 & 1, 3    & 10, 7   & 3, 7    \\
+4 & 15 & 1, 2, 4 & 5, 9, 2 & 5, 9, 2 \\
+5 & 19 & 1, 5    & 6, 3    & 9, 3    \\
+% end residues
+\bottomrule
+\end{tabular*}
+\end{center}
+Now $3p+2=204\,125=23\cdot8\,875=71\cdot2\,875$. The divisors $23$ and $71$ are $23$ modulo $24$, and $p>4\cdot71^2$. The formulas in Section~4 give four representations.
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}rrcrrr@{}}
+\toprule
+$q$ & $t$ & Type & First & Middle & Last\\
+\midrule
+% begin triples
+23 & 6  & I  & 17,016 & 50,339,000 & 5,137,673,848,500 \\
+23 & 6  & II & 17,750 & 408,246    & 1,811,591,625     \\
+71 & 18 & I  & 17,028 & 16,318,500 & 1,665,490,587,750 \\
+71 & 18 & II & 17,250 & 1,224,738  & 1,760,560,875     \\
+% end triples
+\bottomrule
+\end{tabular*}
+\end{center}
+The second row contains $408\,246=6p$, so the first Type II index is exactly six. Multiplying every entry by two preserves the four equations at $n=136\,082$, now with a further solution $(68\,041,136\,082,136\,082)$ at index one. This illustrates the difference between scaling a solution and ruling out all earlier solutions.
+
+\newpage
+\section{From primes to almost all integers}
+\begin{cor}\label{cor:integers}
+For fixed $B,K$, a set of positive integers of natural density one admits both a solution $(x,n,nu)$ at index one and $K$ disjoint scaled pairs as in~\eqref{eq:scaled} with $t>B$ in each pair and a common scale $k$.
+\end{cor}
+\begin{proof}
+If $\mathcal{S}$ is any set of primes with divergent reciprocal sum, almost every positive integer has a prime factor in $\mathcal{S}$. Indeed, for each finite $F\subseteq\mathcal{S}$, the proportion avoiding every prime in $F$ tends to $\prod_{p\in F}(1-1/p)$ by counting residue classes modulo their product. This bounds the upper density of integers avoiding all of $\mathcal{S}$ and can be made arbitrarily small.
+
+Apply this fact first to the primes $2$ modulo $3$, then to the primes in Theorem~\ref{thm:main} above its cutoff. Both reciprocal sums diverge by the fixed-modulus argument in Section~6. The first factor supplies index one by Lemma~\ref{lem:divisor}, and scaling from the second supplies the pairs. The intersection of two sets of density one has density one.
+\end{proof}
+\noindent The $6K$ distinctness assertion concerns the pairs alone. The proof gives no guarantee for a prime outside the selected classes.
+
+\section{Formal verification and scope}
+The project uses Lean and Mathlib 4.36.0.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Statement & Lean declaration in \texttt{ErdosStraus}\\
+\midrule
+Divisor test, both directions & \texttt{two\_multiples\_iff\_divisor\_split}\\
+Prime progression and both bounds & \texttt{paired\_fractions\_in\_progression}\\
+Products with repeated factors & \texttt{paired\_products\_in\_progression}\\
+Lower bound~\eqref{eq:lower} & \texttt{density\_of\_progression}\\
+Five exclusions, conditional $7/12$ & \texttt{delayed\_five\_conditional}\\
+Five exclusions, overall $7/2304$ & \texttt{delayed\_five\_density}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\texttt{Certificates/Article.lean} checks the example, and \texttt{PairedCheck.lean} specializes the construction to $B=10^9$, $K=500\,000$ without exhibiting a prime. The exact limits in Lean concern $\delay_5$. The proof for $\pairset_{B,K}$ in Theorem~\ref{thm:density} and the argument for Corollary~\ref{cor:integers} are on paper. The article and code were developed with AI assistance.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010}{arXiv:1107.1010}.
+\bibitem{dual} B. Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2\#page=15}{arXiv:2608.24035v2} (2026).
+\bibitem{depth} B. Dahan. \emph{Composite witness sieves, Kneser--Plancherel containers, and the exponent $5/7$ for the Erd\H{o}s--Straus conjecture.} \href{https://arxiv.org/pdf/2611.08717\#page=80}{arXiv:2611.08717} (2026).
+\bibitem{mur} T. Murakami. \emph{The sharp factor two in rare Bernoulli product approximation and Erd\H{o}s--Straus witness avoidance.} \href{https://hexagonmath.org/pdf/2612.01937\#page=2}{Hexagon 2612.01937} (2026).
+\bibitem{be} T. F. Bloom and C. Elsholtz. \href{https://www.math.tugraz.at/~elsholtz/WWW/papers/bloom-elsholtz-naw5-2022-23-4-237.pdf\#page=3}{\emph{Egyptian fractions.}} Nieuw Arch. Wiskd. (5) \textbf{23} (2022), 237--245.
+\bibitem{tryb} D. Trybushnyi. \emph{The exponent $3/4$ for the exceptional sets of the equations $K/n=1/x+1/y+1/z$.} \href{https://arxiv.org/pdf/2611.14167v2\#page=6}{arXiv:2611.14167v2} (2026).
+\bibitem{pnt} \emph{Primes in arithmetic progressions, fixed modulus.} \href{https://www.math.tau.ac.il/~rudnick/courses/sieves2015/fixed\%20progressions.pdf\#page=2}{Course notes} (2015), \S2.
+\end{thebibliography}
+\endgroup
+\end{document}

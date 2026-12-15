@@ -4,6 +4,8 @@
 
 The [article](../output/pdf/paired-primes.pdf) and [fraction statement in Lean](../ErdosStraus/PairedTheorem.lean) strengthen this formulation. One reduced progression works above a fixed threshold. Every representation with denominators x, pt, pu on these primes has t and u greater than B, even without a strict ordering assumption. See [the verification guide](../article/README.md) for the scope of the formal checks.
 
+[Dahan, Theorems 3.9 and 3.14 and Corollary 3.15](https://arxiv.org/pdf/2608.24035v2#page=15) give both types from the same divisor in the case used below. [Dahan, Theorem 9.7(a)](https://arxiv.org/pdf/2611.08717#page=80) also gives a lower bound for Type II witness sizes. The article studies the joint requirement of a delay and 6K distinct denominators, without claiming priority.
+
 The main lesson is that a long wait for the first success in this construction can coexist with many solutions. The proof selects primes to have suitable divisors. Proving existence for an arbitrary prime remains open here.
 
 ## How the pairing works

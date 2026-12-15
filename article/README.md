@@ -1,33 +1,68 @@
 # Delayed Type II solutions and disjoint pairs in the Erdős–Straus equation
 
-[Read the four-page PDF](../output/pdf/paired-primes.pdf) · [Typst source](paired-primes.typ) · [Lean theorem](../ErdosStraus/PairedTheorem.lean)
+[Six-page PDF](../output/pdf/paired-primes.pdf) · [LaTeX source](paired-primes.tex) · [Lean theorem](../ErdosStraus/PairedTheorem.lean)
 
-This working draft treats one family of primes. For fixed positive B and K, the theorem constructs a reduced residue class in which every sufficiently large prime has K pairs of solutions using 6K distinct denominators. Whenever two denominators in any solution are multiples of p, both exceed Bp. A solution with just one multiple of p could appear early in another search.
+We ask how long it can take to find a representation of 4/p with denominators x, pt, pu. For any fixed positive B and K, one reduced residue class contains infinitely many primes for which both indices exceed B in **every** such solution. Each sufficiently large prime in the class also has K linked pairs of solutions using 6K distinct denominators.
 
-## Reproduce the article
+For primes congruent to 1 modulo 840, Lean proves that the limiting fraction with no such index through 5 is **7/12**. Theorem 2 goes further on paper. For every fixed B, almost every prime in this class that passes the B exclusions has any prescribed fixed number K of disjoint pairs. This leaves open the possibility of exceptional primes and gives no uniform estimate when B or K grows with the counting limit.
 
-Run these commands from the project root. The toolchain and Mathlib are pinned to v4.36.0. On a fresh checkout, `lake exe cache get` can fetch Mathlib's precompiled dependencies.
+## Rebuild
+
+Run these commands from the repository root with the pinned Lean and Mathlib 4.36.0 toolchain, Python 3.9 or later, and a full TeX Live distribution. The PDF was compiled with pdfLaTeX and latexmk on TeX Live 2026. On a fresh checkout, `lake exe cache get` fetches Mathlib's precompiled dependencies.
 
 ```sh
-lake build ErdosStraus.PairedTheorem ErdosStraus.TypeIIWindow
+lake build
 lake env lean Certificates/Article.lean
 lake env lean Certificates/PairedCheck.lean
-typst compile article/paired-primes.typ output/pdf/paired-primes.pdf
+python3 -B -m unittest -v test_article
+mkdir -p tmp/latex output/pdf
+latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
+  -outdir=tmp/latex article/paired-primes.tex
+cp tmp/latex/paired-primes.pdf output/pdf/paired-primes.pdf
 ```
 
-The PDF was built with Typst 0.15.1. The working draft has no byline. To supply one, pass `--input author="Name"` to `typst compile`. The article and Lean code were developed with AI assistance.
+The draft has no byline. Set `\ArticleAuthor` near the top of the source to supply one. The article and Lean code were developed with AI assistance.
 
-## What Lean checks
+## What was checked
 
-| Article | Source and declaration |
+| Claim | Source and declaration |
 | --- | --- |
+| Reduction to all primes and scaling | [ErdosStraus.lean](../ErdosStraus.lean), `conjecture_iff_primes` and `scale` |
 | Theorem 1, progression and infinitude | [PairedTheorem.lean](../ErdosStraus/PairedTheorem.lean), `paired_fractions_in_progression` and `infinitely_many_paired_primes` |
-| Lemma 2, including unordered or repeated multiples | [PairedTheorem.lean](../ErdosStraus/PairedTheorem.lean), `split_of_two_multiples`, and [Construction.lean](../ErdosStraus/Construction.lean), `no_split_at_one` |
-| Two formulas, separation and cardinality | [Paired.lean](../ErdosStraus/Paired.lean), [PairedRanges.lean](../ErdosStraus/PairedRanges.lean) and [PairedCount.lean](../ErdosStraus/PairedCount.lean) |
-| Construction of a reduced class | [PairedFamily.lean](../ErdosStraus/PairedFamily.lean), `paired_progression` |
-| Prime 68,041 and twelve distinct denominators | [Article.lean](../Certificates/Article.lean), `prime`, `no_early_multiple` and `printed_pairs` |
+| Theorem 1, all positive multiples and products of eligible primes | [PairedProducts.lean](../ErdosStraus/PairedProducts.lean), `paired_on_multiples` and `paired_products_in_progression` |
+| Lemma 3, all positive n and t, both directions | [DivisorSplit.lean](../ErdosStraus/DivisorSplit.lean), `two_multiples_iff_divisor_split` and `two_multiples_iff_split` |
+| Split construction and complementary divisors | [Construction.lean](../ErdosStraus/Construction.lean), `split_values`, `split_hit_iff_small` and `no_split_at_one` |
+| Formulas, Lemma 4 and cardinality | [Paired.lean](../ErdosStraus/Paired.lean), [PairedRanges.lean](../ErdosStraus/PairedRanges.lean) and [PairedCount.lean](../ErdosStraus/PairedCount.lean) |
+| Reduced class and delay congruences | [PairedFamily.lean](../ErdosStraus/PairedFamily.lean), `paired_progression` |
+| Equation (5), positive lower relative density for fixed B and K | [PairedDensity.lean](../ErdosStraus/PairedDensity.lean), `density_of_progression` and `positive_lower_density` |
+| Section 7, five exclusions with limiting proportions 7/12 and 7/2304 | [Five.lean](../ErdosStraus/Five.lean), `five_exclusions_iff`, `delayed_five_conditional` and `delayed_five_density` |
+| Section 8, prime 68,041, first index 6 and twelve distinct denominators | [Article.lean](../Certificates/Article.lean), `prime`, `first_is_six` and `printed_pairs` |
 | A billion misses and 500,000 disjoint pairs | [PairedCheck.lean](../Certificates/PairedCheck.lean), `billion_misses` |
+| Printed tables, fraction sums, 105 surviving classes and a finite check of the divisor test | [test_article.py](../test_article.py) |
 
-The certificates report axiom dependencies. The checked declarations use only `propext`, `Classical.choice` and `Quot.sound`. The second certificate derives its conclusion from the general result. It does not enumerate a billion indices.
+The certificates report axiom dependencies. The checked declarations use only `propext`, `Classical.choice` and `Quot.sound`. The second certificate specializes a general theorem without enumerating a billion indices. The exact density with the added pair requirement in Theorem 2 and the density-one assertion for integers in Corollary 5 have written proofs. Neither assertion has been formalized in this project.
 
-The density observation in §5 uses the prime number theorem for a fixed arithmetic progression and is outside the Lean formalization. The article makes no priority claim and leaves the full conjecture open.
+### Optional kernel replay
+
+The combined `leanchecker ErdosStraus` invocation crashed during import loading on the development Mac. Running the standard checker separately for each module succeeded. From the project root after the build, run the following in a POSIX shell. A separate call to the checker's single-module entry point checks the root without selecting every submodule again.
+
+```sh
+(
+  set -e
+  export LEAN_PATH="$(lake env printenv LEAN_PATH)"
+  export LEAN_NUM_THREADS=1
+  printf '%s\n' 'import LeanChecker' '#eval replayFromImports `ErdosStraus' | lean --stdin
+  for file in ErdosStraus/*.lean; do
+    name=$(basename "$file" .lean)
+    leanchecker --verbose "ErdosStraus.$name"
+  done
+)
+```
+
+Replay uses Lean's own kernel with each module's imports loaded. It does not independently verify the whole of Mathlib.
+
+## Prior work and scope
+
+The paired formulas specialize [Dahan, Theorems 3.9 and 3.14 and Corollary 3.15](https://arxiv.org/pdf/2608.24035v2#page=15). The delay construction is related to [Dahan, Theorem 9.7(a)](https://arxiv.org/pdf/2611.08717#page=80). [Murakami](https://hexagonmath.org/pdf/2612.01937#page=2) studies the residue classes avoiding Type II witnesses. The modulus cutoff corresponding to our index bound B is 4B − 1. The [Lean equivalence](../ErdosStraus/SplitClasses.lean) makes the translation explicit.
+
+The note combines those ingredients with an ordering argument that separates all 6K denominators and a density calculation for the simultaneous conditions. It makes no priority claim. A proof for every prime would imply the full conjecture. A single arithmetic progression leaves the other primes unresolved.
