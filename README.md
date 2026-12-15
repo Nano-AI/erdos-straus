@@ -8,6 +8,14 @@ For each integer `n ≥ 2`, can we find **three** positive integers `x, y, z` sa
 
 We use the [Elsholtz–Tao formulation](https://arxiv.org/abs/1107.1010), which allows repeats. For example, `4/2 = 1/1 + 1/2 + 1/2`. The [historical paper](https://users.renyi.hu/~p_erdos/1950-02.pdf#page=4) asks for **at most three distinct** unit fractions when `n > 4` on printed page 195 (PDF page 4). Check the convention before comparing results.
 
+## Delayed Type II solutions and disjoint pairs
+
+[Read the article](output/pdf/paired-primes.pdf) · [Typst source](article/paired-primes.typ) · [Lean theorem](ErdosStraus/PairedTheorem.lean) · [Reproduce the checks](article/README.md)
+
+For any fixed positive B and K, we construct an arithmetic progression containing infinitely many primes. Each sufficiently large prime p in it has at least 2K solutions with 6K distinct denominators. In **every** solution with two multiples of p, both multiples exceed Bp. This includes unordered triples and allows repetition in the exclusion. The proof leaves primes outside the constructed class unresolved.
+
+The [worked example](Certificates/Article.lean) uses p = 68,041. The [independent check](Certificates/PairedCheck.lean) derives the case of a billion missed indices and 500,000 pairs from the general theorem.
+
 ## Three approaches to existence
 
 [Research notes and Lean results](research/README.md) examine contradiction, counting and an explicit construction. [One divisor gives two solutions](research/paired.md) shows that for any B and K, arbitrarily large primes can defeat the first B choices of the scaled denominator and still have 2K solutions using 6K different integers. [A counting argument](research/abundance.md) uses external sieve estimates to obtain many solutions with no shared denominators for almost all primes. Universal existence is still unresolved here.

@@ -2,6 +2,8 @@
 
 **For any B and K there are arbitrarily large primes p congruent to 1 modulo 840 for which the first B choices of t fail, yet K later choices yield 2K solutions using 6K different denominators.** Lean verifies this as [six_per_pair_after_misses](../ErdosStraus/PairedCount.lean). Here t is the index in the [scaled denominator construction](construction.md). Other searches could succeed immediately on the same primes.
 
+The [article](../output/pdf/paired-primes.pdf) and [fraction statement in Lean](../ErdosStraus/PairedTheorem.lean) strengthen this formulation. One reduced progression works above a fixed threshold. Every representation with denominators x, pt, pu on these primes has t and u greater than B, even without a strict ordering assumption. See [the verification guide](../article/README.md) for the scope of the formal checks.
+
 The main lesson is that a long wait for the first success in this construction can coexist with many solutions. The proof selects primes to have suitable divisors. Proving existence for an arbitrary prime remains open here.
 
 ## How the pairing works
