@@ -20,6 +20,12 @@ We can also prescribe a long delay. For every T with 4T−1 prime and greater th
 
 For a prime p ≡ 1 modulo 4, consider the increasing solutions where exactly one denominator is divisible by p. A [separate Lean proof](ErdosStraus/ProductTriple.lean) gives each such solution a unique positive integer d. It also recovers the solution uniquely from an admissible d. This makes it possible to count such solutions without double counting different choices of the first denominator.
 
+## Counting all sorted solutions
+
+[Interval sieve (PDF)](output/pdf/interval-sieve.pdf) · [Example and commands](research/interval.md) · [Lean proof](ErdosStraus/Interval.lean) · [C++17 implementation](interval_sieve.cpp)
+
+For every prime p congruent to 1 modulo 4, Lean proves that each sorted solution is counted exactly once by two families of progressions. The [paper](article/interval-sieve.tex) gives a quasi-linear bit bound for listing the solutions across an interval (N, 2N]. The method finds selected prime divisors in batches, without needing complete factorizations of the rows. The complexity bound is a paper proof. The missing existence step is to show that the count is positive for every remaining prime.
+
 ## An exact test for one first denominator
 
 [Read the cycle note](output/pdf/divisor-cycles.pdf) · [LaTeX](article/divisor-cycles.tex) · [General proof](ErdosStraus/IndexSix.lean) · [Prime-factor version](ErdosStraus/IndexSixFactors.lean)

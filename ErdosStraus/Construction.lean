@@ -54,14 +54,13 @@ theorem split_hit_iff_small {p t : ℕ} (ht : 0 < t) :
     · have e : s*r = t^2 := by rw [mul_comm,← eq]
       exact ⟨s,r,e,(split_flip ht e).mpr h⟩
 
-/-- The constructed triple is x, p*t, p*Z with
-(4t−1)x = pt+d, (4t−1)Z = pm+t. No ordering is needed. -/
-theorem split_values {p t : ℕ} (hp : 0 < p) (ht : 0 < t)
-    (hit : SplitHit p t) :
-    ∃ x Z d m : ℕ, 0 < x ∧ 0 < Z ∧ d*m = t^2 ∧
+/-- Reconstruct the triple for the specified factors, retaining the
+particular d and m even when several pairs give successful splits. -/
+theorem split_from_factors {p t d m : ℕ} (hp : 0 < p) (ht : 0 < t)
+    (eq : d*m = t^2) (h : 4*t-1 ∣ p+4*d) :
+    ∃ x Z : ℕ, 0 < x ∧ 0 < Z ∧
       (4*t-1)*x = p*t+d ∧ (4*t-1)*Z = p*m+t ∧
       4*x*(p*t)*(p*Z) = p*((p*t)*(p*Z)+x*(p*Z)+x*(p*t)) := by
-  obtain ⟨d,m,eq,h⟩ := hit
   let q := 4*t-1
   have hq : q+1 = 4*t := by unfold q; omega
   have pos : 0 < q := by omega
@@ -86,12 +85,23 @@ theorem split_values {p t : ℕ} (hp : 0 < p) (ht : 0 < t)
     calc
       _ = p*(d*m)+d*t := by ring
       _ = _ := by rw [eq]; ring
-  refine ⟨x,Z,d,m,xp,zp,eq,hx.symm,hz.symm,?_⟩
+  refine ⟨x,Z,xp,zp,hx.symm,hz.symm,?_⟩
   calc
     _ = p^2*((4*t)*x*Z) := by ring
     _ = p^2*((q*x)*Z + x*Z) := by rw [← hq]; ring
     _ = p^2*(p*t*Z + d*Z + x*Z) := by rw [← hx]; ring
     _ = _ := by rw [aux]; ring
+
+/-- The constructed triple is x, p*t, p*Z with
+(4t−1)x = pt+d, (4t−1)Z = pm+t. No ordering is needed. -/
+theorem split_values {p t : ℕ} (hp : 0 < p) (ht : 0 < t)
+    (hit : SplitHit p t) :
+    ∃ x Z d m : ℕ, 0 < x ∧ 0 < Z ∧ d*m = t^2 ∧
+      (4*t-1)*x = p*t+d ∧ (4*t-1)*Z = p*m+t ∧
+      4*x*(p*t)*(p*Z) = p*((p*t)*(p*Z)+x*(p*Z)+x*(p*t)) := by
+  obtain ⟨d,m,eq,h⟩ := hit
+  obtain ⟨x,Z,hx,hZ,data⟩ := split_from_factors hp ht eq h
+  exact ⟨x,Z,d,m,hx,hZ,eq,data⟩
 
 theorem split_hit_solvable {p t : ℕ} (hp : 0 < p) (ht : 0 < t)
     (hit : SplitHit p t) : Solvable p := by

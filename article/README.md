@@ -14,6 +14,12 @@ The first part asks when a chosen x extends to a solution. The cyclic bound and 
 
 The second part compares different first denominators. [A descent](../ErdosStraus/NoSwap.lean) gives [a unique integer for each Type I solution](../ErdosStraus/ProductTriple.lean) and [the prime density for a fixed integer](../ErdosStraus/ProductDensity.lean). [ProductFirst.lean](../ErdosStraus/ProductFirst.lean) forces the first success through the product alone. The simultaneous first success in Section 14 is a paper argument. The [guide](../research/products.md) derives the [two tests](../ErdosStraus/Adjacent.lean), explains why the first success can be arbitrarily late and describes [the exact density for fixed patterns](../ErdosStraus/AdjacentDensity.lean). [Certificates/Products.lean](../Certificates/Products.lean) checks the sharp example at 765,241, the fraction 1/6 and the axiom dependencies. [test_products.py](../test_products.py) compares the implementation with independent searches.
 
+## Interval sieve
+
+[PDF](../output/pdf/interval-sieve.pdf) · [LaTeX](interval-sieve.tex) · [Proof guide and reproduction](../research/interval.md)
+
+[Interval.lean](../ErdosStraus/Interval.lean) combines the Type I and Type II progressions in a bijection with all sorted triples at each prime congruent to 1 modulo 4. [BatchTree.lean](../ErdosStraus/BatchTree.lean) verifies the group test, traversal and divisor generation rules. The deterministic quasi-linear bit bound is a paper argument. The implementation uses C++17 with GMP. The [tests](../test_interval.py) compile it separately and report a skip if the compiler or GMP is unavailable.
+
 ## Rebuild
 
 Run these commands from the repository root with the pinned Lean and Mathlib 4.36.0 toolchain, Python 3.9 or later, and a full TeX Live distribution. The PDFs were compiled with pdfLaTeX and latexmk on TeX Live 2026. On a fresh checkout, `lake exe cache get` fetches Mathlib's precompiled dependencies.
@@ -24,15 +30,17 @@ lake env lean Certificates/Article.lean
 lake env lean Certificates/PairedCheck.lean
 lake env lean Certificates/DivisorOrbit.lean
 lake env lean Certificates/Products.lean
-python3 -B -m unittest -v test_article test_cycles test_products
+lake env lean Certificates/Interval.lean
+python3 -B -m unittest -v test_article test_cycles test_products test_interval
 mkdir -p tmp/latex output/pdf
 latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
   -outdir=tmp/latex article/paired-primes.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/divisor-cycles.tex
-cp tmp/latex/paired-primes.pdf tmp/latex/divisor-cycles.pdf output/pdf/
+latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/interval-sieve.tex
+cp tmp/latex/paired-primes.pdf tmp/latex/divisor-cycles.pdf tmp/latex/interval-sieve.pdf output/pdf/
 ```
 
-Both drafts omit the byline. Set `\ArticleAuthor` near the top of the source to supply one. The article and Lean code were developed with AI assistance.
+All drafts omit the byline. Set `\ArticleAuthor` near the top of the source to supply one. The article and Lean code were developed with AI assistance.
 
 ## What was checked
 

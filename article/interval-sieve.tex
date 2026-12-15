@@ -1,0 +1,343 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={A quasi-linear interval sieve for the Erdős--Straus equation},
+  pdfauthor={\ArticleAuthor},pdfsubject={Deterministic counting and enumeration by batched divisibility tests}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else A quasi-linear interval sieve\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Lean 4.36.0}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\soft}{\widetilde{O}}
+\newcommand{\rows}{\mathcal R}
+\newcommand{\hits}{\mathcal W}
+\newcommand{\PP}{\mathcal P}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.035}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+A quasi-linear interval sieve for the\\
+Erd\H{o}s--Straus equation\par}
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We give a deterministic algorithm to list and count the representations of $4/p$ by three positive unit fractions for all primes $p\equiv1\pmod4$ in $(N,2N]$. Each triple appears once, in increasing order. The algorithm costs $N(\log N)^{O(1)}$ bit operations over the entire interval. The main step finds certain small divisors of $4D^2M+1$ simultaneously over $DM\le N$. A product tree locates the prime divisors in one residue class. To extend them to composite divisors, we group rows by a known common divisor and test the next candidate on products of whole groups. A mean divisor estimate of Elsholtz and Tao bounds the total work. The method uses partial batch factorization.
+\end{quotation}
+
+\section{The interval problem}
+For each prime $p$ in $\mathcal I_N=(N,2N]$ we ask for positive integers satisfying
+\begin{equation}\label{eq:es}
+  \frac4p=\frac1x+\frac1y+\frac1z,\qquad x\le y\le z.
+\end{equation}
+Following Elsholtz and Tao~\cite{et}, we distinguish Type~I, with one denominator divisible by $p$, and Type~II, with two. For odd $p$ these exhaust the possibilities. Clearing fractions gives $p\mid xyz$, and three multiples would contribute at most $3/p$.
+
+\begin{thm}[Interval enumeration]\label{thm:main}
+Given an integer $N\ge2$, there is a deterministic algorithm which lists the primes in $\mathcal I_N$ and, for each $p\equiv1\pmod4$, lists all solutions of~\eqref{eq:es} without repetition and returns both type counts. It also decides existence for every prime in $\mathcal I_N$. Its bit time and space are $\soft(N)$, where $\soft(N)$ denotes $N(\log(2N))^{O(1)}$.
+\end{thm}
+The bound depends on the length of the interval. It gives no guarantee of finding a solution for every prime. For $p\equiv3\pmod4$, put $m=(p+1)/4$ and $u=pm$. Then $4/p=1/m+1/u$, so $(m,u+1,u(u+1))$ gives a solution immediately.
+
+\section{The role of factorization}
+Dahan~\cite[\S3.6, Theorems 3.20--3.21]{dahan} sieves both types by arithmetic progressions. His full Type~II pass uses $O(N\log^3 N)$ arithmetic operations. The full Type~I pass scans candidate divisors separately for each value of one parameter and takes $\Theta(N^2)$ operations. A hybrid procedure lowers this to $o(N^2)$. Section~7 of that paper asks for a quasi-linear Type~I pass without integer factorization.
+
+We obtain the time bound by sharing divisibility tests across different parameters. We need neither a factoring oracle nor a complete prime decomposition of each row. The initial prime search is a restricted instance of Bernstein's batch factorization~\cite[\S\S14.1--14.4]{bernstein}. Successful tests expose factors, and subsequent tests generate selected composite divisors. A requirement excluding even partial batch factorization would go beyond the result proved here.
+
+The parametrizations build on the companion note~\cite[\S\S10--13]{cycles}. We give the details because the ordering and the treatment of complementary divisors affect exact counts.
+
+\newpage
+\section{Type I and the smaller divisor}
+Fix $p\equiv1\pmod4$ in $\mathcal I_N$, with $p$ prime. There are no repeated denominators. Indeed, a solution with terms $v,v,w$ gives $(2v-p)(4w-p)=p^2$, yet $4w-p$ is positive and $3$ modulo $4$, whereas every divisor of $p^2$ is $1$ modulo $4$. Hence
+\[
+  x<y<z,\qquad p/4<x<3p/4,\qquad p\nmid x.
+\]
+
+\begin{lem}[Type I parameters]\label{lem:first}
+Type~I solutions correspond bijectively to positive integer pairs $(d,q)$ satisfying
+\begin{equation}\label{eq:rep}
+  q<p,\qquad q\mid4d+1,\qquad x=(p+q)/4\in\mathbb Z,\qquad d\mid x^2.
+\end{equation}
+With $v=(4d+1)/q$, the corresponding solution has
+\begin{equation}\label{eq:rec}
+ k=\frac{x+pd}{q}=\frac{pv+1}{4},\qquad y=\frac{xk}{d},\qquad z=pk.
+\end{equation}
+\end{lem}
+\begin{proof}
+Write the multiple of $p$ as $pk$ and the other denominator besides $x$ as $u$. Put $q=4x-p$. Then $(qk-x)u=pxk$. Since $p\nmid u$, write $qk=x+pd$ with $d>0$. Thus $du=xk$, so $u\le xk<pk$ and $u=y$. From $u>x$ we get $k>d$ and $qk=x+pd<p(d+1)\le pk$. The identities $x^2=d(qu-px)$ and $4qk=p(4d+1)+q$ give~\eqref{eq:rep}, since $q<p$.
+
+Conversely, $q$ and $v$ are both $3$ modulo $4$, so $k$ in~\eqref{eq:rec} is integral. We have $d\mid qxk=x^2+pdx$ and $\gcd(d,q)=1$, giving $d\mid xk$. As $k>d$ and $x<p$, the order is strict. Also $p\nmid xk$ because $4k=pv+1$. Therefore $p\nmid y$. Substitution verifies~\eqref{eq:es}, and the triple recovers $q=4x-p$, $k=z/p$ and $d=xk/y$.
+\end{proof}
+
+\noindent\lead{One row per product.}
+Write $d=D^2M$ with $M$ squarefree, uniquely. Then $d\mid x^2$ is equivalent to $s=DM\mid x$ by prime valuations. Hence $s\le x<p/2\le N$. Use the rows
+\[
+ \rows=\{(D,M):D,M\ge1,\ DM\le N,\ M\text{ squarefree}\},\qquad H=4sD+1.
+\]
+Each row needs only its set of small divisors
+\begin{equation}\label{eq:set}
+  \hits(D,M)=\{w:w\mid H,\ 1\le w\le 2s,\ w\equiv3\pmod4\}.
+\end{equation}
+In fact $qv=H\le4s^2+1<(2s+1)^2$, so one factor is at most $2s$. For each $w\in\hits(D,M)$ use the following progressions, always requiring $p>2s$.
+\begin{center}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Role of $w$ & Class of $p$ modulo $4s$ & Extra condition & Reconstruction\\
+\midrule
+$q=w$ & $-w$ & None & $x=(p+w)/4$, $k=(x+pd)/w$\\
+$v=w$ & $-w^{-1}$ & $2sw<H<pw$ & $k=(pw+1)/4$, $x=(k+d)/w$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Since $H\equiv1\pmod{4s}$, all its divisors are units modulo $4s$. The two classes express $4s\mid p+q$, and $xv=k+d$. The second line takes precisely $2s<q<p$. If both factors are small, each serves as $q$ only on the first line. Each admissible $(d,q)$ therefore occurs once, without computing $H/w$.
+
+\smallskip\noindent\lead{Two boundary cases.}
+For $d=2$ we have $s=2$, $H=9$ and $w=3$. The direct and inverse classes coincide modulo $8$. The strict inequality $2sw<H$ fails, so at $p=13$ the triple $(4,20,130)$ is emitted once. For $d=8$ the least $s$ is $4$, $H=33$ and $w=3$. At $p=37$ the inverse rule applies, yielding $k=28$, $x=12$ and the solution $(12,42,1036)$.
+
+\newpage
+\section{Type II by three nested loops}
+Take all positive $a,b,c$ with $\gcd(a,b)=1$ and $abc\le N$. Set
+\[
+ s=abc,\qquad e=a^2c,\qquad f=b^2c,\qquad R=4s-1.
+\]
+Each such row has one progression. For $p\equiv1\pmod4$ use the conditions
+\begin{equation}\label{eq:split}
+ p\equiv-4e\pmod R,\qquad 2s<p,\qquad pf+s>Rs.
+\end{equation}
+
+\begin{lem}[Type II parameters]\label{lem:second}
+For a given prime $p$ as in Section~3, the rows satisfying~\eqref{eq:split} give each Type~II solution exactly once by
+\begin{equation}\label{eq:splitrec}
+ x=\frac{ps+e}{R},\qquad y=ps,\qquad z=pZ,\qquad Z=\frac{pf+s}{R}.
+\end{equation}
+\end{lem}
+\begin{proof}
+Since $ef=s^2$ and $4s\equiv1\pmod R$, both numerators vanish modulo $R$. Also $eZ=sx$, so $(Rx-ps)Z=sx$, which gives~\eqref{eq:es}. Since $e\le s^2$ and $2s<p$, we have $x<p$ and hence $x<ps$. The last inequality in~\eqref{eq:split} gives $Z>s$.
+
+Conversely, let $y=ps$, $z=pZ$ with $s<Z$, and put $q=4x-p\ge3$. Then $q/x=1/s+1/Z$, giving $x<qs<2x$. Consequently $q(2s-1)<p$ and $2s<p$. Set $e=qs-x=Rx-ps>0$. We have $eZ=sx$ and $e\mid qs^2$ since $x=qs-e$. But $\gcd(e,q)=\gcd(x,p)=1$, so $e\mid s^2$. Taking $f=s^2/e$ recovers~\eqref{eq:splitrec}, and $p+4e=Rq$.
+
+Finally, reducing $e/s=a/b$ to lowest terms gives $e=ag$ and $s=bg$ for some $g$. As $e\mid s^2$, we have $a\mid g$. Thus $c=g/a$ recovers the unique row.
+\end{proof}
+
+\noindent\lead{Why the order test matters.}
+At $p=13$ the row $(a,b,c)=(1,1,2)$ gives $(x,y,z)=(4,26,52)$. The row $(2,1,2)$ also satisfies the congruence and $2s<p$, but gives $s=4$ and $Z=2$. The inequality $pf+s>Rs$ rejects this reversed copy.
+
+\section{How many divisors and marks are needed?}
+A \emph{mark} records an integer of $\mathcal I_N$ in a progression, together with its row and its reconstruction rule. We count even the marks later discarded by the inequalities or the primality test. A progression in either pass contributes $O(1+N/s)$ marks.
+\begin{lem}\label{lem:volume}
+There are $O(N\log^2 N)$ small divisors counted over Type~I rows, $O(N\log^2 N)$ Type~II rows and $O(N\log^3 N)$ marks in total.
+\end{lem}
+\begin{proof}
+For Type~I discard the squarefree condition for an upper bound. In a dyadic box $A\le D<2A$, $B\le M<2B$ with $AB\le N$, Elsholtz and Tao~\cite[Proposition 1.4]{et} with coefficient $4$ give
+\[
+ \sum_{D<2A,\,M<2B}\tau(4D^2M+1)\ll AB\log(2N),
+\]
+where $\tau$ counts positive divisors. Summing $AB$ over the boxes gives $O(N\log N)$ by a geometric sum in $B$ for each $A$. Weighting each box by $1+N/(AB)$ instead gives $O(N\log N)$ marks per box, with $O(\log^2 N)$ boxes.
+
+For Type~II even the loops without the coprimality test take at most $\sum_{a,b\le N}N/(ab)$ iterations. The weighted count follows from $\sum_{a,b,c\le N}N/(abc)\ll N\log^3 N$.
+\end{proof}
+
+\newpage
+\section{Divisibility in a batch of rows}\label{sec:route}
+The remaining task is to generate~\eqref{eq:set} within the time bound. For a list of rows indexed by $i$, write $H_i=4s_iD_i+1$. A query with candidate $v$ asks for all indices satisfying
+\begin{equation}\label{eq:query}
+  v\le2s_i,\qquad v\mid H_i.
+\end{equation}
+We will use a batch of such queries in two situations. The first has prime candidates, as in Bernstein's batch factorization~\cite[\S14.1]{bernstein}. In the second, all rows share a known divisor $w$, and the candidates have the form $v=wr$ where $r$ is prime and $r\nmid w$. In either situation, for any nonempty group $J$ of these rows we have
+\begin{equation}\label{eq:or}
+ v\mid\prod_{i\in J}H_i\quad\Longleftrightarrow\quad v\mid H_i\ \text{for some }i\in J.
+\end{equation}
+For $v=wr$, the prime $r$ must divide one row, which is already divisible by $w$. Coprimality now gives $wr\mid H_i$. The reverse implication always holds.
+
+\begin{lem}[Batched queries]\label{lem:batch}
+Let $L$ rows in $\rows$ and $C$ distinct candidates satisfy~\eqref{eq:or}, with $1<v\le2N$. If there are $J_0$ matching pairs in~\eqref{eq:query}, all pairs can be reported in
+\[
+  (L+C+J_0)(\log(2N))^{O(1)}
+\]
+bit operations, for lists of polynomial length in $N$. Every divisibility test on a group answers whether at least one member satisfies both conditions of~\eqref{eq:query}.
+\end{lem}
+\begin{proof}
+Sort the rows by $s_i$. Build a binary tree on contiguous blocks, halving the number of rows at each step up to rounding. Store at each node the product of its $H_i$ and the extreme values $s_-,s_+$ of $s_i$. Start all candidates at the root. Use the following rule at each node.
+\begin{center}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Range of $v$ & Action\\
+\midrule
+$v>2s_+$ & Discard.\\
+$2s_-<v\le2s_+$ & Send to both children without a divisibility test.\\
+$v\le2s_-$ & Test the product. On success descend to both children\\
+             & or report the pair if this is a leaf.\\
+\bottomrule
+\end{tabular*}
+\end{center}
+By~\eqref{eq:or} no matching leaf is lost. At each depth, at most one block per candidate straddles its cutoff. Each successful test accounts for a matching pair, distinct at that depth because the blocks are disjoint. Thus at most $2(C+J_0)$ copies of candidates reach the next depth.
+
+For each node, batch all its product tests using a second product tree on the candidate moduli. Reduce the row product modulo the root of this second tree. At each child reduce the parent remainder modulo the child product. The leaves give the required residues because each child product divides its parent. Mutual coprimality of the moduli is unnecessary.
+
+With fast multiplication and division~\cite[\S\S3--4]{bernstein}, product and remainder trees take quasi-linear bit time in the total input length~\cite[\S\S14.2--14.4]{bernstein}. For example, multiplication of $b$-bit integers costs $O(b\log(2b))$ bit operations~\cite{harvey}. At one row depth the products have total length $O(L\log(2N))$ bits and the candidate lists use $O((C+J_0)\log(2N))$ bits. There are $O(\log(2N))$ depths. This proves the bound, including construction of the row tree.
+\end{proof}
+
+\newpage
+\section{Generating the small divisors}
+We call $(i,w)$ a match if $w\in\hits(D_i,M_i)$. Retain each match once, even when it has several derivations. Write $\PP_j$ for the primes at most $2N$ congruent to $j$ modulo $4$.
+
+\smallskip\noindent\lead{Initial matches.}
+Apply Lemma~\ref{lem:batch} to all rows with candidates in $\PP_3$. For each row $i$ retain its list $P_i$ of successful primes. These are the initial matches for that row.
+
+\smallskip\noindent\lead{Extension by one prime.}
+Group all rows matching a given $w$ into a list $L_w$. Consider $r\in\PP_1$ with $r\le2N/w$. For $r\nmid w$, apply Lemma~\ref{lem:batch} to $L_w$ in a single batch with candidates $wr$. For $r\mid w$, test $wr$ separately on each row of $L_w$ with $wr\le2s_i$.
+
+For example, the rows $(1,41)$ and $(1,71)$ have values $165$ and $285$. Both match $w=15$ and both admit the cutoff for $v=75$. But $75$ divides $165\cdot285$ without dividing either row. Testing the extra factor $5$ by~\eqref{eq:or} would give a false positive.
+
+\smallskip\noindent\lead{Extension by two primes.}
+For each $i\in L_w$ and each $r,t\in P_i$ with $r\le t$, test $wrt$ on that row whenever $wrt\le2s_i$. Allow $r=t$, even when $r$ already divides $w$. In all extensions retain exactly the candidates passing both conditions in~\eqref{eq:query}.
+
+\smallskip\noindent\lead{Order of processing.}
+Put matches in buckets $2^j\le w<2^{j+1}$. Process buckets in increasing $j$, sorting by $(w,i)$ and removing duplicate pairs before forming $L_w$. Every extension has value at least $2w$ and enters a later bucket. The algorithm never needs to reopen a bucket.
+
+\begin{lem}[Completeness]\label{lem:generate}
+The algorithm generates exactly the sets~\eqref{eq:set}.
+\end{lem}
+\begin{proof}
+Every retained candidate passes~\eqref{eq:query} and is $3$ modulo $4$. Conversely, a desired divisor has an odd number of prime factors congruent to $3$ modulo $4$, counted with multiplicity. Choose one to start, pair the remaining such factors arbitrarily and leave each prime congruent to $1$ modulo $4$ as a singleton. All the primes in the pairs belong to $P_i$. Every partial product divides the target and so respects the cutoff in that row. The rules therefore generate the target.
+\end{proof}
+
+\smallskip\noindent\lead{Example with repeated primes.}
+Take $D=1$, $M=506=2\cdot11\cdot23$. Here $H=2025=3^4\cdot5^2$ and $2s=1012$. The only initial match is $3$. The table gives every distinct value reached, grouped by the number of extensions used.
+\begin{center}
+\begin{tabular*}{0.91\linewidth}{@{\extracolsep{\fill}}cll@{}}
+\toprule
+Extensions & New values & Ways to reach them\\
+\midrule
+$1$ & $15,\ 27$ & $3\cdot5,\ 3\cdot3^2$\\
+$2$ & $75,\ 135$ & $15\cdot5,\ 15\cdot3^2=27\cdot5$\\
+$3$ & $675$ & $75\cdot3^2=135\cdot5$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The step $135\mapsto675$ requires an individual test because $5\mid135$. The two paths give just one direct progression for $675$. For instance $p=3373$ gives the triple $(1012,5060,8\,533\,690)$. The complementary factor $3$ supplies no second copy because $675\le2s$.
+
+\newpage
+\section{Total bit complexity}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Correctness follows from Lemmas~\ref{lem:first}, \ref{lem:second} and~\ref{lem:generate} after filtering the progressions by their stated inequalities and by prime membership. It remains to account for unsuccessful tests, multiple derivations and data movement.
+
+\smallskip\noindent\lead{Cost of the batches.}
+Put $\lambda=\log(2N)$, and let $S=\sum_i|\hits(D_i,M_i)|$. By Lemma~\ref{lem:volume} we have $S=O(N\lambda^2)$. There are $O(N\lambda)$ initial rows by the harmonic sum, and $\sum_w|L_w|=S$. The candidates in the one-prime extensions, counted once per group and before any pruning, number at most
+\[
+ \sum_{1\le w\le2N}\left\lfloor\frac{2N}{w}\right\rfloor=O(N\lambda).
+\]
+The initial batch has at most $2N$ candidates. A successful extension $w\mapsto v=wr$ at row $i$ accounts for a match $(i,v)$. Each prime divisor $r$ of $v$ determines at most one such parent $w$. Hence there are $O(S\lambda)$ successes across all one-prime batches, including duplicates. Summing Lemma~\ref{lem:batch} now gives $\soft(N)$ bit operations.
+
+\smallskip\noindent\lead{Individual tests.}
+At most $\log_2 w$ distinct primes divide $w$, so the repeated-prime cases cost $O(S\lambda)$ individual tests. Each $P_i$ has $O(\lambda)$ entries since its distinct primes divide $H_i\le4N^2+1$. Thus the pair rule attempts $O(S\lambda^2)$ extensions. All these tests use integers of $O(\lambda)$ bits. These estimates bound the records generated before duplicate removal.
+\begin{center}
+\begin{tabular*}{0.90\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Quantity summed over the interval & Upper bound\\
+\midrule
+Initial rows and candidates submitted to batches & $O(N\lambda)$\\
+Distinct matches and Type~II rows & $O(N\lambda^2)$\\
+One-prime successes and progression marks & $O(N\lambda^3)$\\
+Individual pair tests & $O(N\lambda^4)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent\lead{Implementation in the bit model.}
+All short records have $O(\lambda)$ bits. Sorting and merging $\soft(N)$ such records takes $\soft(N)$ bit operations, even by sequential mergesort. A list of primes through $2N$ can be obtained by sorting the products $ij\le2N$ with $i,j\ge2$ and removing them from $[2,2N]$. Similarly exclude multiples of $i^2$ for $i\ge2$ to sieve squarefree $M$. These lists have $O(N\lambda)$ entries. For an extension bucket, generate all pairs $(w,r)$ with active $w$ and $2\le r\le2N/w$, then merge by $r$ with the prime list. The harmonic bound already covers these pairs.
+
+Within a bucket, group and merge rows, candidates and prime lists by their indices. The row trees can be processed together one depth at a time, with the product and remainder computations of Section~\ref{sec:route} on contiguous lists. Each of the $O(\lambda)$ buckets may rescan the base lists at quasi-linear total cost. Finally sort the marks by interval position and merge with the prime list. Reconstruction, modular inversion, comparisons and counting take polynomial time in $\lambda$ per record. The total bit time is $\soft(N)$, which also bounds space.
+\end{proof}
+
+\noindent\lead{Comparison with full batch factorization.}
+The same time bound follows if one first factors every $H_i$. Apply Bernstein's algorithm~\cite[\S14]{bernstein} with all primes through $2N$ and find their multiplicities by repeated division. Any remaining cofactor is $1$ or prime since $H_i<(2N+1)^2$. The proof of Lemma~\ref{lem:volume} bounds even the full divisor lists. The selective procedure limits its row queries to $w\le2s_i$, $w\equiv3\pmod4$ and avoids building those factorizations.
+
+\newpage
+\section{Checks and scope}
+Lemma~\ref{lem:volume} gives $O(\log^3 N)$ visits per integer on average before prime filtering. Elsholtz and Tao~\cite[Theorem 1.1]{et} bound the total solutions for primes up to $2N$ by $O(N\log^2 N\log\log N)$.
+
+\smallskip\noindent\lead{Independent checks.}
+For each of the $83$ primes $p\equiv1\pmod4$ up to $1024$, we compared the combined output of both passes with direct enumeration. For $p/4<x<3p/4$ and $q=4x-p$, scan
+\[
+ x<y,\qquad px/q<y\le2px/q,\qquad z=pxy/(qy-px).
+\]
+Keeping integer $z>y$ gave exactly the same $2168$ triples. Type~I contributed $1215$ direct and $244$ inverse outputs. Type~II contributed $709$. At $N=2048$ a product-tree search found the same $14\,700$ matches on $11\,109$ rows as testing all candidates individually.
+
+\smallskip\noindent\lead{Interval runs.}
+The C++17 program \texttt{interval\_sieve} processes $w$ in increasing order and requires $N<2^{30}$ for fixed-width arithmetic. To respect GMP's size limit it uses $O(\log N)$ blocks per batch, each with at least $\lfloor N/4\rfloor$ rows except possibly the last. Every listed prime received a solution. At $N=65\,536$ cross-multiplication verified all $438\,843$ triples and no duplicates occurred.
+\begin{center}
+\begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$N$ & Primes $p\equiv1\pmod4$ & Type~I rows & Matches & Type~I triples & Type~II triples\\
+\midrule
+$4\,096$ & $233$ & $23\,953$ & $34\,782$ & $11\,373$ & $5\,005$\\
+$16\,384$ & $805$ & $109\,555$ & $188\,974$ & $60\,240$ & $25\,779$\\
+$65\,536$ & $2\,837$ & $493\,443$ & $987\,541$ & $309\,818$ & $129\,025$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\smallskip\noindent\lead{Scope of formalization.}
+For primes $p\le2N$ with $p\equiv1\pmod4$, Lean verifies a bijection between valid marks with $s\le N$ and all solutions with $x\le y\le z$. The bit bounds and C++ code remain outside these proofs.
+\begin{center}\small
+\begin{tabular*}{0.98\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Statement & Declarations in \texttt{ErdosStraus.Batch}\\
+\midrule
+Type~I and Type~II bijections & \texttt{productMarkEquiv}, \texttt{splitMarkEquiv}\\
+All sorted solutions with the index cutoff & \texttt{intervalEquiv}\\
+Group test and traversal & \texttt{Tree.node\_iff}, \texttt{Tree.route\_eq}\\
+Completeness of the generation rules & \texttt{generated\_iff}\\
+Reduction to coverage in every interval & \texttt{conjecture\_iff\_intervals}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent The conjecture is equivalent to the following open assertion. For every $N$, each prime in $(N,2N]$ congruent to $1,121,169,289,361$ or $529$ modulo $840$ has a valid mark with $s\le N$. This note and its proofs used AI assistance. We make no priority claim.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{dahan} B. Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2\#page=17}{arXiv:2608.24035v2} (2026), \S3.6 and \href{https://arxiv.org/pdf/2608.24035v2\#page=45}{\S7}.
+\bibitem{bernstein} D. J. Bernstein. \href{https://swc-math.github.io/aws/2006/06BernsteinNotes.pdf\#page=29}{\emph{Integer factorization.}} Arizona Winter School lecture notes, 9 March 2006, \S\S3--5 and \S\S14.1--14.4.
+\bibitem{cycles} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/divisor-cycles.pdf}{\emph{Divisor cycles and Type I solutions in the Erd\H{o}s--Straus equation.}} Companion note, 14 December 2026, \S\S10--13.
+\bibitem{harvey} D. Harvey and J. van der Hoeven. \href{https://doi.org/10.4007/annals.2021.193.2.4}{\emph{Integer multiplication in time $O(n\log n)$.}} Ann. of Math. (2) \textbf{193} (2021), 563--617.
+\end{thebibliography}
+\endgroup
+\end{document}

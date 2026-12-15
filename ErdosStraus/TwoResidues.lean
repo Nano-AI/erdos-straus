@@ -19,7 +19,8 @@ private theorem inverse_cofactor {m a b q v : ℕ} (inv : a*b ≡ 1 [MOD m])
     _ ≡ 1*b [MOD m] := eq.mul_right _
     _ = b := by simp
 
-private theorem short_factor {s D q v : ℕ} (hs : 0 < s) (ds : D ∣ s)
+/-- One factor is at most 2s, including when D = s. -/
+theorem short_factor {s D q v : ℕ} (hs : 0 < s) (ds : D ∣ s)
     (eq : q*v = 4*s*D+1) : q ≤ 2*s ∨ v ≤ 2*s := by
   by_contra! large
   have low := Nat.mul_le_mul (show 2*s+1 ≤ q by omega) (show 2*s+1 ≤ v by omega)

@@ -8,13 +8,13 @@ are complementary. This bound does not cover the one-multiple case. -/
 public section
 namespace ErdosStraus
 
-/-- Every such solution appears in both parameterizations. The exact
-divisor is d = a*t−x, and it satisfies (4*t−1)*a = p+4*d. -/
-theorem typeII_indices {p x t Z : ℕ} (hp : p.Prime) (hm : p%4 = 1)
-    (hx : 0 < x) (ht : 0 < t) (xy : x < p*t) (tz : t < Z)
+/-- Recover the precise split and both scaled equations from the
+given triple. This also distinguishes different solutions at one index. -/
+theorem typeII_split_data {p x t Z : ℕ} (hp : p.Prime) (hm : p%4 = 1)
+    (hx : 0 < x) (ht : 0 < t) (tz : t < Z)
     (eq : 4*x*(p*t)*(p*Z) = p*((p*t)*(p*Z)+x*(p*Z)+x*(p*t))) :
-    ∃ j : ℕ, 0 < j ∧ x = p/4+j ∧ Slice p x ∧ SplitHit p t ∧
-      (4*j-1)*(2*t-1) < p := by
+    ∃ a d m : ℕ, 4*x = p+a ∧ 0 < a ∧ d*m = t^2 ∧ (4*t-1)*a = p+4*d ∧
+      (4*t-1)*x = p*t+d ∧ (4*t-1)*Z = p*m+t ∧ a*(2*t-1) < p := by
   have hy := Nat.mul_pos hp.pos ht
   have yz := Nat.mul_lt_mul_of_pos_left tz hp.pos
   have hz := hy.trans yz
@@ -53,11 +53,34 @@ theorem typeII_indices {p x t Z : ℕ} (hp : p.Prime) (hm : p%4 = 1)
       _ = (4*t-1+1)*a := by ring
       _ = 4*(a*t) := by rw [show 4*t-1+1 = 4*t by omega]; ring
       _ = _ := by omega
-  refine ⟨x-p/4,by omega,by omega,
-    ⟨_,_,xy,yz,(fractions_iff hp.pos hx hy hz).mpr eq⟩,⟨d,m,dm,a,fac.symm⟩,?_⟩
-  rw [show 4*(x-p/4)-1 = a by omega,Nat.mul_sub,mul_one,
-      show a*(2*t) = 2*(a*t) by ring]
-  omega
+  refine ⟨a,d,m,hs,by omega,dm,fac,?_,?_,?_⟩
+  · apply Nat.add_right_cancel (m := x)
+    calc
+      _ = (4*t-1+1)*x := by ring
+      _ = (4*x)*t := by rw [show 4*t-1+1 = 4*t by omega]; ring
+      _ = _ := by rw [hs,add_mul,hd]; ring
+  · apply Nat.add_right_cancel (m := Z)
+    calc
+      _ = (4*t-1+1)*Z := by ring
+      _ = 4*(t*Z) := by rw [show 4*t-1+1 = 4*t by omega]; ring
+      _ = _ := by rw [prod,← mul_assoc,hs,add_mul,← sum]; ring
+  · rw [Nat.mul_sub,mul_one,show a*(2*t) = 2*(a*t) by ring]
+    omega
+
+/-- Every such solution appears in both parameterizations. The exact
+divisor is d = a*t−x, and it satisfies (4*t−1)*a = p+4*d. -/
+theorem typeII_indices {p x t Z : ℕ} (hp : p.Prime) (hm : p%4 = 1)
+    (hx : 0 < x) (ht : 0 < t) (xy : x < p*t) (tz : t < Z)
+    (eq : 4*x*(p*t)*(p*Z) = p*((p*t)*(p*Z)+x*(p*Z)+x*(p*t))) :
+    ∃ j : ℕ, 0 < j ∧ x = p/4+j ∧ Slice p x ∧ SplitHit p t ∧
+      (4*j-1)*(2*t-1) < p := by
+  obtain ⟨a,d,m,hs,ha,dm,fac,_,_,lt⟩ := typeII_split_data hp hm hx ht tz eq
+  have yz := Nat.mul_lt_mul_of_pos_left tz hp.pos
+  have hy := Nat.mul_pos hp.pos ht
+  have hz := hy.trans yz
+  exact ⟨x-p/4,by omega,by omega,
+    ⟨_,_,xy,yz,(fractions_iff hp.pos hx hy hz).mpr eq⟩,
+    ⟨d,m,dm,a,fac.symm⟩,by rwa [show 4*(x-p/4)-1 = a by omega]⟩
 
 /-- Even after K failed tests from each side, one-multiple solutions
 could still exist. The two-multiple case is exhausted at this cutoff. -/
