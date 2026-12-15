@@ -36,7 +36,21 @@ with a, t or v between 1 and H. The entry can change. If all integers from 1 to 
 
 For the example above, 47 is the first positive nonsquare modulo p. With H = 11 the only possible a or v are 3, 7 and 11, since the expressions must be integers. [The certificate](../ErdosStraus/CoordinateExamples.lean) excludes all six choices using the prime factors of the corresponding numbers. The proof covers every solution without enumerating them.
 
-The step allowing the arbitrary multiple of p³ uses [a descent on a quadratic equation](../ErdosStraus/CoordinateVieta.lean). When its recurrence has integer coefficients, [the last step](../ErdosStraus/CoordinateTerminal.lean) gives both a factorization and a divisibility condition on p. The remaining small cases are in [CoordinateDoubleBound](../ErdosStraus/CoordinateDoubleBound.lean) and [CoordinateCubic](../ErdosStraus/CoordinateCubic.lean). The unrestricted-height version of the three-coefficient equivalence is unresolved here.
+The step allowing the arbitrary multiple of p³ uses [a descent on a quadratic equation](../ErdosStraus/CoordinateVieta.lean). When its recurrence has integer coefficients, [the last step](../ErdosStraus/CoordinateTerminal.lean) gives both a factorization and a divisibility condition on p. The remaining small cases are in [CoordinateDoubleBound](../ErdosStraus/CoordinateDoubleBound.lean) and [CoordinateCubic](../ErdosStraus/CoordinateCubic.lean).
+
+## A limit at height 16
+
+The equivalence for the same marked entry fails at height 16. At p = 45,892,056,633,361, the three denominators
+
+```
+11473014915738
+173792518616685809199
+40271825914652679553717951397033719043802
+```
+
+give a solution. Its last entry w satisfies 12w = 5p³ + 16p² + 3p. Every integer from 1 through 64 is a square modulo p. Yet w matches neither of the two outer forms. [Lean proves](../ErdosStraus/CoordinateSharp.lean) that 16 is the **minimum** height for this particular w, even with an unrestricted coefficient of p³. The proof compares successive remainders modulo p to force all five coefficients.
+
+[A second certified prime](../ErdosStraus/CoordinateSixteen.lean), congruent to 169 modulo 840, produces the same obstruction with a nonintegral recurrence. Both examples have 67 as their first positive nonsquare. [The follow-up paper](../output/pdf/tail.pdf) estimates how often exceptions can occur. It gives an upper bound for heights 12 through 15. Whether exceptions exist at these intermediate heights remains open here. The frequency estimates are paper arguments.
 
 ## What happens at squares
 

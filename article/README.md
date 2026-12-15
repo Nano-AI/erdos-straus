@@ -4,10 +4,12 @@
 
 | Paper | Source | Scope |
 | --- | --- | --- |
+| [One prime, all positive exponents](../output/pdf/towers.pdf) | [LaTeX](towers.tex) | [Lean](../Certificates/Towers.lean) checks the fixed-count density theorem and a concrete infinite collection. The growing ranges are paper estimates. [Guide](../research/towers.md) |
 | [Powers of a fixed base](../output/pdf/powers.pdf) | [LaTeX](powers.tex) | [Lean](../Certificates/Powers.lean) covers counts for every multiple and simultaneous choices for pure powers. [Guide](../research/powers.md) |
 | [Prime powers and lower exponents](../output/pdf/descent.pdf) | [LaTeX](descent.tex) | Paper estimates and exclusions against all lower exponents for fixed n |
 | [One coordinate of a solution](../output/pdf/coordinate.pdf) | [LaTeX](coordinate.tex) | [Lean](../Certificates/Coordinate.lean) checks the quadratic reduction, square obstruction and examples. [Guide](../research/coordinates.md) |
 | [Cubic terms and descent](../output/pdf/cubic.pdf) | [LaTeX](cubic.tex) | [Lean](../ErdosStraus/CoordinatePolynomial.lean) covers three bounded coefficients through height 11 under the stated residue and size hypotheses. See Section 5 for the scope of the descent. |
+| [Three bounded coefficients](../output/pdf/tail.pdf) | [LaTeX](tail.tex) | [Lean](../ErdosStraus/CoordinateSharp.lean) verifies the two examples of minimum height 16. The exceptional counts are paper arguments. |
 | [Exchanging two denominators](../output/pdf/exchanges.pdf) | [LaTeX](exchanges.tex) | [Lean](../Certificates/Exchange.lean) checks the closed component and isolated target. The general path and counting theorems are paper arguments. [Guide](../research/exchanges.md) |
 
 ## Delayed Type II solutions and disjoint pairs
@@ -84,11 +86,12 @@ lake env lean Certificates/Listing.lean
 lake env lean Certificates/Coordinate.lean
 lake env lean Certificates/Exchange.lean
 lake env lean Certificates/Powers.lean
+lake env lean Certificates/Towers.lean
 python3 -B -m unittest -v
 mkdir -p tmp/latex output/pdf
 for paper in paired-primes divisor-cycles interval-sieve joint-depth \
              short-windows typical-primes type-I-mean obstruction allocations differences pointwise \
-             listing characters composite-upper powers descent coordinate cubic exchanges; do
+             listing characters composite-upper powers descent coordinate cubic exchanges towers tail; do
   latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
     -outdir=tmp/latex "article/$paper.tex" || exit 1
   cp "tmp/latex/$paper.pdf" output/pdf/

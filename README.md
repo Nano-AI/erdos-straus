@@ -24,6 +24,10 @@ For a prime p ≡ 1 modulo 4, consider the increasing solutions where exactly on
 
 ## Constructions and two ways a search can fail
 
+[One prime, all positive exponents](research/towers.md) · [Paper](output/pdf/towers.pdf) · [Lean theorem](ErdosStraus/TowerDensity.lean) · [Example](ErdosStraus/TowerExample.lean)
+
+Fix any positive integers M and K. For a proportion of primes p tending to one, there are K triples for **every** m/pⁿ with 1 ≤ m ≤ M and n ≥ 1. All denominators across this infinite collection remain distinct even after removing every factor of p. Lean verifies this statement, including arbitrarily large examples in any fixed reduced residue class. The exceptional set could still contain infinitely many primes.
+
 [Powers of a fixed base](research/powers.md) give a positive result. Fix any B ≥ 2 and m ≥ 1. For every sufficiently large n, every positive multiple N of Bⁿ has more than any prescribed fixed power of n in strictly increasing representations of m/N, with all denominators different. The threshold depends on the base, numerator and chosen power. This leaves the first exponent for a general prime unresolved.
 
 [Polynomial formulas](research/coordinates.md) face a concrete limit at p = 139,819,681. Lean proves that no denominator of any solution is the value of an integer polynomial in p divided by E, when 1 ≤ E ≤ 11 and the first three coefficients have absolute value at most 11. Higher coefficients are unrestricted.

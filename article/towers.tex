@@ -1,0 +1,575 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/towers.tex
+% cp tmp/latex/towers.pdf output/pdf/towers.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Disjoint triples over all powers of a prime},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Schinzel conjecture, prime powers, prime divisors},pdfsubject={Simultaneous disjoint representations for growing numerators}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Disjoint triples over all powers of a prime\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Disjoint representations\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.085}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathcal R}
+\newcommand{\I}{\mathcal I}
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\mathcal D}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Disjoint triples over all powers of a prime\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} For almost all primes $p$ we construct at least a constant times $(\log p)(\log\log p)^2/m$ representations of $m/p^n$ by three unit fractions, simultaneously for every $n\ge1$ and $1\le m\le(\log p)^{1/50}$. After removing all factors of $p$, every denominator in this infinite collection is distinct. Along a sequence of primes in any prescribed reduced progression we obtain larger counts and a wider range of numerators. The key is to find divisors of $vp+u$ in every required residue class before choosing the exponent.
+\end{quotation}
+
+\section{Simultaneous representations}
+For a prime $p$ write $w^\circ=w/p^{\nu_p(w)}$. We consider positive integer triples
+\begin{equation}\label{eq:problem}
+ \frac{m}{p^n}=\frac1x+\frac1y+\frac1z,\qquad x<y<z.
+\end{equation}
+Call a collection \emph{separated} if all the values $x^\circ,y^\circ,z^\circ$ are pairwise distinct, including within each triple. This forbids even one denominator from being reused after multiplication or division by a power of $p$. All logarithms are natural.
+
+\begin{thm}[Almost all primes]\label{thm:typical}
+There is an absolute $c>0$ with the following property. Outside a proportion $O((\log X)^{-1/50})$ of the primes $X<p\le2X$, one can form a single separated collection containing at least
+\begin{equation}\label{eq:count}
+ c\,\frac{(\log p)(\log\log p)^2}{m}
+\end{equation}
+triples for each $1\le m\le(\log p)^{1/50}$ and every $n\ge1$.
+\end{thm}
+
+\begin{thm}[Prescribed progression]\label{thm:progression}
+Fix a reduced class $a_*\bmod f$ and write $R_p=\log p/\log\log p$. There are infinitely many primes $p\equiv a_*\pmod f$ admitting a separated collection with at least
+\begin{equation}\label{eq:many}
+ \exp\!\left(\left(\frac{5\log 2}{12}-o(1)\right)R_p\right)
+\end{equation}
+triples for each $1\le m\le\exp(\sqrt{R_p}/2)$ and every $n\ge1$. For any fixed $\eps>0$ one may replace $o(1)$ by $\eps$ and take all $1\le m\le\exp(c_\eps\sqrt{\log p})$ for some $c_\eps>0$.
+\end{thm}
+
+In both theorems the valuations of $(x,y,z)$ are $(0,1,1)$ at $n=1$ and $(0,n-1,n)$ at $n\ge2$. Theorem~\ref{thm:typical} holds within any fixed reduced progression by the prime number theorem in progressions, with a possible change in the implied constant for the exceptional fraction.
+
+\sect{Strategy}
+Sections~\ref{sec:fixed}--\ref{sec:progression} give a shorter construction using one linear form and include a weaker density-one estimate. The proof of Theorem~\ref{thm:typical} uses many forms. The exceptional set is independent of the exponent, so there is no union bound over infinitely many $n$. For a typical $p$ we weight each pair $(u,v)$ by the number of divisors it supplies. Weighting favors pairs with more prime factors in $vp+u$, which helps us cover all required residues.
+
+\sect{Limitations}
+The separation concerns the chosen triples. Other representations at lower powers may share their parts. Neither result settles the case $4/p$ for every prime.
+
+\newpage
+\section{A single linear form}\label{sec:fixed}
+For $n\ge1$ write $k=0$ if $n=1$ and $k=n$ otherwise. With positive integers $u<v$, put
+\begin{equation}\label{eq:parameters}
+ D=vp+u,\qquad q\mid D,\qquad q\equiv-p^k\pmod{muv},\qquad q>0 .
+\end{equation}
+The divisibility $uv\mid(p^k+q)/m$ gives positive integers
+\begin{equation}\label{eq:parts}
+ a=\frac{p^k+q}{m},\qquad b=\frac{aD}{vq},\qquad c=\frac{aD}{uq}.
+\end{equation}
+They yield the triples
+\begin{equation}\label{eq:triples}
+ (x,y,z)=
+ \begin{cases}
+  (b,pa,pc)&n=1,\\
+  (a,p^{n-1}b,p^nc)&n\ge2 .
+ \end{cases}
+\end{equation}
+Indeed $p/b+1/c=q/a$, so multiplying the three reciprocals by $p^n$ and summing gives $(q+p^k)/a=m$. For $n\ge2$ this specializes the algebraic identity of Bello-Hern\'andez, Benito and Fern\'andez~\cite[Proposition~2, (4)]{bbf}. Take their $(n,a,b,k)=(p^n,p^{n-1}u,v,q)$ and divide denominators by $m$. Their choice function imposes additional conditions, including minimality. At $n=1$ the first two parts exchange places. We impose size conditions below to ensure strict ordering.
+
+\begin{lem}\label{lem:fixed}
+Let $L\ge1$, $u=1$, $v>L$, $T=2vL+1$ and $W=LvT$. At each $n$ take all distinct divisors $q$ of $vp+1$ satisfying
+\begin{equation}\label{eq:fixed}
+ 2L(v+1)<q,\quad Lq+1<p,\quad q\equiv-p^k\pmod{Lv},\quad q\equiv1\pmod T .
+\end{equation}
+Then~\eqref{eq:triples} over all these choices, all $m\mid L$ and all $n\ge1$ gives a separated collection with the stated valuations.
+\end{lem}
+\begin{proof}
+Use $s=L/m\in[1,L]$. We have $a=s(p^k+q)/L$, $b=a(p+1/v)/q$ and $c=vb$. The three parts $a,b,c$ are prime to $p$ since $p\nmid(p^k+q)D$. Also $a<b<c$ and $b<pa$, giving the required order.
+
+At $n=1$ all parts are less than $2vp<p^2/L$. For $n\ge2$ all are in $(p^n/L,p^{n+1}/L)$, since $a<2p^n$ and $c=va(p+1/v)/q$. Thus the exponent is determined. At $n=1$ we have $a<p/L+1<b$. At $n\ge2$ we have $a<p^n+p<b$ since $p/(Lq)>1+1/p$. Within the first set equality of two $a$'s forces equal $s$ by reduction of $La=s(1+q)$ modulo $T$ at $n=1$, and by $sq<p$ at $n\ge2$. Then $q$ is fixed.
+
+Each remaining part, multiplied by $L/(p+1/v)$, has the form $t(1+p^k/q)$ with $t=s$ or $vs$. These two sets of coefficients are disjoint as $v>L$. At $n=1$ the expression lies in $(t,t+1)$, and at $n\ge2$ its reduction modulo $p$ gives $t$. Thus we recover the column, the numerator and $q$.
+\end{proof}
+
+\sect{Fixed counts}
+For fixed $M,K\ge1$ use $L=M!$ and $v=L+1$. Almost all primes supply $K$ choices in~\eqref{eq:fixed} at every exponent. In each unit class modulo $W$ take $K$ disjoint finite blocks of primes $l>2L(v+1)$. By the Chinese remainder theorem and the prime number theorem in fixed progressions, the limiting probability that $l\nmid vp+1$ throughout a block is $\prod_l(1-1/(l-1))$ over its members. By divergence of the reciprocal sum in each class, make the sum of these failure probabilities arbitrarily small. Each successful block gives one divisor below the upper cutoff for all large $p$. Lean verifies this fixed-$M,K$ conclusion by a variance argument, as described in \S\ref{sec:verification}.
+
+\newpage
+\section{A fixed range of numerators}\label{sec:fixedcounts}
+Fix $M\ge1$, $L=M!$ and $v=L+1$. With $W$ as in Lemma~\ref{lem:fixed}, every exponent requires just one reduced class modulo $W$. This follows by the Chinese remainder theorem since $(T,Lv)=1$ and $p\nmid W$ for large $p$.
+
+\sect{An elementary progression for any fixed count}
+For any $K$ we can ensure $K$ triples per pair $(m,n)$ throughout the tail of a reduced progression inside $a_*\bmod f$. For each unit class modulo $W$ choose $K$ distinct primes $q>2L(v+1)$ in it, avoiding the primes of $fW$. Impose
+\[
+ p\equiv a_*\pmod f,\qquad vp+1\equiv0\pmod q
+\]
+for every chosen prime. The conditions give a reduced class and the upper cutoff in~\eqref{eq:fixed} holds eventually. Dirichlet's theorem supplies primes in this class. Lemma~\ref{lem:fixed} applies without prescribing $p$ modulo $W$.
+
+\sect{A bound on the discarded divisors}
+At most $2L(v+1)$ divisors of $vp+1$ violate the lower cutoff. A divisor violating the upper cutoff has complement at most $L(vp+1)/(p-1)\le 3Lv$ for $p\ge3$. Thus even with $L$ and $v$ varying the total loss is $O(Lv)$ with an absolute constant.
+
+\begin{prop}\label{prop:fixed}
+For fixed $M$ and $\eps>0$, almost all primes admit a separated collection with at least $(\log p)^{\log 2-\eps}$ triples for each $1\le m\le M$, $n\ge1$.
+\end{prop}
+\begin{proof}
+For $X<p\le2X$ count the prime factors $\ell\le X^{1/6}$ of $vp+1$ with $\ell\nmid W$. For any union $J$ of unit classes modulo $W$, the count $Z_J$ restricted to these classes has mean
+\[
+ \mu_J+o(1),\qquad
+ \mu_J=\sum_{\substack{\ell\le X^{1/6}\\\ell\bmod W\in J}}\frac1{\ell-1}
+ =\frac{|J|}{\varphi(W)}\log\log X+O_M(1).
+\]
+The last step uses Mertens' theorem in fixed progressions. The prime mean follows from Bombieri--Vinogradov in the form~\eqref{eq:bv} below. For the second moment, different primes $\ell,r$ impose one reduced class modulo $\ell r\le X^{1/3}$ with multiplicity two. The same estimate gives variance $O_M(\log\log X)$ by comparison with independent Bernoulli variables.
+
+By Chebyshev's inequality, outside a proportion $o(1)$ all classes occur and there are $(1+o(1))\log\log X$ such factors. Reserve one factor from every class. Every subproduct of the rest can be multiplied by one reserved factor to reach any desired class. The results for that class are distinct by unique factorization. Applying the bounded loss above gives the claim.
+\end{proof}
+
+
+\sect{Two examples for all exponents}
+Take $L=4$, $v=5$, $T=41$ and the prime $p=93\,550\,601$. We have $p\equiv1\pmod{20}$ and
+\[
+ 5p+1=406\cdot739\cdot1559 .
+\]
+Both $q=739$ and $q=1559$ satisfy~\eqref{eq:fixed} for every exponent. This gives two triples at every $m/p^n$ with $m=1,2,4$ and $n\ge1$, all separated. For example, the two triples at $4/p$ are
+\[
+ (23\,419\,298,\ 185p,\ 117\,096\,490p),\qquad
+ (23\,402\,652,\ 390p,\ 117\,013\,260p).
+\]
+
+Lean checks a second example in \texttt{Tower.Example.all\_exponents}. With $L=12$, $v=13$ and $q=536\,483$ or $2\,391\,947$, the prime $p=1\,381\,949\,587\,201\equiv1\pmod{840}$ gives two triples at every exponent for each $1\le m\le4$.
+
+\newpage
+\section{A common list of factors for many numerators}\label{sec:progression}
+For Theorem~\ref{thm:progression} let $M$ grow. We now impose a separate congruence for each $m$. This keeps the individual moduli polynomial in $M$ even while requiring separation across all the numerators.
+
+\begin{lem}\label{lem:ap}
+Let $M\ge2$, $u=1$, and choose primes $M<v<2M$, $2M<T<4M$. Suppose that at every $m\le M$, $n\ge1$ we take distinct divisors $q$ of $vp+1$ satisfying
+\begin{equation}\label{eq:ap}
+ 10vM^2<q<p/(10vM),\qquad
+ q\equiv-p^k\pmod{mv},\qquad q\equiv1\pmod T.
+\end{equation}
+The triples~\eqref{eq:triples} form a separated collection.
+\end{lem}
+\begin{proof}
+As in Lemma~\ref{lem:fixed}, the parts $a,b,c$ are prime to $p$, with $a<b<c$ and $b<pa$. At $n=1$ we have $a<p/M<b<c<2vp<p^2/M$. At $n\ge2$,
+\[
+ p^n/M<a<2p^n<b<c<p^{n+1}/M
+\]
+since $b=a(p+1/v)/q$ and $c=vb$. Thus we recover $n$ and distinguish $a$ from the other parts.
+
+If $a=a'$ at $n=1$, reducing $m'(1+q)=m(1+q')$ modulo $T$ gives $2m'\equiv2m$, hence $m=m'$. At $n\ge2$ use $|mq'-m'q|<p^n$ to obtain the same conclusion. Either way $q$ is determined.
+
+Divide a remaining part by $p+1/v$ to get $(w/m)(1+p^k/q)$ with $w=1$ or $v$. At $n=1$ this differs from $w/m$ by less than $1/(10M^2)$, whereas distinct fractions $w/m$ are separated by at least $1/M^2$. At $n\ge2$ a collision implies $wm'\equiv w'm\pmod p$, hence equality since both are below $p$. The ratio $w/m$ determines $w,m$ as $v>M$, and the displayed expression determines $q$.
+\end{proof}
+
+\begin{lem}\label{lem:corrections}
+Fix $f\ge1$ and take $M$ sufficiently large in terms of $f$. For $v,T$ as above put $A_m=mvT$. There is a list of at most $\lceil40\log M\rceil$ positive integers at most $M^9$, each coprime to $fvT$, such that for every $m\le M$ every unit modulo $A_m$ occurs as a subproduct of the list. Each position is used at most once.
+\end{lem}
+\begin{proof}
+Let $J=fvT\prod_{\ell\le\log M}\ell$ with the product over primes. Choose independently $s=\lceil40\log M\rceil$ integers $d_i$ uniformly from $[1,M^9]$ subject to $(d_i,J)=1$. We first check two properties of a single choice $d$ for any fixed $m\le M$.
+
+Put $B=[J,A_m]$. By the prime number theorem $B\le fA_m M^{1+o(1)}\le M^5$ eventually. Each class modulo $B$ occurs $M^9/B+O(1)$ times in the sampling interval. Even after restricting to any nonempty set of classes the distribution among them is uniform up to relative error $O(M^{-4})$.
+
+Thus the probability of $(d,A_m)=1$ is $1-o(1)$ uniformly. Indeed among classes prime to $J$ the proportion lost is at most
+\[
+ \sum_{\substack{\ell\mid m\\\ell>\log M}}\frac1\ell
+ \le\frac{1}{\log\log M},
+\]
+by counting the prime factors exceeding $\log M$. Conditional on success, $d$ is nearly uniform on the units modulo $A_m$, with relative error $O(M^{-4})$, since the projection of the units modulo $B$ is onto with equal fiber sizes.
+
+\newpage
+For each nonprincipal character $\chi$ modulo $A_m$ set
+\[
+ Z_{m,\chi}(d)=
+ \begin{cases}
+ |1+\chi(d)|/2 &(d,A_m)=1,\\
+ 1 &\text{otherwise}.
+ \end{cases}
+\]
+On uniform units the mean of $|1+\chi|^2$ is two. Hence $\E Z_{m,\chi}\le1/\sqrt2+o(1)\le4/5$ by Cauchy--Schwarz. Since $A_m\le8M^3$,
+\[
+ \E\sum_{m\le M}\sum_{\chi\ne\chi_0\bmod A_m}
+       \prod_{i=1}^s Z_{m,\chi}(d_i)
+ \le 8M^4(4/5)^s<1 .
+\]
+Choose a list with this sum less than one. For a given $m$ retain just the positions prime to $A_m$. The proportion of their subproducts in a unit class $j$ is
+\[
+ \frac{1}{\varphi(A_m)}
+ \sum_{\chi\bmod A_m}\overline{\chi(j)}
+ \prod_{i\, :\, (d_i,A_m)=1}\frac{1+\chi(d_i)}2 .
+\]
+The principal term inside the sum is one and all other terms together have absolute value less than one. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:progression}]
+Take a parameter $t\to\infty$, first with $M=\lfloor\exp(\sqrt t)\rfloor$. Choose $v,T$ by Bertrand's postulate. Write $C$ for the product of the list in Lemma~\ref{lem:corrections} and $P$ for the product of the first $t$ primes prime to $fvT$. Take the least prime $p$ satisfying
+\[
+ p\equiv a_*\pmod f,\qquad vp+1\equiv 0\pmod{PC}.
+\]
+This is a reduced class modulo $Q=fPC$ since $(PC,fv)=1$. We have $\log P\sim t\log t$ by the prime number theorem. Thus $vp+1\ge P$ implies $p>8M^3$ eventually, so the two congruences in~\eqref{eq:ap} specify a unit modulo $A_m$ by $(T,mv)=1$.
+
+For each $m$ discard the prime factors of $P$ dividing $m$. Among the remaining subsets at least $2^{t-\omega(m)}/A_m$ have one common product residue modulo $A_m$, necessarily a unit. For each $n$ multiply their products by a single common correcting subproduct to attain both residues in~\eqref{eq:ap}. The results are distinct divisors of $PC$ even if $P$ and $C$ share factors. Only $O(M^3)$ divisors fail the size cutoffs. Indeed a divisor $q\ge p/(10vM)$ has complement $(vp+1)/q\le 20v^2M$. Lemma~\ref{lem:ap} thus gives $\exp((\log2-o(1))t)$ triples per pair.
+
+We have $\log C\le 9\lceil40\log M\rceil\log M=o(t\log t)$. All prime factors of $Q$ are $Q^{o(1)}$, since they are bounded by $\max(f,M^9,O_f(t\log t))$. By Chang~\cite[Corollary~11]{chang}, $p\le Q^{12/5+o(1)}$. Thus $\log\log p\sim\log t$ and $R_p\le(12/5+o(1))t$, giving~\eqref{eq:many} throughout the stated range since $\sqrt{12/5}/2<1$.
+
+Alternatively use $M=\lfloor\exp(\delta\sqrt{t\log t})\rfloor$ for fixed $0<\delta<1$. The count and smoothness argument are unchanged, and $\log Q\le(1+360\delta^2+o(1))t\log t$. Choosing $\delta$ sufficiently small in terms of $\eps$ gives the second assertion, for instance with $c_\eps=\delta/3$.
+\end{proof}
+
+\newpage
+\section{Separating the entries when the form varies}\label{sec:variables}
+We now prove Theorem~\ref{thm:typical}. The symbols $u,v$ vary and $T$ is redefined below. Let
+\[
+ X<p\le2X,\quad H=\log X,\quad T=\log H,\quad
+ 1\le m\le 2H^{0.02}.
+\]
+This range includes every numerator in Theorem~\ref{thm:typical}. Let $\R$ consist of pairs $\alpha=(u,v)$ of coprime integers with
+\begin{equation}\label{eq:rows}
+ H^{0.125}<u\le H^{0.14},\qquad H^{0.37}<v\le H^{0.39}.
+\end{equation}
+Write $D_\alpha=vp+u$. At each $m,n$ take all parameters in~\eqref{eq:parameters} with $\alpha\in\R$ and
+\begin{equation}\label{eq:qrange}
+ Z_0<q\le X^{0.03},\qquad Z_0=\exp(H^{0.01}) .
+\end{equation}
+The divisor $q$ determines $\alpha$, since a common divisor for two pairs divides $uv'-u'v$, whose absolute value is less than $Z_0$. A vanishing determinant forces equality by coprimality.
+
+\begin{lem}\label{lem:unique}
+Outside a proportion $O_A(H^{-A})$ of primes in the interval, for any fixed $A>0$, all these triples together form a separated collection.
+\end{lem}
+\begin{proof}
+For large $X$ we have $p\nmid abc$ and $a<b<c$ by~\eqref{eq:parts}, with $b<pa$. At $n=1$, $a\le 2X^{0.03}$, $b\ge p/m$ and $c\ll pH$. At $n\ge2$, $p^n/m<a<2p^n$ and
+\[
+ 2p^n<b<c\ll p^{n+1}H/Z_0.
+\]
+Thus all the exponents have disjoint ranges and at fixed $n$ the values of $a$ avoid both other columns. If $n\ge2$, equality of two first parts $a$ gives $(m'-m)p^n=mq'-m'q$, forcing $m=m'$ and $q=q'$.
+
+For either of the other columns write the part as $\lambda b$ with $\lambda=1$ or $v/u$. Put $r=u/v$. Then
+\[
+ \frac{\lambda b}{p^{k+1}}=
+ \begin{cases}
+  R(1+r/p),\quad R=\lambda(1+1/q)/m & (k=0),\\
+  R(1+r/p)(1+q/p^k),\quad R=\lambda/(mq) & (k\ge2).
+ \end{cases}
+\]
+The left side differs from $R$ by $O(H/p)$. Distinct values of $R$ differ by at least $X^{-0.08}$ since their denominators are at most $muq<X^{0.04}$. Hence a collision gives equal $R$. Dividing by $R$, subtracting one and multiplying by $p$ gives $r+O(X^{-0.97})$, so $r$ is fixed by spacing $1/(vv')\ge H^{-0.78}$. This recovers $\alpha$. If $k\ge2$ the factor $1+q/p^k$ now gives $q$. At $k=0$ we recover $\lambda/m$ from $R$ by the same spacing argument, since $R-\lambda/m=O(H/Z_0)$ and denominators of $\lambda/m$ are at most $mu$. In either case $v/u>2H^{0.02}$ separates the two columns. For $k=0$ the value of $\lambda/m$ determines $\lambda,m$ and then $R$ gives $q$. For $k\ge2$ use $Rq=\lambda/m$.
+
+It remains to exclude $m'(1+q)=m(1+q')$ with $m\ne m'$ at $n=1$. Here $(q,q')\mid m-m'$. For fixed pairs, numerators and $q$, the value $q'$ is determined. Divisibility by $q,q'$ requires at most one class of $p$ modulo their least common multiple, since $(v,q)=(v',q')=1$. This modulus is below $X$, so the prime proportion is $O(H|m-m'|/(qq'))$ by counting integers. Since $q'\gg q/H^{0.02}$, the union over all choices costs at most
+\[
+ H^{O(1)}\sum_{q>Z_0}q^{-2}\ll H^{O(1)}/Z_0
+\]
+including the polynomially many pairs and numerators. This proves the claim.
+\end{proof}
+
+\newpage
+\section{A divisor count uniform in the target residue}\label{sec:weight}
+Fix $m$ for now. All estimates will be uniform in its range. For each pair $\alpha=(u,v)$ use the modulus
+\[
+ A_\alpha=muv\le 2H^{0.55}.
+\]
+We count divisors of $D_\alpha$ in \emph{every} unit class modulo $A_\alpha$. In particular, this covers $-p^k$ at every exponent. We use three disjoint sets of prime factors. Put
+\[
+ Y=H^{0.05},\qquad Z_1=X^{1/(1000T)},\qquad Z_2=X^{0.001}.
+\]
+The inequalities $Y<Z_0<Z_1<Z_2$ hold for large $X$. Write $\ell$ for a prime.
+
+\sect{Small divisors}
+Let
+\[
+ S_\alpha=\#\{g\le Y\mid (g,m)=1,\ g\mid D_\alpha\}.
+\]
+We allow arbitrary positive $g$ here. Since $(D_\alpha,uv)=1$, these divisors are units modulo $A_\alpha$. Averaging over pairs will account for these small divisors at every input.
+
+\sect{Primes used to meet the congruence}
+Let $\I$ be the primes $Z_0<\ell\le Z_1$ and put
+\[
+ I_\alpha=\{\ell\in\I\mid\ell\mid D_\alpha\},\qquad z_\alpha=|I_\alpha|.
+\]
+Call the set $I_\alpha$ good if $1.9T\le z_\alpha\le2.04T$ and
+\begin{equation}\label{eq:test}
+ \sum_{\substack{\chi\bmod A_\alpha\\\chi\ne\chi_0}}
+ \prod_{\ell\in I_\alpha}\left|\frac{1+\chi(\ell)}2\right|\le\frac12,
+ \qquad \chi_0\ \text{the principal character}.
+\end{equation}
+Set $W_\alpha=2^{z_\alpha}$ for a good set and zero otherwise. For a unit $j$ modulo $A_\alpha$, character orthogonality counts subproducts in its class by
+\[
+ \frac{2^{z_\alpha}}{\varphi(A_\alpha)}
+ \sum_{\chi\bmod A_\alpha}\overline{\chi(j)}
+ \prod_{\ell\in I_\alpha}\frac{1+\chi(\ell)}2
+ \ \ge\ \frac{W_\alpha}{2\varphi(A_\alpha)}.
+\] For a good set this lower bound tends to infinity uniformly since $1.9\log 2>0.55$. Even after deleting the empty product we retain at least $W_\alpha/(3\varphi(A_\alpha))$ per class.
+
+\sect{Further divisors}
+Let $\F_\alpha$ consist of the primes in $(Y,Z_2]$ outside $\I$ and prime to $A_\alpha$. Let $\D_\alpha$ be the squarefree integers $d\le X^{0.02}$ supported on $\F_\alpha$, with $\omega(d)\le T$, where $\omega$ counts distinct prime factors. Include $1$ and put
+\[
+ B_\alpha=\#\{d\in\D_\alpha\mid d\mid D_\alpha\},\qquad F_\alpha=B_\alpha W_\alpha .
+\]
+For each $g,d$ use a nonempty subproduct $w$ from $I_\alpha$ to put $q=gdw$ in the target class. The factorization is unique by the three ranges, and $Z_0<q\le YX^{0.02} Z_1^{2.04T}<X^{0.03}$. Thus outside the exception in Lemma~\ref{lem:unique}, each $n$ gets at least
+\begin{equation}\label{eq:sum}
+ \sum_{\alpha\in\R}\frac{S_\alpha F_\alpha}{3\varphi(muv)}
+ \ \ge\ \frac{1}{3\varphi(m)}
+ \sum_{\alpha\in\R}\frac{S_\alpha F_\alpha}{uv}
+\end{equation}
+separated triples. We estimate the sum on the right in a finite probability space first.
+
+\newpage
+\section{Small divisors at every input}\label{sec:small}
+The finite model replaces $p$ by a uniformly chosen unit $P$ modulo the least common multiple of all positive integers at most $Z_2$. In divisibility tests we use $D_\alpha=vP+u$. Denote expectation by $\E$. Residues at different primes, including the prime powers in this modulus, are independent by the Chinese remainder theorem. Thus the vectors $(S_\alpha)_\alpha$, $(W_\alpha)_\alpha$ and $(B_\alpha)_\alpha$ are independent of one another. Within each vector we must account for dependence across pairs.
+
+\begin{lem}\label{lem:small}
+For every choice of the small prime coordinates,
+\begin{align}
+ \frac{\varphi(m)}{m}T^3\ \ll\
+ \sum_{\alpha\in\R}\frac{S_\alpha}{uv}
+ &\ll T^3,\label{eq:smallfirst}\\
+ \sum_{\alpha\in\R}\frac{S_\alpha^2}{uv}&\ll T^5 .\label{eq:smallsecond}
+\end{align}
+The same inequalities hold with an actual prime $p$.
+\end{lem}
+\begin{proof}
+Consider a box $U<u\le2U$, $V<v\le2V$ in~\eqref{eq:rows}. There are $\asymp T^2$ disjoint full dyadic boxes, and $O(T^2)$ suffice for an upper cover with comparable endpoints.
+
+For $g\le Y$ the congruence $u\equiv-Pv\pmod g$ with $(u,v)=1$ forces $(v,g)=1$. The number of such pairs in a full box equals
+\[
+ \frac{UV\varphi(g)}{g^2}
+ \sum_{\substack{j\le 2U\\(j,g)=1}}\frac{\mu(j)}{j^2}
+ +O\!\left(\varphi(g)\left(\frac{U+V}g\log(2U)+U\right)\right),
+\]
+where $\mu$ is the M\"obius function. Indeed for $j\mid(u,v)$ divide both coordinates by $j$ and count in the $\varphi(g)$ allowable pairs of classes modulo $g$. For each such class pair the count is $(U/(jg)+O(1))(V/(jg)+O(1))$. The sum in the main term is at least $1/\zeta(2)-O(1/U)$ by its Euler product. The relative error is
+\[
+ O\!\left(\frac{Y\log(2U)}{U}+\frac{Y^2}V\right)=o(1).
+\]
+We have
+\[
+ \sum_{\substack{g\le Y\\(g,m)=1}}\frac{\varphi(g)}{g^2}
+ \gg\frac{\varphi(m)}m\log Y.
+\]
+In fact the unrestricted sum is $(\log Y)/\zeta(2)+O(1)$ by $\varphi(g)/g=\sum_{j\mid g}\mu(j)/j$. Splitting off the part of $g$ supported on the primes of $m$ shows that it is at most $m/\varphi(m)$ times the restricted sum. This proves the lower bound.
+
+For any modulus $d\le Y^2<U$, the congruence $u\equiv-Pv\pmod d$ gives $O(UV/d)$ possibilities without requiring coprimality. Summing over $d=g$ gives the first upper bound. For the second, sum over $d=[g,h]$, the least common multiple, using
+\[
+ \sum_{g,h\le Y}\frac1{[g,h]}
+ \le\sum_{r\le Y}\frac1r\left(\sum_{a\le Y/r}\frac1a\right)^2
+ \ll(\log Y)^3
+\]
+by taking $r=(g,h)$. Multiplication by $O(T^2)$ boxes completes the proof.
+\end{proof}
+
+
+\newpage
+\section{Subproducts in all unit classes}\label{sec:medium}
+For any fixed pair $\alpha$ the events $\ell\mid D_\alpha$ for $\ell\in\I$ are independent with probabilities $1/(\ell-1)$. Put
+\[
+ \lambda=\sum_{\ell\in\I}\frac1\ell=0.99T-\log(1000T)+o(1),\qquad
+ B_0=\prod_{\ell\in\I}\left(1+\frac1{\ell-1}\right)\asymp H^{0.99}/T
+\]
+by Mertens' theorem. The factor $B_0$ is the mean of $2^{z_\alpha}$ before testing goodness.
+
+\begin{lem}\label{lem:medium}
+Uniformly in $m,\alpha$ we have $\E W_\alpha=(1+o(1))B_0$ and $\E W_\alpha^2\le 2^{2.04T}B_0$. For distinct pairs $\alpha,\beta$ and any fixed $A>0$,
+\begin{equation}\label{eq:mediumcross}
+ \E W_\alpha W_\beta=\E W_\alpha\,\E W_\beta+O_A(H^{-A}).
+\end{equation}
+\end{lem}
+\begin{proof}
+Weight the probability of each outcome by $2^{z_\alpha}/B_0$. In the resulting probability law the indicators remain independent with new success probabilities $2/\ell$. Thus $z_\alpha$ has mean $2\lambda$ and variance at most $2\lambda$. Since $2\lambda/T\to1.98$, it lies in the prescribed interval with probability tending to one.
+
+For any nonprincipal $\chi$ modulo $A_\alpha$ the Siegel--Walfisz theorem~\cite[\S1]{bv} and partial summation give, uniformly,
+\[
+ \sum_{\ell\in\I}\frac{\chi(\ell)}{\ell}=o(1).
+\]
+Indeed $A_\alpha\le2H^{0.55}\le(\log t)^{60}$ for $t\ge Z_0$ and large $X$. The bound $\sum_{\ell\le t}\chi(\ell)\log\ell\ll t/(\log t)^2$ suffices here. By Cauchy--Schwarz,
+\[
+ \sum_{\ell\in\I}\frac{|1+\chi(\ell)|}{\ell}
+ \le \left(\lambda\sum_{\ell\in\I}\frac{2+2\Re\chi(\ell)}{\ell}\right)^{1/2}
+ \le \sqrt2\,\lambda+o(1).
+\]
+The mean in the new law of the product in~\eqref{eq:test} is therefore
+\[
+ \prod_{\ell\in\I}\left(1-\frac{2-|1+\chi(\ell)|}{\ell}\right)
+ \le \exp\!\left(-(2-\sqrt2)\lambda+o(1)\right).
+\]
+There are at most $2H^{0.55}$ characters and $0.99(2-\sqrt2)>0.55$. Markov's inequality proves goodness with probability $1-o(1)$ in the new law. This proves the first estimate in the original law, and the second follows by $W_\alpha\le2^{2.04T}$.
+
+Finally for $\alpha\ne\beta$ each $\ell\in\I$ sees two different roots since the nonzero determinant has magnitude below $Z_0$. Their two indicators are mutually exclusive. The total variation distance to a pair of independent Bernoulli variables of the same means is $2/(\ell-1)^2$, by checking the four outcomes. Replacing one prime at a time, the difference in expectations of $W_\alpha W_\beta$ is
+\[
+ \ll 2^{4.08T}\sum_{\ell>Z_0}\ell^{-2}\ll H^{4.08\log 2}/Z_0 .
+\]
+This proves~\eqref{eq:mediumcross}.
+\end{proof}
+
+\newpage
+\section{Further divisors and the second moment}\label{sec:variance}
+For the primes in $\F_\alpha$ the same single-pair probabilities $1/(\ell-1)$ hold. Mertens' theorem gives
+\begin{equation}\label{eq:free}
+ B_{1,\alpha}:=\prod_{\ell\in\F_\alpha}\left(1+\frac{1}{\ell-1}\right)
+ \asymp\frac{\log Z_2}{B_0\log Y}\asymp H^{0.01}.
+\end{equation}
+The primes above $Y$ dividing $A_\alpha$ have reciprocal sum $O(T/Y)$, so their removal is harmless.
+
+\begin{lem}\label{lem:free}
+We have $\E B_\alpha\asymp B_{1,\alpha}$ and $\E B_\alpha^2\le B_{1,\alpha}^3$. For distinct pairs,
+\[
+ \E B_\alpha B_\beta\le (1+O(T/Y))\,\E B_\alpha\,\E B_\beta .
+\]
+\end{lem}
+\begin{proof}
+We have $\E B_\alpha=\sum_{d\in\D_\alpha}1/\varphi(d)$. Without the size and factor-count cutoffs this sum is $B_{1,\alpha}$. Dividing the unrestricted weights by their total gives the law of a random product that selects each $\ell\in\F_\alpha$ independently with probability $1/\ell$. The mean of its logarithm is at most $\log Z_2+O(1)$, and the expected number of factors is $0.01T+O(1)$ by~\eqref{eq:free}. Markov's inequality at $0.02\log X$ and $T$ shows that at least half the weight remains. For the second moment discard the cutoffs, obtaining the upper bound $\prod_{\ell\in\F_\alpha}(1+3/(\ell-1))\le B_{1,\alpha}^3$.
+
+Let $\alpha=(u,v)$, $\beta=(u',v')$ and $\Delta=uv'-u'v\ne0$. For a term $d,e$ in the cross moment to contribute, $(d,e)\mid\Delta$ is necessary. Its probability is then $1/\varphi([d,e])=\varphi((d,e))/(\varphi(d)\varphi(e))$. Bound the numerator by the sum of $\varphi(j)$ over $j\mid(d,e,\Delta)$. For fixed $j$, removing $j$ from each multiple in $\D_\alpha$ bounds the sum of its weights by $\E B_\alpha/\varphi(j)$, since the integers are squarefree and the cutoffs are upper bounds. Hence the joint mean is at most the product of means times
+\[
+ \prod_{\ell\mid\Delta,\ \ell>Y}\left(1+\frac1{\ell-1}\right)=1+O(T/Y),
+\]
+since $|\Delta|\le 2H^{0.53}$.
+\end{proof}
+
+\sect{Combining the two sets of primes}
+Write $F_* = H/T$ and $\mu_\alpha=\E F_\alpha$. By independence of the prime ranges, Lemmas~\ref{lem:medium} and~\ref{lem:free} give, uniformly,
+\begin{align}
+ \mu_\alpha&\asymp F_*,\qquad
+ \E F_\alpha^2\ll F_*^2 H^{0.44},\label{eq:diag}\\
+ \E (F_\alpha-\mu_\alpha)(F_\beta-\mu_\beta)
+ &\le C(T/Y)F_*^2\quad(\alpha\ne\beta).\label{eq:off}
+\end{align}
+Here $C$ is absolute. Indeed the second moment divided by $F_*^2$ is
+$\ll 2^{2.04T}B_{1,\alpha}/B_0\ll T H^{2.04\log2-0.98}$, and $2.04\log2-0.98<0.44$. Only an upper bound on off-diagonal correlations is needed.
+
+\sect{Why these ranges suffice}
+The factor $B_0$ is of order $H^{0.99}/T$ and the further divisors contribute $H^{0.01}$. Together they supply $H/T$. The small divisors and the two varying parameters give three harmonic sums of order $T$ each. Thus the expected scale is $HT^2$ before accounting for $m$. For concentration we need many more than $H^{0.44}$ pairs in each box to absorb the diagonal, while the character argument needs $muv$ smaller than $H^{0.99(2-\sqrt2)}$. Our choice gives $uv>H^{0.495}$ and $muv\le 2H^{0.55}$, leaving room for both estimates.
+
+\newpage
+\section{Concentration and transfer to primes}\label{sec:transfer}
+Consider the centered sum
+\begin{equation}\label{eq:error}
+ \mathcal E_m=\sum_{\alpha=(u,v)\in\R}\frac{S_\alpha}{uv}(F_\alpha-\mu_\alpha).
+\end{equation}
+Conditional on the small prime coordinates, the terms have mean zero. By~\eqref{eq:diag}--\eqref{eq:off}, Lemma~\ref{lem:small} and $uv>H^{0.495}$, the conditional second moment is at most a constant times
+\begin{align}
+ F_*^2\left(
+ H^{0.44-0.495}\sum_{\alpha\in\R}\frac{S_\alpha^2}{uv}
+ +\frac{T}{Y}\left(\sum_{\alpha\in\R}\frac{S_\alpha}{uv}\right)^2
+ \right)
+ &\ll F_*^2 H^{-0.05} T^7 .\label{eq:model}
+\end{align}
+
+Let $\E_p$ denote the uniform mean over primes $X<p\le2X$. We use the Bombieri--Vinogradov theorem~\cite[\S1]{bv} in the form
+\begin{equation}\label{eq:bv}
+ \sum_{h\le X^{1/3}}\ \max_{(a,h)=1}
+ \left|\E_p\ind_{p\equiv a\bmod h}-\frac1{\varphi(h)}\right|
+ \ll_A H^{-A}
+\end{equation}
+for every fixed $A>0$. This follows by partial summation, using the prime number theorem and $\sum_{h\le x}1/\varphi(h)\ll\log(2x)$. For clarity, first apply the theorem to the von Mangoldt sum up to any endpoint in $[X,2X]$, uniformly in that endpoint. Removing powers of exponent at least two costs $O(X^{1/3+1/2}H^2)$ summed over the moduli before normalization. Partial summation gives the expected main term $\int_X^{2X}(\log t)^{-1}\,dt/\varphi(h)$. Replacing the integral by the prime count in this interval costs less than every inverse power of $H$ after normalization, by the prime number theorem with its classical error term.
+
+\begin{prop}\label{prop:transfer}
+Uniformly in $m$,
+\[
+ \E_p \mathcal E_m(p)^2=\E \mathcal E_m(P)^2+O(H^{-100}).
+\]
+\end{prop}
+\begin{proof}
+We first describe a polynomial replacement for the test on the medium primes. For one or two distinct pairs, let $E$ be the set of successful labels $(\alpha,\ell)$ with $\ell\in I_\alpha$ from those pairs. At most one label per prime can occur since the roots are distinct. Let $J=\lfloor100T\rfloor$. For any function $f$ of $E$ bounded in absolute value by $K$, put
+\[
+ c(S)=\sum_{R\subseteq S}(-1)^{|S|-|R|}f(R),\qquad
+ f_J(E)=\sum_{\substack{S\subseteq E\\|S|\le J}} c(S).
+\]
+Then $|c(S)|\le K2^{|S|}$ and
+\begin{equation}\label{eq:tail}
+ |f(E)-f_J(E)|\le K(1+3^J)\binom{|E|}{J}.
+\end{equation}
+Indeed inclusion--exclusion gives equality of the functions if $|E|\le J$. Otherwise use $\binom{|E|}{i}\le\binom{|E|}{J}\binom Ji$ for $i\le J$. Here $f$ will be $1$, one $W$ or the product of two, including a square. The bound $K=2^{4.08T}$ works in all cases.
+
+
+\newpage
+Expand~\eqref{eq:error} squared, then expand the $S$ and $B$ factors into their divisor indicators. Replace each $f$ by $f_J$, and also consider the corresponding positive upper bound for the error in~\eqref{eq:tail}, with the absolute values of all outside coefficients. We claim that the means of both expansions transfer between the two laws up to $O_A(H^{-A})$ for any fixed $A$.
+
+Each term now requires at most two small divisors $g,g'$, two further divisors $d,d'$, and at most $J$ medium primes with their labels. Each requirement specifies a single reduced class for the input, or is impossible. In particular $(v,g)>1$ or $(u,g)>1$ precludes a small-divisor hit at a unit input, by $(u,v)=1$. The Chinese remainder theorem therefore gives either no class or one class modulo a least common multiple $h$ satisfying
+\[
+ h\le Y^2 X^{0.04}Z_1^J\le Y^2 X^{0.14}<X^{1/3}.
+\]
+Its probability in the model is $1/\varphi(h)$. For each fixed $h$ there are only $H^{O(1)}$ terms. Indeed there are polynomially many choices in $H$ for the two pairs and the two small divisors. The medium prime factors of $h$ have at most $2^J$ labelings. Each remaining prime above $Y$ belongs to $d$, to $d'$ or to both, giving at most $3^{2T}$ choices by the cutoff on $\omega$. All coefficients, including $K3^J$ and the factors $\mu_\alpha$, are $H^{O(1)}$. Applying~\eqref{eq:bv} with a larger fixed exponent proves the claim.
+
+In the finite model the mean of the binomial coefficient in~\eqref{eq:tail} is at most
+\[
+ \frac1{J!}\left(\sum_{\ell\in\I}\frac2{\ell-1}\right)^J
+ \le \left(\frac{2.1eT}{J}\right)^J
+\]
+by independence across primes. Hence $K(1+3^J)$ times this mean is $O(H^{-150})$. The remaining factors are independent of the medium primes. For each pair of rows, $S_\alpha S_\beta\le Y^2$, and the expected absolute weight from the expanded $B$ and $\mu$ factors is $O(H^3)$ by Cauchy--Schwarz and Lemma~\ref{lem:free}. Since $|\R|^2\ll H^{1.06}$, the total error majorant has mean $O(H^{-100})$. The transfer just proved for that majorant applies also to this bound. This proves the proposition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:typical}]
+At each actual prime, Lemma~\ref{lem:small} and~\eqref{eq:diag} give
+\[
+ \sum_{\alpha\in\R}\frac{S_\alpha\mu_\alpha}{uv}
+ \gg F_* T^3\frac{\varphi(m)}m .
+\]
+By~\eqref{eq:model} and Proposition~\ref{prop:transfer}, the proportion for which $|\mathcal E_m|$ exceeds half this lower bound is $O(H^{-0.05}T(m/\varphi(m))^2)$. We have $m/\varphi(m)\ll\log(2m)\ll T$ by Mertens' theorem. Summing over $m\le 2H^{0.02}$ gives $O(H^{-0.03}T^3)=O(H^{-1/50})$. Discard also the exceptional primes in Lemma~\ref{lem:unique}. For each remaining prime,~\eqref{eq:sum} gives $\gg F_* T^3/m=HT^2/m$ triples for each $m,n$ simultaneously.
+\end{proof}
+
+
+\newpage
+\section{Relation to earlier results and verification}\label{sec:verification}
+\sect{Representations at a prime}
+Elsholtz and Tao~\cite[Theorem~1.8]{et} bound the total number of representations at $4/p$ from below by $(\log p)^{(\log 3)/2-o(1)}$ on a set of relative density one. Akaka's preprint~\cite[Theorem~2]{akaka} reports a lower bound of order $(\log X)^3/m$ for strict Type~II triples at $m/p$ for each $4\le m\le(\log X)^3$, with at most $O(mX/(\log X)^4)$ exceptions in $(X,2X]$. Akaka's bound is larger at exponent one. Our interest is the simultaneous separation of all entries at all powers. Scaling a triple by $p$ preserves each of its three parts.
+
+\sect{Prescribed progressions}
+For fixed $m$ and a reduced progression modulo $f$, Elsholtz and Planitzer~\cite[Theorem~4]{ep} obtain an infinite sequence for the total count at $m/p$ with coefficient $5\log 2/(12[m,f])$ on the scale $\log p/\log\log p$. Their argument forces divisors through congruences. We follow their use of smooth moduli and Chang's bound, as in their Remark~4. In \S\ref{sec:progression} the correcting factors act on one large set of subproducts of unrestricted primes. The coefficient in~\eqref{eq:many} is independent of $m,f$.
+
+\sect{Prime powers}
+Bello-Hern\'andez, Benito and Fern\'andez~\cite[Remark~4]{bbf} discuss the square specialization of their identity, treated further by Gropp~\cite[Proposition~3.1]{gropp}. The companion note~\cite{descent} studies a different question about parts shared with \emph{any} representation at a lower exponent. For fixed $n\ge2$ it gives a cubic logarithmic count at $4/p^n$ for almost all primes, with exclusion at every lower power. Its last theorem treats finitely many exponents along a sequence of primes. The present result allows all exponents at once, with the exclusion restricted to the selected collection. See also~\cite{powers} for a fixed base and growing exponent.
+
+\sect{Verification}
+The Lean development in \texttt{ErdosStraus.Tower} uses \texttt{Row.Represents} and \texttt{Towers} for the triples and their simultaneous separation. Theorems \texttt{of\_divisors} and \texttt{of\_classes} check the construction in \S\ref{sec:fixed}. A finite variance argument gives \texttt{missing\_supply\_rare}. For fixed $M,K$, \texttt{almost\_all} proves relative density one, \texttt{progression} gives density $1/\varphi(f)$ among all primes after imposing the reduced class, and \texttt{arbitrarily\_large} gives unbounded examples there. The quantitative bounds and growing ranges are paper proofs. This AI-assisted draft makes no priority claim.
+
+\begingroup\small\linespread{1.01}\selectfont\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{akaka} B. Akaka. \href{https://zenodo.org/records/22905042/files/prime-abundance-preprint-v0.8.pdf}{\emph{Uniform cubic lower bounds for strict three-unit-fraction representations at primes.}} Preprint v0.8, 22 September 2026, \href{https://doi.org/10.5281/zenodo.22905042}{doi:10.5281/zenodo.22905042}.
+\bibitem{bbf} M. Bello-Hern\'andez, M. Benito and E. Fern\'andez. \href{https://arxiv.org/pdf/2606.10922\#page=2}{\emph{A divisor parametrization for the Erd\H{o}s--Straus conjecture.}} arXiv:2606.10922 (2026).
+\bibitem{chang} M.-C. Chang. \href{https://arxiv.org/pdf/1201.0299\#page=4}{\emph{Short character sums for composite moduli.}} arXiv:1201.0299v2 (2014).
+\bibitem{ep} C. Elsholtz and S. Planitzer. \href{https://arxiv.org/pdf/1805.02945\#page=18}{\emph{The number of solutions of the Erd\H{o}s--Straus equation and sums of $k$ unit fractions.}} Proc. Roy. Soc. Edinburgh Sect. A \textbf{150} (2020), 1401--1427.
+\bibitem{et} C. Elsholtz and T. Tao. \href{https://arxiv.org/pdf/1107.1010v6\#page=7}{\emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.}} J. Aust. Math. Soc. \textbf{94} (2013), 50--105.
+\bibitem{gropp} Gropp. \href{https://doi.org/10.5281/zenodo.22103439}{\emph{Exact two-branch classification in a prime-square divisor-parametric slice.}} Zenodo preprint, 27 August 2026.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=2}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{descent} \emph{Denominators at prime powers in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{descent.tex}.
+\bibitem{powers} \emph{Three unit fractions over powers of a fixed base.} Companion working draft, \texttt{powers.tex}.
+\end{thebibliography}
+\endgroup
+\end{document}

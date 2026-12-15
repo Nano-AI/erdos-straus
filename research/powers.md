@@ -4,6 +4,8 @@
 
 For every integer base B ≥ 2 and every positive numerator m, the fraction m/Bⁿ has many strictly ordered representations once n is large enough. **The threshold depends on B and m.** Taking B = p therefore says nothing by itself about exponent one, which is where the conjecture needs a solution for every prime.
 
+[A different construction](towers.md) reaches every positive exponent, including the first, for a set of prime bases of relative density one. It also separates all three stripped parts inside each triple.
+
 ## Start with one divisor
 
 At 4/25 choose D = 5, L = 5 so that LD = 25. The divisor k = 3 of D+1 has the additional property that 25+k is divisible by 4. Set a = (25+3)/4 = 7 and f = a(D+1)/3 = 14. This gives

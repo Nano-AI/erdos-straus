@@ -1,5 +1,6 @@
 import ErdosStraus.CoordinatePolynomial
 import ErdosStraus.CoordinateMany
+import ErdosStraus.CoordinateSharp
 
 open ErdosStraus.Coordinate
 
@@ -56,3 +57,10 @@ example : Nat.Prime 139819681 ∧ 139819681%840 = 1 ∧ ErdosStraus.Solvable 139
     ∀ w : ℕ, Occurs 139819681 w → ∀ (f : Polynomial ℤ) (E : ℕ), 0 < E → E ≤ 11 →
       (∀ i : ℕ, i < 3 → (f.coeff i).natAbs ≤ 11) → (E : ℤ)*w ≠ f.eval 139819681 :=
   Examples.all_degrees
+
+
+#print axioms Sixteen.primes
+#print axioms Sixteen.least_nonresidues
+#print axioms Sixteen.forced
+#print axioms Sixteen.integral
+#print axioms Sixteen.nonintegral

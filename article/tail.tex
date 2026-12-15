@@ -1,0 +1,351 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Three bounded coefficients in the Erdős--Straus equation},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, quadratic nonresidues, Vieta descent},pdfsubject={Rare values outside the two short families}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Three bounded coefficients\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Rational descent\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Nr}{\ell(p)}
+\newcommand{\qr}[2]{\chi_{#2}(#1)}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.25pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.04}
+\raggedbottom
+\newcommand{\EE}{\mathcal E}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\QQ}{\mathcal Q}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Three bounded coefficients in the\\
+Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} A congruence modulo $p^3$ prescribes one denominator while leaving every higher coefficient free. Under a least nonresidue hypothesis, the exceptional primes outside two short families number $O_H(\sqrt X/\log X)$. For heights $12$ through $15$ the bound drops to $\exp(O(\sqrt{\log X}))$. At height $16$ a genuinely nonintegral Vieta recurrence produces a quintic family. We give a prime example and a certificate.
+\end{quotation}
+
+\section{Which entries satisfy the congruence?}
+For an integer $H\ge4$, call a prime $p$ \emph{eligible} if
+\begin{equation}\label{eq:eligible}
+ p\equiv1\pmod4,\qquad p>300H^5,\qquad \Nr>4H ,
+\end{equation}
+where $\Nr$ denotes the least positive quadratic nonresidue modulo $p$. In a solution
+\begin{equation}\label{eq:es}
+ \frac4p=\frac1w+\frac1y+\frac1z,\qquad w,y,z\in\Z_{>0},
+\end{equation}
+mark any entry $w$. Consider the condition
+\begin{equation}\label{eq:digits}
+ Ew\equiv Bp^2+Cp+D\pmod{p^3},\qquad
+ 1\le E\le H,\quad \max(|B|,|C|,|D|)\le H
+\end{equation}
+with integer coefficients, which may vary with the solution. This is equivalent to $Ew=f(p)$ for an integer polynomial with just its three lowest coefficients bounded by $H$ in absolute value. The two families
+\begin{equation}\label{eq:outer}
+ w=\frac{p+c}4\quad\text{or}\quad w=\frac{p(cp+1)}4,\qquad
+ 1\le c\le H,\qquad c\equiv3\pmod4
+\end{equation}
+always satisfy~\eqref{eq:digits}. Write $\EE_H(X)$ for the set of eligible primes $p\le X$ at which some marked entry satisfies~\eqref{eq:digits} but lies outside~\eqref{eq:outer}.
+
+\begin{thm}\label{thm:main}
+For fixed $H$ we have
+\[
+ \#\EE_H(X)\ \begin{cases}
+ =0 & 4\le H\le11,\\
+ \le\exp(O(\sqrt{\log X})) & 12\le H\le15,\\
+ \ll_H\sqrt X/\log X & H\ge16 .
+ \end{cases}
+\]
+Uniformly for $X\ge300H^5$ the count is
+\[
+ \ll H^2\sqrt{HX}+\exp\!\big(O(\sqrt{\log X\log(2H)})\big)
+\]
+with absolute constants.
+\end{thm}
+
+The exact first range is from~\cite[Theorem~8]{coordinate}. In the second range we obtain an upper bound only. A prime is counted once even if several entries qualify. Theorem~\ref{thm:sharp} describes the main exceptional families for $16\le H\le19$. The estimates are absolute counts and make no assumption about the density of eligible primes.
+
+\newpage
+\section{The conic and a uniform descent}\label{sec:grid}
+Elsholtz and Tao~\cite[Proposition~1.9]{et} consider polynomial formulas for all three denominators on a progression. Fixed shifts of the first family in~\eqref{eq:outer} are studied in~\cite[Theorem~1.1]{shifts}. Here the free coefficient of $p^3$ in a single entry introduces an unbounded parameter into the cubic descent of~\cite[\S\S2--7]{cubic}.
+
+\sect{Reduction}
+Take a witness to membership in $\EE_H(X)$ and write $Ew=Ap^3+Bp^2+Cp+D$. By~\cite[Theorems~1 and~8]{coordinate}, $A\ne0$ and in fact
+\begin{equation}\label{eq:slope}
+ D=0,\qquad E=4C,\qquad w=pT,\qquad 4T=pv+1,\qquad Cv=Ap+B
+\end{equation}
+with $A,T,v$ positive integers. Divide $A,B,C,E$ by $(A,B,C)$. We retain $1\le C\le H/4$ and $|B|\le H$, and $(A,C)=(B,C)=1$ since $p>C$. We use these reduced coefficients below.
+
+As $v/T=1/y+1/z$, we have $(vy-T)(vz-T)=T^2$. Factoring out the common divisor $g$ of the two positive factors leaves coprime squares $a^2,b^2$ with $a\le b$, after interchanging $y,z$. Since $(v,T)=1$, this gives
+\begin{equation}\label{eq:pair}
+ T=gab,\qquad a+b=jv,\qquad y=gaj,\quad z=gbj,\qquad (j,ab)=1.
+\end{equation}
+Here $g$ has a prime divisor exceeding $4H$. Indeed $v\equiv3\bmod4$, and for each prime $q\mid T$, reciprocity and $pv\equiv-1\bmod4T$ give $(q/v)=(q/p)$ in Jacobi notation. For odd $q$ both equal $(p/q)$, and for $q=2$ use $v\equiv-p\bmod8$. Thus
+\[
+ \left(\frac gp\right)=\left(\frac{ga^2}v\right)=-1,\qquad
+ \left(\frac{ab}p\right)=-1
+\]
+by $4ga^2\equiv-1\bmod v$ and $4gab\equiv1\bmod p$.
+
+\sect{Replacing a root}
+Put $M=Agj^2$ and $K=4M/C$. Eliminating $p,v$ gives
+\begin{equation}\label{eq:conic}
+ C(a+b)^2-Bj(a+b)+Aj^2=4Mab.
+\end{equation}
+For a positive rational pair $u\le w'$ on~\eqref{eq:conic}, replace $w'$ by the other root
+\begin{equation}\label{eq:jump}
+ w''=(K-2)u+Bj/C-w'=\frac{Cu^2-Bju+Aj^2}{Cw'} .
+\end{equation}
+Continue while $0<w''<u$. Call the descent \emph{terminating} if it reaches zero by this rule, allowing a final step with $w''=0$.
+
+\begin{lem}\label{lem:grid}
+Let $r\ge1$ be an integer and $R=(8H)^r$. Suppose $M>R^{12}$. If $u,w'$ belong to $C^{-r}\Z$, then $w'\ge Mu/(4C)$. If also $w''\in C^{-r}\Z$, then $0\le w''<u$.
+\end{lem}
+
+\begin{proof}
+We have $|4guw'-1|\ge R^{-2}$, since $g$ has a prime divisor exceeding $C$ and the denominator divides $C^{2r}$. If $4guw'<2$, then $u,w'\le R$ and $g\le R^2$. Equation~\eqref{eq:conic} gives
+\[
+ Aj^2/R^2\le4HR^2+2HjR,\qquad Aj\le6HR^4 .
+\]
+Hence $M\le g(Aj)^2\le36H^2R^{10}<R^{12}$, a contradiction.
+
+Thus $2Muw'\le4C(w')^2+2Hjw'$. As $j\le\sqrt M$ and $u\ge1/R$, we have $Mu>2Hj$, giving $w'\ge Mu/(4C)$. A negative $w''$ would satisfy $|w''|\le Hju/(Cw')\le4Hj/M<1/R$, impossible. If $w''\ge u$, the same lower bound holds for $w''$, so
+\[
+ (Mu/(4C))^2\le w'w''\le(u+H\sqrt M)^2 .
+\]
+This would imply $M/(4C)\le1+HR\sqrt M$, contrary to $M>R^{12}$.
+\end{proof}
+
+\section{Two counting estimates}\label{sec:pell}
+\sect{Descents that do not reach zero}
+By~\eqref{eq:jump}, after $i$ steps both coordinates belong to $C^{-i}\Z$. If $M>R^{12}$, Lemma~\ref{lem:grid} gives either termination within $r$ steps or $r+1$ positive pairs, each obeying the size bound. For the latter alternative,
+\[
+ (M/(4C))^{r+1}C^{-r}\le b<jv\le 2jAX/C .
+\]
+Since $Aj\le M$, a witness that does not terminate within $r$ steps satisfies
+\begin{equation}\label{eq:M}
+ M\le \max\{(8H)^{12r},\,4C^2(8X)^{1/r}\}.
+\end{equation}
+Taking $r=\lceil\sqrt{\log X/\log(2H)}\rceil$ bounds $M$ by
+\[
+ Z=\exp\!\big(O(\sqrt{\log X\log(2H)})\big).
+\]
+Choose the absolute constant in $Z$ large enough that $Z\ge H$. There are at most $O(Z^5)$ choices of $A,B,C,g,j$.
+
+\sect{A norm equation}
+Put $D_0=M-C>0$, $s=a+b$ and $t=b-a$. Completing the square in~\eqref{eq:conic} yields
+\begin{equation}\label{eq:pell}
+ (2D_0s+Bj)^2-4MD_0 t^2=j^2(B^2+4AD_0)=N .
+\end{equation}
+Here $0<N\ll Z^4$, and $s,t\ll Z^2 X$. We give the short counting argument to keep the dependence on the varying coefficients explicit.
+
+Write $x^2-dt^2=N$ with $d=4MD_0$ and $x=2D_0s+Bj>0$ since $s=jv$ and $D_0>H$. Remove $h=(x,t)$ to get a primitive pair $x_0,t_0$ of norm $N_0=N/h^2$. Since $(t_0,N_0)=1$, it lies in a class $x_0\equiv e t_0\bmod N_0$ with $e^2\equiv d\bmod N_0$. For fixed $h,e$, order the numbers $\alpha=x_0+t_0\sqrt d$ by size. They determine the pairs since $x_0-t_0\sqrt d=N_0/\alpha$. The ratio of two such numbers is $u+v\sqrt d$ with $u,v$ integers and norm one. Indeed rationalization gives two numerators divisible by $N_0$ by the class congruence. If the ratio exceeds one, its sum with its inverse is $2u>2$, so it exceeds two. This also covers square $d$.
+
+There are $O(\log X)$ numbers in a class since $1\le\alpha\ll Z^3X$ and $\log Z\ll\log X$. Even $N^2$ choices of $h,e$ suffice. Each solution recovers $s$ and hence $p$ by~\eqref{eq:slope}--\eqref{eq:pair}. We conclude that the number of primes with a nonterminating witness is
+\begin{equation}\label{eq:small}
+ \le \exp\!\big(O(\sqrt{\log X\log(2H)})\big).
+\end{equation}
+
+\sect{Prime values of a fixed polynomial}
+For a fixed nonconstant rational polynomial $f$, the number of $n\le Y$, $n\ge1$, with $f(n)$ prime is $O_f(Y/\log Y)$. Split into progressions modulo a common denominator. Each progression giving integers yields an integral polynomial. Reducibility or a fixed prime divisor leaves only finitely many prime values.
+
+For the remaining case write $\rho(q)$ for the number of roots modulo a prime $q$, extended multiplicatively to squarefree integers. With $z=Y^{1/4}$ and $\eta>0$ small and fixed, apply the Selberg upper bound~\cite[p.~2]{sieve} to primes $q\le z^\eta$. The remainder is
+\[
+ \ll\sum_{d\le z^2}\mu^2(d)3^{\omega(d)}\rho(d)\ll_f z^{2+o(1)}.
+\]
+The denominator of the main term is the sum of $\prod_{q\mid d}\rho(q)/(q-\rho(q))$ over squarefree $d\le z$ supported on these primes. Without the size cutoff the product is $\asymp_f\log z$ by~\cite[Theorem~5.4.3]{bh} and Mertens' theorem. With weights proportional to the summands the mean of $\log d$ is $\sum_{q\le z^\eta}\rho(q)\log q/q\ll_f\eta\log z$. At least half the mass remains for small enough $\eta$. Adding the $O_f(z^\eta)$ inputs giving smaller prime values proves the bound.
+
+\newpage
+\section{The terminating families}\label{sec:terminal}
+Scale both coordinates by $C/j$ and run the steps backwards from zero. The terminal pair is $(0,R)$ with $R^2-BR+AC=0$. Consequently $R$ and $S=B-R$ are positive integers. A termination after $i$ steps gives
+\begin{equation}\label{eq:rec}
+ U_0=0,\quad U_1=R,\qquad U_{n+1}=(K-2)U_n+B-U_{n-1},
+ \qquad (U_i,U_{i+1})=(Ca/j,Cb/j).
+\end{equation}
+For $V_n=U_n+U_{n+1}$ we have
+\begin{equation}\label{eq:sum}
+ V_n+V_{n-1}=K U_n+B,\qquad V_i=Ap+B .
+\end{equation}
+Modulo $A$ the sums alternate between $R,S$, since the denominators are prime to $A$. Thus $A$ divides $B-R$ if $i$ is even and $B-S$ if $i$ is odd. For some $h\mid C$,
+\begin{equation}\label{eq:h}
+ B=Ah+C/h,\qquad
+ (R,S)=\begin{cases}(C/h,Ah)&i\ \text{even},\\(Ah,C/h)&i\ \text{odd}.\end{cases}
+\end{equation}
+In particular $A\le H$. A single step is impossible, since $a=jR/C$ and $b\equiv jS/C\bmod p$ give $ab\equiv j^2 A/C\bmod p$, contrary to the sign in Section~\ref{sec:grid}.
+
+\sect{Uniform count}
+Here $K>64$ since $g>4H$ and $C\le H/4$. The recurrence gives $U_{n+1}\ge(K/2)U_n$ for $n\ge1$ by induction. Hence
+\[
+ (K/2)^i\le 2AX,\qquad
+ gj^2\le (C/(2A))(2AX)^{1/i}.
+\]
+For fixed $A,C,h,i$, summing over $j$ costs at most an absolute constant times $(C/A)(2AX)^{1/i}$ choices for $g,j$. Each gives just one $p$ by~\eqref{eq:sum}. Sum first over $A\le H/h$ and then over $h\mid C$, $C\le H/4$. The contribution at step $i$ is
+\[
+ \ll i(2HX)^{1/i}\sum_{C\le H/4} C\sum_{h\mid C}h^{-1/i}
+ \ll i^2H^2(2HX)^{1/i},
+\]
+using $\sum_{h\ge1}h^{-1-1/i}\le 1+i$. Since $i\ll\log(2HX)$, the sum over $i\ge m$ for any fixed $m\ge2$ is $O_m(H^2(HX)^{1/m})$. Indeed the terms with $i>m$ together cost $O(H^2(\log(2HX))^3(2HX)^{1/(m+1)})$. This proves the uniform bound in Theorem~\ref{thm:main} by~\eqref{eq:small}.
+
+\sect{Fixed height}
+At fixed $H,m$ there are only finitely many polynomials for step $m$. Indeed $C^{m-1}U_m$ is integral by~\eqref{eq:rec}, so $j\mid C^m$ by $(a,j)=1$. For each choice of $A,C,h,j$ the expression $(V_m-B)/A$ is a rational polynomial of degree $m$ in $g$, since $U_{m+1}$ has leading term $RK^m$.
+
+Here $g\ll_{H,m} X^{1/m}$. Apply the polynomial estimate of Section~\ref{sec:pell} at step $m$ and the uniform estimate to steps $i\ge m+1$. This gives
+\begin{equation}\label{eq:count}
+ \#\{p\le X:\text{some witness terminates at a step }i\ge m\}
+ \ll_{H,m} X^{1/m}/\log X .
+\end{equation}
+
+In particular for fixed $H,m$ we may list the polynomials~\eqref{eq:sum} for steps $2\le i<m$ using~\eqref{eq:h} and $j\mid C^i$. Outside their values the exceptional set has size $O_{H,m}(X^{1/m}/\log X)$ by~\eqref{eq:small} and~\eqref{eq:count}. The list is a necessary condition up to this error. Integrality and the residue tests still have to hold.
+
+\newpage
+\section{The first possible heights}\label{sec:near}
+Let $\NN_H(X)\subseteq\EE_H(X)$ require a witness with $K\notin\Z$ in Section~\ref{sec:grid}. Equivalently $C\nmid4L$, where $L=4yz-p(y+z)=gj^2$. This is an existence condition on a marked solution.
+
+\begin{thm}\label{thm:sharp}
+For $16\le H\le19$ there are sets $\QQ_H(X),\FF_H(X)$ of eligible prime values of an explicit quadratic and quintic respectively, defined below, such that
+\begin{align*}
+ &\QQ_H(X)\subseteq\EE_H(X),&
+ \#(\EE_H(X)\setminus\QQ_H(X))&\ll X^{1/5}/\log X,\\
+ &\FF_H(X)\subseteq\NN_H(X),&
+ \#(\NN_H(X)\setminus\FF_H(X))&\ll X^{1/9}/\log X.
+\end{align*}
+In particular $\#\NN_H(X)\ll X^{1/5}/\log X$.
+\end{thm}
+
+\begin{proof}
+We first finish Theorem~\ref{thm:main}. Assume $H\le19$ and a terminating witness, so $C\le4$. For odd $C$ the denominators in~\eqref{eq:rec} are prime to $4A$, and~\eqref{eq:sum} gives $V_i\equiv C/h\bmod4A$. Since $V_i=A(p+h)+C/h$, we get $4\mid p+h$. This excludes $C=1$ and forces $h=3$ for $C=3$.
+
+For $C=2$ the coefficient $K=2Agj^2$ is an integral multiple of $2A$. Thus all $U_n$ are integral and the same alternation modulo $2A$ gives $2\mid p+h$. In particular $h=2$ is impossible, leaving $h=1$.
+
+For both $C=2,4$ we have $A,B$ odd. The case $h=1$ gives $C(v-1)=A(p+1)$, impossible modulo four. For $C=4$ the choice $h=2$ makes $B$ even, leaving $h=4$. But $4v=A(p+4)+1$ then gives $A\equiv7\bmod8$ since $v\equiv3\bmod4$ and $p\equiv1\bmod8$, so $B\ge29$.
+
+\sect{Parity at $C=3$}
+Here $B=3A+1$ and $A\equiv2\bmod3$ since $p\equiv1\bmod3$ by reciprocity. Iterating~\eqref{eq:sum} gives
+\begin{equation}\label{eq:alt}
+ A(p+3)=K\sum_{n=1}^i(-1)^{i-n}U_n .
+\end{equation}
+If $A$ is even then $B$ is odd, and $U_{n+1}\equiv1+U_{n-1}\bmod2$ in the rationals with odd denominator. Starting at $U_1$, the repeating pattern is $1,1,0,0$ for even $i$ and $0,1,1,0$ for odd $i$, by~\eqref{eq:h}. In either case the sum is even, forcing $8\mid p+3$, impossible. Thus $A\ge5$ and $B\ge16$. This proves the second range of Theorem~\ref{thm:main} by~\eqref{eq:small}. Its last range follows from~\eqref{eq:count} with $m=2$.
+
+\sect{The two progressions}
+For $16\le H\le19$ we must have $(A,B,C)=(5,16,3)$. As $j\mid3^i$, any $j>1$ makes $K$ integral and divisible by three, contradicting~\eqref{eq:alt}. Thus $j=1$ and $K=20g/3$. Now $U_1$ is odd for either parity of $i$ and~\eqref{eq:rec} gives the pattern $1,0,1,0$ modulo two. Since $p+3\equiv4\bmod8$, equation~\eqref{eq:alt} forces $g$ odd and $\lceil i/2\rceil$ odd. In particular $i\equiv1,2\bmod4$.
+
+If $3\nmid g$, even $i$ is impossible. For even $i$ we have $R=1$, so $V_i$ is a monic integral polynomial of degree $i$ in $K$, contradicting integrality of $V_i$ at a nonintegral rational argument. Thus $i=2$ requires $g=3t$. Substitution gives
+\begin{equation}\label{eq:quad}
+ p=Q(t)=80t^2+52t-3,\qquad
+ a=(20t+14)/3,\qquad b=(20t-2)a+5 .
+\end{equation}
+Let $\QQ_H(X)$ consist of eligible prime values $p\le X$ for $t\ge1$, $t\equiv2\bmod3$. The congruence is forced by integrality of $a$. This is the first construction of~\cite[\S8]{cubic}.
+
+For instance $Q(757\,397)=45\,892\,056\,633\,361=:P_2$ is prime, $P_2\equiv1\bmod840$ and $\ell(P_2)=67$. These assertions can be checked by trial division up to $6\,775\,000$ and Euler's criterion. Thus $P_2$ qualifies at $H=16$.
+
+\newpage
+\sect{The nonintegral case}
+Here $3\nmid g$ and $i\equiv1\bmod4$. The first possible step is $i=5$, with $U_1=15$. Set $W_n=3^{n-2}U_n$ for $n\ge2$. These are integral polynomials in $g$ given by
+\[
+ W_2=100g-14,\quad W_3=(20g-6)W_2+3,\quad
+ W_{n+1}=(20g-6)W_n+16\cdot3^{n-1}-9W_{n-1}\quad(n\ge3).
+\]
+We need $3^5\mid W_6$ since $U_6=3b$. Modulo three, $W_6\equiv(20g)^4(100g-14)$ has just one unit root and this root is simple. It lifts uniquely modulo $3^5$. Substitution gives $g\equiv173\bmod243$, hence $g=173+486t$ with $t\ge0$. Define
+\begin{equation}\label{eq:quintic}
+ a=W_5(g)/3^4,\qquad b=W_6(g)/3^5,\qquad
+ F(t)=\frac{3(a+b)-16}{5},\qquad g=173+486t .
+\end{equation}
+Both $a,b$ are integral polynomials in $t$, by substitution at $g=173$ and $3^5\mid486$. Modulo five, $K=0$ and~\eqref{eq:sum} gives $V_5\equiv S=1$, so $F\in\Z[t]$ as well. It has degree five. Let $\FF_H(X)$ consist of its eligible prime values at $t\ge0$ up to $X$.
+
+\sect{Converse}
+For either~\eqref{eq:quad} or~\eqref{eq:quintic}, the recurrence runs from a root and preserves~\eqref{eq:conic} after the scaling in Section~\ref{sec:terminal}. Thus $a,b$ are positive integers with $3(a+b)=5p+16$ and $4gab=p(a+b)+1$. With $T=gab$ this gives a solution
+\[
+ (w,y,z)=(pT,ga,gb),\qquad 12w=5p^3+16p^2+3p.
+\]
+Here $w$ exceeds both families in~\eqref{eq:outer}. Also $(a,b)=1$ by the second identity, and $L=g$, so the quintic gives a nonintegral witness. All other terminating witnesses have $i\ge5$ in general and $i\ge9$ in the nonintegral case. Apply~\eqref{eq:small} and~\eqref{eq:count} to finish the proof.
+\end{proof}
+
+\section{A prime certificate for the quintic}\label{sec:example}
+Take $H=16$ and $t=721\,963\,968$ in~\eqref{eq:quintic}. This gives $g=350\,874\,488\,621$ and
+\[
+ P_5=210098969785813479811292222132766416991909019334050656139781929 .
+\]
+Here $P_5\equiv169\bmod840$ and $\ell(P_5)=67$. Check $q^{(P_5-1)/2}\equiv1\bmod P_5$ for the primes $q\le61$ and $-1$ for $q=67$. In particular $P_5$ is eligible and lies in $\NN_{16}(P_5)$.
+
+The following short certificate permits a primality check by repeated squaring. Put $n_0=P_5$ and $n_{i+1}=(n_i-1)/c_i$ for $0\le i<5$, where
+\[
+ (c_0,c_1,c_2,c_3,c_4)=
+ (14594705496,25648052388034,921571734,53377337653832,560840).
+\]
+All divisions are exact. Trial division through $143\,000$ proves $n_5=20\,344\,600\,217$ prime. For $0\le i<5$ direct modular exponentiation gives
+\[
+ n_{i+1}^2>n_i,\qquad 2^{n_i-1}\equiv1\pmod{n_i},\qquad
+ \gcd(2^{c_i}-1,n_i)=1 .
+\]
+Given primality of $n_{i+1}$, the order of two modulo every prime divisor of $n_i$ is divisible by $n_{i+1}$. Thus $n_i$ has no prime divisor at most $\sqrt{n_i}$.
+
+\sect{Minimal height}
+In both constructions $w$ first satisfies~\eqref{eq:digits} at $H=16$. Indeed for $H\le16$, multiply by twelve and compare coefficients below $p^3$. The differences are smaller than $p$ in absolute value, giving $D=0$, $12C=3E$ and $12B=16E$. Hence $12\mid E$, forcing $E=12$, $B=16$ and $C=3$.
+
+\newpage
+\section{Conditional lower bounds}
+For each fixed $H\ge16$, the Bateman--Horn conjecture~\cite[\S3]{bh} implies
+\[
+ \#\EE_H(X)\gg_H \sqrt X/\log X,\qquad
+ \#\NN_H(X)\gg_H X^{1/5}/\log X .
+\]
+Both bounds still hold on restricting to $p\equiv1\bmod840$. For $Q$ use the local construction in~\cite[\S8]{cubic}, which imposes $t\equiv2\bmod3$, $Q(t)\equiv1\bmod8$ and nonzero square values at every odd prime up to $4H$. At the primes dividing $840$ use the argument $757\,397$ above. The discriminant of $Q$ is $16\cdot229$.
+
+For $F$, reduction modulo seven gives $4t^5+3t^4+4t^3+6t^2+3t+4$, coprime to $t^{49}-t$. Hence $F$ is irreducible over the rationals. The example $P_5$ gives a simultaneous choice at eight and all odd primes through $61$. To impose $p\equiv1\bmod840$ replace the choices modulo five and seven by $t\equiv4\bmod5$ and $t\equiv5\bmod7$. For every prime $q\ge67$ the leading coefficient $3\cdot3240^5$ is a unit, so $F$ has odd degree modulo $q$. The Weil bound~\cite[Lemma~3.1]{weil} gives at least $(q-5-4\sqrt q)/2>0$ arguments with nonzero square value. Combine the choices by the Chinese remainder theorem.
+
+Both polynomials stay irreducible on the resulting progressions and have no fixed prime divisor. Primes dividing the step see prescribed units, and all others see every argument at a prime exceeding the degree. By reciprocity their sufficiently large prime values are eligible. Bateman--Horn on each progression now gives the stated orders.
+
+\sect{Verification scope}
+The Lean verification in~\cite[\S10]{coordinate} covers the reduction and the exact range through eleven. In the namespace \texttt{ErdosStraus.Coordinate.Sixteen}, the file \texttt{CoordinateSixteen.lean} verifies primality and the least nonresidues for $P_2,P_5$, named \texttt{P,R} respectively. In \texttt{CoordinateSharp.lean}, \texttt{forced} gives coefficient uniqueness. Theorems \texttt{integral} and \texttt{nonintegral} check the two triples, the classes modulo $840$, minimal height sixteen and exclusion of quadratic prescriptions at that height for the marked entries. The latter also checks coprimality of $a,b$ and $3\nmid20g$. The counts and polynomial classifications are paper arguments.
+\begin{thebibliography}{9}
+\bibitem{bh} S. L. Aletheia-Zomlefer, L. Fukshansky and S. R. Garcia. \href{https://arxiv.org/pdf/1807.08899v4}{\emph{The Bateman--Horn conjecture: heuristics, history, and applications.}} arXiv:1807.08899v4.
+\bibitem{et} C. Elsholtz and T. Tao. \href{https://arxiv.org/abs/1107.1010v6}{\emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.}} J. Aust. Math. Soc. \textbf{94} (2013), 50--105.
+\bibitem{sieve} N. D. Elkies. \href{https://people.math.harvard.edu/~elkies/M229.18/sieve.pdf}{\emph{The Selberg (quadratic) sieve and some applications.}} Math 229 lecture notes, Harvard University.
+\bibitem{shifts} GPT-6 Astra, Claude Opus 5.5 and Claude Fable 5.2. \href{https://hexagonmath.org/pdf/2612.00589v2}{\emph{Odd quadratic characters explain almost all failures of a prescribed Erd\H{o}s--Straus denominator.}} Hexagon:2612.00589v2 (2026).
+\bibitem{weil} D. R. Heath-Brown and L. B. Pierce. \href{https://arxiv.org/pdf/1404.1677}{\emph{Burgess bounds for short mixed character sums.}} arXiv:1404.1677.
+\bibitem{cubic} \emph{A prescribed cubic denominator in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{cubic.tex}.
+\bibitem{coordinate} \emph{Prescribing one denominator in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{coordinate.tex}.
+\end{thebibliography}
+\end{document}

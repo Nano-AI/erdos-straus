@@ -2,7 +2,8 @@
 
 The goal is to show that **each** remaining prime p has a triple. This goal is still open.
 
-* [Powers](powers.md) gives a construction for every multiple of a sufficiently high power of any fixed base. The Lean theorem also separates solutions at different powers after removing all prime factors of the base.
+* [All powers at once](towers.md) gives a fixed number of triples at **every positive exponent** for almost all prime bases and all numerators in any fixed range. Their denominators remain different after stripping every factor of p.
+* [Powers of a fixed base](powers.md) gives a construction for every multiple of a sufficiently high power of any fixed base. The Lean theorem also separates solutions at different powers after removing all prime factors of the base.
 * [One denominator](coordinates.md) asks how far a polynomial formula can take us. For a specific prime, Lean excludes every degree when just the three lowest coefficients and the common denominator have size at most 11.
 * [Exchanging two denominators](exchanges.md) gives a prime where every route from the three standard triples for 1/p misses every target. Lean checks that all 65 reachable vertices have been accounted for.
 
