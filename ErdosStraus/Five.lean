@@ -139,7 +139,7 @@ private theorem delayed_count (H : ℕ) :
   have eq := (pi.2.2.symm.trans pj.2.2).eq_of_lt_of_lt (bound hi) (bound hj)
   exact ne (by omega)
 
-private theorem totient_840 : Nat.totient 840 = 192 := by
+theorem totient_840 : Nat.totient 840 = 192 := by
   rw [show 840 = (2^3*3)*(5*7) by decide,Nat.totient_mul (by decide),
     Nat.totient_mul (by decide),Nat.totient_mul (by decide),
     Nat.totient_prime_pow Nat.prime_two (by decide),

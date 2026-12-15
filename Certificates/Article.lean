@@ -1,5 +1,5 @@
-import ErdosStraus.Five
-import ErdosStraus.PairedProducts
+import ErdosStraus.ExactDensity
+import ErdosStraus.IntegerDensity
 import Mathlib.Tactic.NormNum.Prime
 
 /-! The four printed triples, in the same order as the article.
@@ -55,6 +55,22 @@ theorem printed_pairs :
 #print axioms five_exclusions_iff
 #print axioms delayed_five_density
 #print axioms delayed_five_conditional
+#print axioms pairs_of_divisors
+#print axioms large_reciprocal_block_ap
+#print axioms Variance.rare_of_batches
+#print axioms missing_pairs_rare
+#print axioms prime_exceptions_density_zero
+#print axioms one_in_delayClasses
+#print axioms delayPeriod_valid
+#print axioms delay_density
+#print axioms paired_density
+#print axioms paired_five_density
+#print axioms paired_five_conditional
+#print axioms pairs_in_every_class
+#print axioms avoid_denominators
+#print axioms strict_first_multiple
+#print axioms integer_pairs_of_factors
+#print axioms integer_pairs_density
 #print axioms no_early_multiple
 #print axioms first_is_six
 #print axioms printed_pairs

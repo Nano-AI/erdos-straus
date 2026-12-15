@@ -1,0 +1,231 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Divisor cycles and an index-six criterion in the Erdős--Straus equation},
+  pdfauthor={\ArticleAuthor},pdfsubject={An exact criterion for a fixed first denominator}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Divisor cycles and an index-six criterion\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Lean 4.36.0}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\E}{\mathcal{E}}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.035}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Divisor cycles and an index-six criterion\\
+in the Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\smallskip\noindent\textit{\ArticleAuthor}\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We ask when a prescribed first denominator $x$ extends to a strictly increasing triple representing $4/p$. With $q=4x-p$, we count divisor residues and their negatives along a cycle of multiplication modulo $q$. Once both sets are nonempty, a repeated factor forces them to grow until they meet. When $2$ has odd order $h$ and index six modulo a prime $q$, we obtain an exact test on the prime factors of $m$ in $x=2^a m$, provided $2a+1\ge h$. We give explicit instances at $q=31$ and $223$ and show why one fewer factor of $2$ can invalidate the test at $31$. We formalize the criteria in Lean.
+\end{quotation}
+
+\section{A criterion for a fixed first denominator}
+Let $p$ be prime. Fix positive integers $x,q$ with $4x=p+q$ and $2<q<p$. We say that the \emph{slice at $x$} succeeds if positive integers $y,z$ satisfy
+\begin{equation}\label{eq:es}
+ \frac4p=\frac1x+\frac1y+\frac1z,\qquad x<y<z.
+\end{equation}
+The shift $q$ is odd, and $\gcd(q,px)=1$ since $p$ is prime and $q<p$. All divisors of $px$ therefore represent units modulo $q$. We write $\D_q(n)$ for the set of residues of the positive divisors of $n$, counting a residue only once.
+
+\begin{thm}[Index six]\label{thm:six}
+Suppose $q=6h+1$ is prime, $h$ is odd, and the multiplicative order of $2$ modulo $q$ is exactly $h$. Write $x=2^a m$ with $a\ge0$ and $h\le2a+1$. In $\mathbb F_q^\times$ put
+\[
+ \Q=\{w:w^3=1\},\qquad
+ \E=\{1\}\cup\{w:w^3=-1,\ w\ne-1\}.
+\]
+Then the slice fails if and only if the set $T=\{d^h\bmod q:d\mid m\}$ satisfies
+\begin{equation}\label{eq:failure}
+ T\subseteq\Q\qquad\text{or}\qquad T\subseteq\E.
+\end{equation}
+\end{thm}
+
+The exponent $a$ need not be maximal. Any additional factors of $2$ in $m$ have image $1$ under the map $d\mapsto d^h\bmod q$.
+
+\begin{cor}[Prime factors]\label{cor:prime}
+Under the hypotheses of Theorem~\ref{thm:six}, list the values $\ell^h\bmod q$ for all prime factors $\ell$ of $m$, with multiplicity. The slice fails if and only if either all entries lie in $\Q$, or all lie in $\E$ and each of its two nonidentity elements occurs at most once.
+\end{cor}
+\begin{proof}
+Every divisor gives a product of entries from the list. The cube roots $\Q$ form a group. In $\E$ the two primitive sixth roots are inverses, but the square of either is a nonidentity cube root outside $\E$. Thus both may occur together, while any repetition of either gives a divisor escaping $\E$. The result follows from~\eqref{eq:failure}.
+\end{proof}
+
+\section{Opposite residues}
+Set $b=px$. Subtracting $1/x$ from~\eqref{eq:es} leaves $q/b=1/y+1/z$. The following criterion converts this last equation to a question about the divisors of $b$.
+\begin{lem}\label{lem:opposite}
+The slice succeeds if and only if some $A,B\mid b$ satisfy $A+B\equiv0\pmod q$. Equivalently, there are $u,v\mid x$ satisfying
+\begin{equation}\label{eq:two}
+ u+v\equiv0\pmod q\qquad\text{or}\qquad 4uv\equiv-1\pmod q.
+\end{equation}
+\end{lem}
+
+\newpage
+\begin{proof}[Proof of Lemma~\ref{lem:opposite}]
+A solution gives $(qy-b)(qz-b)=b^2$ with both factors positive. Split the first factor as $A C$ with $A,C\mid b$ by distributing its prime powers between the two copies of $b$. Write $B=b/C$. Then $C(A+B)=qy$ and $C$ is a unit modulo $q$, so $q\mid A+B$.
+
+Conversely, suppose $A,B\mid b$ with $A+B=qk$. We have $A\ne B$, since $q>2$ and $A$ is a unit. Order them so that $A>B$. Then
+\begin{equation}\label{eq:recover}
+ y=\frac bA k,\qquad z=\frac bB k
+\end{equation}
+are integers with $b/q<y<z$. Since $q<p$, we have $b/q>x$. Adding the two reciprocals gives $(A+B)/(bk)=q/b$ as required.
+
+Finally $p\nmid x$ since $x<p$. Each divisor of $b$ is a divisor of $x$ or $p$ times one. If both divisors carry the same power of $p$, cancellation gives the first test in~\eqref{eq:two}. In the mixed case write $A=x/u$ and $B=pv$ with $u,v\mid x$. Then
+\[
+ u(A+B)=x+puv\equiv x(1+4uv)\pmod q.
+\]
+Both $x$ and $u$ are units, so the second test is equivalent to the mixed case.
+\end{proof}
+
+\section{Growth within a cycle}
+Let $r,h$ be positive integers with $r^h\equiv1\pmod q$. For a unit $c$, consider the cycle $C=\{cr^i\bmod q:0\le i<h\}$. Its length may be smaller than $h$. For a positive integer $M$ put
+\[
+ P_C(M)=C\cap\D_q(M),\qquad N_C(M)=C\cap\bigl(-\D_q(M)\bigr).
+\]
+\begin{lem}[Capacity of a cycle]\label{lem:capacity}
+Suppose $r^aM\mid px$ with $a\ge0$, and both $P_C(M)$ and $N_C(M)$ are nonempty. If the slice fails, then
+\begin{equation}\label{eq:capacity}
+  |P_C(M)|+|N_C(M)|+2a\le |C|\le h.
+\end{equation}
+\end{lem}
+\begin{proof}
+For either sign, replacing $M$ by $rM$ preserves all old positions and adds their translates under multiplication by $r$. A nonempty subset of $C$ closed under this operation equals $C$, since every point generates the entire cycle. Thus each step adds at least one position to each nonempty set unless that set is already full.
+
+If the slice fails, the two final sets $P_C(r^aM)$ and $N_C(r^aM)$ are disjoint by Lemma~\ref{lem:opposite}. Each contains its nonempty initial set, so neither can fill the cycle at any step. Adding the two growth bounds proves~\eqref{eq:capacity}.
+\end{proof}
+
+\begin{cor}[Short cycles]\label{cor:short}
+Suppose $r$ is prime, $px=r^aM$ and $h\le2a+1$. The slice succeeds if and only if some cycle $C$ meets both $\D_q(M)$ and $-\D_q(M)$.
+\end{cor}
+\begin{proof}
+Two nonempty sets violate~\eqref{eq:capacity}. In the other direction, write the opposite divisors of $px$ as $r^i u$ and $r^j v$, where $u,v\mid M$ and $0\le i,j\le a$. Then $u$ and $-v$ belong to the same cycle, since multiplication by $r$ is invertible.
+\end{proof}
+
+\newpage
+\section{The six classes of powers of two}
+\begin{proof}[Proof of Theorem~\ref{thm:six}]
+Let $\chi(w)=w^h$ on $\mathbb F_q^\times$. Its kernel is $H=\langle2\rangle$ since $H$ already contains $h$ distinct roots of $X^h-1$. The image consists of the six roots of $X^6-1$. The cycles of multiplication by $2$ are the cosets of $H$, and $\chi(-w)=-\chi(w)$ because $h$ is odd.
+
+\smallskip\noindent\lead{Necessity for success.}
+Suppose the slice succeeds. Project the two tests in~\eqref{eq:two} through $\chi$. The divisors $u,v$ of $x$ give values $U=\chi(u)$ and $V=\chi(v)$ in $T$, since factors of $2$ do not change their images. As $\chi(4)=1$, we obtain
+\begin{equation}\label{eq:images}
+ U=-V\qquad\text{or}\qquad UV=-1.
+\end{equation}
+Neither relation holds for two elements of $\Q$, as is seen by cubing. In $\E$, pairing $1$ with any element would require $-1\in\E$. For two primitive sixth roots, cubing again excludes both relations. Thus $T$ escapes both sets in~\eqref{eq:failure}.
+
+\smallskip\noindent\lead{Sufficiency for success.}
+Now suppose $T$ is contained in neither set. By Corollary~\ref{cor:short} applied with $r=2$ and $M=pm$, it is enough to find $A,B\mid pm$ with $\chi(A)=-\chi(B)$. Indeed, $A$ and $-B$ then lie in the same coset of $H$.
+
+If $-1\in T$, take a divisor mapping to $-1$ and pair it with $1$. Otherwise choose $u,v\mid m$ with $U=\chi(u)\notin\Q$ and $V=\chi(v)\notin\E$. These choices give
+\[
+ U^3=-1,\quad U\ne-1,\qquad V^3=1,\quad V\ne1.
+\]
+Factoring the cubics yields $U^2-U+1=V^2+V+1=0$. The identity
+\begin{equation}\label{eq:sixth}
+ (U+V)(UV+1)=V(U^2-U+1)+U(V^2+V+1)
+\end{equation}
+therefore gives~\eqref{eq:images}. If $U=-V$, take $A=u$, $B=v$. If $UV=-1$, the congruence $p\equiv 4x\equiv2^{a+2}m\pmod q$ gives $\chi(p)=\chi(m)$. We now take $A=pu$, $B=m/v$. Both divide $pm$, and
+\[
+  \chi(A)=\chi(m)U=-\chi(m)/V=-\chi(B).
+\]
+This proves the converse.
+\end{proof}
+
+\section{Two prime shifts and a composite example}
+\begin{center}
+\begin{tabular*}{0.97\linewidth}{@{\extracolsep{\fill}}rrrrll@{}}
+\toprule
+$q$ & $h$ & $a$ & $x$ & Condition on $p$ & Map on $d\mid m$\\
+\midrule
+$31$  & $5$  & $2$  & $4m$      & $p+31=16m$     & $d\mapsto d^5\bmod 31$\\
+$223$ & $37$ & $18$ & $2^{18}m$ & $p+223=2^{20}m$ & $d\mapsto d^{37}\bmod 223$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+In each row $h$ is prime, $2^h\equiv1\pmod q$ and $2\not\equiv1\pmod q$, so the order is exactly $h$. Both rows have $h=2a+1$. For $q=223$ one can check the power by repeated squaring,
+\[
+ 2^8\equiv33,\quad 2^{16}\equiv-26,\quad
+ 2^{32}\equiv7,\quad 2^{37}\equiv7\cdot32\equiv1\pmod{223}.
+\]
+
+The cycle argument also works at composite shifts. Take $p=2689$, $q=15$ and $x=676$. Then $px=2^2\cdot454\,441$, and the cycle of $1$ is $\{1,2,4,8\}$. It contains $1$ and $-13\equiv2$, with $13\mid454\,441$. The opposite divisors $13,2$ give $(x,y,z)=(676,139\,828,908\,882)$ by~\eqref{eq:recover}.
+
+\newpage
+\section{The boundary at shift 31}
+The fifth-power map modulo $31$ gives
+\[
+ \Q=\{1,5,25\},\qquad \E=\{1,6,26\}.
+\]
+The element $6$ belongs to $\E$, but $6^2\equiv5$ does not. Two examples distinguish the information contained in these sets from the number of times we may multiply by $2$.
+
+\smallskip\noindent\lead{Two factors of $2$.}
+For $p=65\,521$ we have $x=16\,388=4\cdot4097$ and $4097=17\cdot241$. Since $17^5\equiv26$ and $4097^5\equiv25\pmod{31}$, the set $T$ escapes both $\Q$ and $\E$. Theorem~\ref{thm:six} gives a solution. For example, $u=17$, $v=4097$ satisfy the second test of~\eqref{eq:two}. Taking $A=pv$ and $B=x/u$ in~\eqref{eq:recover} gives
+\[
+ \frac4{65\,521}
+   =\frac1{16\,388}+\frac1{34\,637\,484}+\frac1{9\,645\,301\,003\,947}.
+\]
+
+\smallskip\noindent\lead{One factor of $2$.}
+For $p=54\,121$ we have $x=13\,538=2\cdot6769$ and $6769=7\cdot967$. Again $T$ escapes both sets, since $967^5\equiv26$ and $7^5\equiv5\pmod{31}$. This time $h=5>2a+1=3$. Put $D=\D_{31}(x)$. The eight divisors of $x$ give
+\[
+\begin{aligned}
+ D &=\{1,2,6,7,11,12,14,22\},\\
+ -D &=\{9,17,19,20,24,25,29,30\},\\
+ \{-(4v)^{-1}:v\in D\}&=\{9,19,20,21,23,25,26,27\}.
+\end{aligned}
+\]
+The first set is disjoint from both others. Lemma~\ref{lem:opposite} therefore rules out this slice. The same prime has a solution at $q=7$, namely $(13\,532,107\,700\,790,3\,661\,826\,860)$.
+
+\section{Context and formal verification}
+Dahan~\cite[Theorem 9.10(c)(ii)]{dahan} gives a growth criterion for divisor residues at prime shifts. Houze~\cite[Theorem CS]{houze} uses successive subgroup indices to determine when bounded exponents cover a generated subgroup. Related informal notes~\cite{notes} study a stabilizer obstruction for signed divisor products. Here we track the two signs in a single cycle and classify the resulting six images. We make no claim of priority. The criterion leaves open how to find a successful shift for every prime.
+
+\smallskip
+\noindent In Lean 4.36.0, \texttt{index\_six\_iff} proves Theorem~\ref{thm:six} and \texttt{no\_slice\_iff\_index\_six\_primes} proves Corollary~\ref{cor:prime}. The file \texttt{Certificates/DivisorOrbit.lean} checks the composite example and the two slice outcomes at $31$. The displayed triples can be checked directly by cross multiplication. This note and its proofs were developed with AI assistance.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{dahan} B. Dahan. \emph{Composite witness sieves, Kneser--Plancherel containers, and the exponent $5/7$ for the Erd\H{o}s--Straus conjecture.} \href{https://arxiv.org/pdf/2611.08717\#page=84}{arXiv:2611.08717}, p.~84 (2026).
+\bibitem{houze} W. C. Houze. \emph{What Has Been Proved So Far on the Erd\H{o}s--Straus Conjecture Under a Human-Directed, Two-System Research Protocol.} \href{https://aixiv.online/pdf/2611.00365v3\#page=15}{aiXiv:2611.00365v3}, p.~15 (2026).
+\bibitem{notes} nightwarelabz. \href{https://github.com/nightwarelabz/centl/blob/main/research/erdos-straus/BINARY-R-KNESER-DEFECT.md}{\emph{Kneser defect theorem for external binary-$r$ rescue.}} Informal research notes, 15 August 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

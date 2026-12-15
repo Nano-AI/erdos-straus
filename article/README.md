@@ -4,7 +4,13 @@
 
 We ask how long it can take to find a representation of 4/p with denominators x, pt, pu. For any fixed positive B and K, one reduced residue class contains infinitely many primes for which both indices exceed B in **every** such solution. Each sufficiently large prime in the class also has K linked pairs of solutions using 6K distinct denominators.
 
-For primes congruent to 1 modulo 840, Lean proves that the limiting fraction with no such index through 5 is **7/12**. Theorem 2 goes further on paper. For every fixed B, almost every prime in this class that passes the B exclusions has any prescribed fixed number K of disjoint pairs. This leaves open the possibility of exceptional primes and gives no uniform estimate when B or K grows with the counting limit.
+For primes congruent to 1 modulo 840, Lean proves that the limiting fraction with no such index through 5 is **7/12**, even when we require any fixed K disjoint pairs. For every fixed B, almost every prime in this class that passes the B exclusions has the required pairs. This leaves open the possibility of exceptional primes and gives no uniform estimate when B or K grows with the counting limit.
+
+## Companion note on a prescribed first denominator
+
+[Divisor cycles, PDF](../output/pdf/divisor-cycles.pdf) · [LaTeX](divisor-cycles.tex) · [Examples and proof guide](../research/orbits.md)
+
+The companion note treats a separate question. After choosing x, can we decide whether y and z exist? The cyclic bound and exact short-period criterion are in [CyclicBlock.lean](../ErdosStraus/CyclicBlock.lean). The general classification and its prime-factor version are in [IndexSix.lean](../ErdosStraus/IndexSix.lean) and [IndexSixFactors.lean](../ErdosStraus/IndexSixFactors.lean). The [two specializations](../ErdosStraus/ShiftThirtyOne.lean) and [certificates](../Certificates/DivisorOrbit.lean) cover shifts 31 and 223 and the limitation when x has only one factor of 2.
 
 ## Rebuild
 
@@ -14,14 +20,16 @@ Run these commands from the repository root with the pinned Lean and Mathlib 4.3
 lake build
 lake env lean Certificates/Article.lean
 lake env lean Certificates/PairedCheck.lean
-python3 -B -m unittest -v test_article
+lake env lean Certificates/DivisorOrbit.lean
+python3 -B -m unittest -v test_article test_cycles
 mkdir -p tmp/latex output/pdf
 latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
   -outdir=tmp/latex article/paired-primes.tex
-cp tmp/latex/paired-primes.pdf output/pdf/paired-primes.pdf
+latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/divisor-cycles.tex
+cp tmp/latex/paired-primes.pdf tmp/latex/divisor-cycles.pdf output/pdf/
 ```
 
-The draft has no byline. Set `\ArticleAuthor` near the top of the source to supply one. The article and Lean code were developed with AI assistance.
+Both drafts omit the byline. Set `\ArticleAuthor` near the top of the source to supply one. The article and Lean code were developed with AI assistance.
 
 ## What was checked
 
@@ -35,12 +43,15 @@ The draft has no byline. Set `\ArticleAuthor` near the top of the source to supp
 | Formulas, Lemma 4 and cardinality | [Paired.lean](../ErdosStraus/Paired.lean), [PairedRanges.lean](../ErdosStraus/PairedRanges.lean) and [PairedCount.lean](../ErdosStraus/PairedCount.lean) |
 | Reduced class and delay congruences | [PairedFamily.lean](../ErdosStraus/PairedFamily.lean), `paired_progression` |
 | Equation (5), positive lower relative density for fixed B and K | [PairedDensity.lean](../ErdosStraus/PairedDensity.lean), `density_of_progression` and `positive_lower_density` |
+| Theorem 2, finite variance and divergence of reciprocal sums | [FiniteVariance.lean](../ErdosStraus/FiniteVariance.lean), `Variance.rare_of_batches` and [ReciprocalAP.lean](../ErdosStraus/ReciprocalAP.lean), `large_reciprocal_block_ap` |
+| Theorem 2, fixed B and K, including the pair requirement | [PrimePairs.lean](../ErdosStraus/PrimePairs.lean), `missing_pairs_rare` and [ExactDensity.lean](../ErdosStraus/ExactDensity.lean), `paired_density`, `paired_five_conditional`, `paired_five_density` and `pairs_in_every_class` |
+| Corollary 5, all 6K + 3 denominators distinct | [Avoidance.lean](../ErdosStraus/Avoidance.lean), `avoid_denominators` and [IntegerDensity.lean](../ErdosStraus/IntegerDensity.lean), `integer_pairs_density` |
 | Section 7, five exclusions with limiting proportions 7/12 and 7/2304 | [Five.lean](../ErdosStraus/Five.lean), `five_exclusions_iff`, `delayed_five_conditional` and `delayed_five_density` |
 | Section 8, prime 68,041, first index 6 and twelve distinct denominators | [Article.lean](../Certificates/Article.lean), `prime`, `first_is_six` and `printed_pairs` |
 | A billion misses and 500,000 disjoint pairs | [PairedCheck.lean](../Certificates/PairedCheck.lean), `billion_misses` |
 | Printed tables, fraction sums, 105 surviving classes and a finite check of the divisor test | [test_article.py](../test_article.py) |
 
-The certificates report axiom dependencies. The checked declarations use only `propext`, `Classical.choice` and `Quot.sound`. The second certificate specializes a general theorem without enumerating a billion indices. The exact density with the added pair requirement in Theorem 2 and the density-one assertion for integers in Corollary 5 have written proofs. Neither assertion has been formalized in this project.
+The certificates report axiom dependencies. The checked declarations use only `propext`, `Classical.choice` and `Quot.sound`. The second certificate specializes a general theorem without enumerating a billion indices. The integer proof starts with K + 3 disjoint pairs and discards at most one pair per early denominator. It records the common prime divisor and the original pairs explicitly.
 
 ### Optional kernel replay
 

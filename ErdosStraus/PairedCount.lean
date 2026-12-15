@@ -28,8 +28,8 @@ private theorem pair_card {p B : ℕ} {S : Finset ℕ} (h : DenominatorPair p B 
   rfl
 
 set_option maxHeartbeats 800000 in
-private theorem unscale_pair {p B t b T : ℕ} (prime : p.Prime) (rem : p%840 = 1)
-    (big : 4*T^3 < p) (late : B < t) (le : 4*t-1 ≤ T) (mod : (4*t-1)%24 = 23)
+private theorem unscale_pair {p B t b T : ℕ} (prime : p.Prime) (rem : p%24 = 1)
+    (sm : 4*T^2 < p) (late : B < t) (le : 4*t-1 ≤ T) (mod : (4*t-1)%24 = 23)
     (factor : (4*t-1)*b = 3*p+2) :
     ∃ S, DenominatorPair p B S ∧ S.image (24 * ·) = PairedRanges.row p (4*t-1) b := by
   let q := 4*t-1
@@ -37,8 +37,6 @@ private theorem unscale_pair {p B t b T : ℕ} (prime : p.Prime) (rem : p%840 = 
   let k := p/24
   have eq : 24*d = q+1 := by unfold d q; omega
   have pk : p = 24*k+1 := by unfold k; omega
-  have sm : 4*T^2 < p := lt_of_le_of_lt
-    (Nat.mul_le_mul_left 4 (Nat.pow_le_pow_right (by omega : 0 < T) (by decide : 2 ≤ 3))) big
   have qp : q < p := by
     have := Nat.pow_le_pow_right (by omega : 0 < T) (show 1 ≤ 2 by decide)
     rw [pow_one] at this
@@ -65,6 +63,41 @@ private theorem unscale_pair {p B t b T : ℕ} (prime : p.Prime) (rem : p%840 = 
   · change _ = PairedRanges.row p q b
     simp only [image_insert,image_singleton,PairedRanges.row,u,v,w,r,s,h]
 
+/-- Any K increasing divisors of 3p+2 with the right residues suffice.
+They can be chosen separately for each p. No common progression is required. -/
+theorem pairs_of_divisors {p B K Q : ℕ} (hp : p.Prime) (rem : p % 24 = 1)
+    (big : 4*Q^2 < p) (q : Fin K → ℕ) (inc : StrictMono q)
+    (good : ∀ i, 4*B < q i ∧ q i ≤ Q ∧ q i % 24 = 23 ∧ q i ∣ 3*p+2) :
+    ∃ S : Fin K → Finset ℕ, (∀ i, DenominatorPair p B (S i)) ∧
+      (univ.biUnion S).card = 6*K := by
+  have facts (i : Fin K) : ∃ b, q i*b = 3*p+2 := by
+    obtain ⟨b,hb⟩ := (good i).2.2.2
+    exact ⟨b,hb.symm⟩
+  obtain ⟨b,hb⟩ := Classical.axiomOfChoice facts
+  have pairs (i : Fin K) : ∃ S, DenominatorPair p B S ∧
+      S.image (24 * ·) = PairedRanges.row p (q i) (b i) := by
+    obtain ⟨lo,hi,mod,_⟩ := good i
+    let t := (q i+1)/4
+    have eq : 4*t-1 = q i := by unfold t; omega
+    rw [← eq]
+    exact unscale_pair hp rem big (by unfold t; omega) (by omega) (by rw [eq,mod])
+      (by rw [eq,hb])
+  obtain ⟨S,hS⟩ := Classical.axiomOfChoice pairs
+  refine ⟨S,fun i => (hS i).1,?_⟩
+  have sep (i j : Fin K) (lt : i < j) :
+      Disjoint (PairedRanges.row p (q i) (b i)) (PairedRanges.row p (q j) (b j)) := by
+    obtain ⟨_,li,mi,_⟩ := good i
+    obtain ⟨_,lj,mj,_⟩ := good j
+    exact PairedRanges.rows_disjoint big (by omega) li (hb i) (by omega) lj (hb j) (inc lt)
+  have dis : (↑(univ : Finset (Fin K)) : Set (Fin K)).PairwiseDisjoint S := by
+    intro i _ j _ ne
+    have scaled := (lt_or_gt_of_ne ne).elim (sep i j) (fun h => (sep j i h).symm)
+    rw [← (hS i).2,← (hS j).2] at scaled
+    exact disjoint_left.mpr fun _ a b => disjoint_left.mp scaled
+      (mem_image_of_mem _ a) (mem_image_of_mem _ b)
+  rw [card_biUnion dis,sum_congr rfl (fun i _ => pair_card (hS i).1)]
+  simp [mul_comm]
+
 /-- A single progression supplies whole collections of disjoint pairs. -/
 theorem six_per_pair_progression (B K : ℕ) :
     ∃ a M C : ℕ, 0 < M ∧ a.Coprime M ∧
@@ -76,21 +109,20 @@ theorem six_per_pair_progression (B K : ℕ) :
   obtain ⟨a,M,T,pos,co,all⟩ := paired_progression B K
   refine ⟨a,M,4*T^3,pos,co,?_⟩
   intro p hp big eq
-  obtain ⟨rem,residues,miss,t,b,_,f,sep⟩ := all p hp big eq
-  have pairs (i : Fin K) : ∃ S, DenominatorPair p B S ∧
-      S.image (24 * ·) = PairedRanges.row p (4*t i-1) (b i) := by
-    obtain ⟨late,le,_,mod,eq⟩ := f i
-    exact unscale_pair hp rem big late le mod eq
-  obtain ⟨S,hS⟩ := Classical.axiomOfChoice pairs
-  refine ⟨rem,residues,miss,S,fun i => (hS i).1,?_⟩
-  have dis : (↑(univ : Finset (Fin K)) : Set (Fin K)).PairwiseDisjoint S := by
-    intro i _ j _ ne
-    have scaled := (lt_or_gt_of_ne ne).elim (sep i j) (fun h => (sep j i h).symm)
-    rw [← (hS i).2,← (hS j).2] at scaled
-    exact disjoint_left.mpr fun _ a b => disjoint_left.mp scaled
-      (mem_image_of_mem _ a) (mem_image_of_mem _ b)
-  rw [card_biUnion dis,sum_congr rfl (fun i _ => pair_card (hS i).1)]
-  simp [mul_comm]
+  obtain ⟨rem,residues,miss,t,b,inc,f,_⟩ := all p hp big eq
+  have sq : T^2 ≤ T^3 := by
+    by_cases h : T = 0
+    · simp [h]
+    · exact Nat.pow_le_pow_right (by omega) (by decide)
+  have sm : 4*T^2 < p := lt_of_le_of_lt (Nat.mul_le_mul_left 4 sq) big
+  refine ⟨rem,residues,miss,pairs_of_divisors hp (by omega) sm (fun i => 4*t i-1) ?_ ?_⟩
+  · intro i j lt
+    have := inc lt
+    obtain ⟨h,_,_,_,_⟩ := f i
+    dsimp; omega
+  · intro i
+    obtain ⟨late,le,_,mo,eq⟩ := f i
+    exact ⟨by omega,le,mo,⟨b i,eq.symm⟩⟩
 
 /-- Arbitrarily late first split and arbitrarily many pairs with exactly
 6*K distinct positive denominators across the entire collection. -/

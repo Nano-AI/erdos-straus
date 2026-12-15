@@ -8,6 +8,17 @@ For each integer `n ≥ 2`, can we find **three** positive integers `x, y, z` sa
 
 We use the [Elsholtz–Tao formulation](https://arxiv.org/abs/1107.1010), which allows repeats. For example, `4/2 = 1/1 + 1/2 + 1/2`. The [historical paper](https://users.renyi.hu/~p_erdos/1950-02.pdf#page=4) asks for **at most three distinct** unit fractions when `n > 4` on printed page 195 (PDF page 4). Check the convention before comparing results.
 
+## An exact test for one first denominator
+
+[Read the cycle note](output/pdf/divisor-cycles.pdf) · [LaTeX](article/divisor-cycles.tex) · [General proof](ErdosStraus/IndexSix.lean) · [Prime-factor version](ErdosStraus/IndexSixFactors.lean)
+
+For a prime p greater than 31 with p ≡ 1 modulo 16, set m = (p+31)/16 and x = 4m. Factor m and raise each prime factor to the fifth power modulo 31, counting repetitions. This x **fails** to extend to an ordered solution exactly when one of the following holds.
+
+* Every value lies in {1, 5, 25}.
+* Every value lies in {1, 6, 26}, with at most one 6 and at most one 26.
+
+For 30,241 the values are 1, 1, 6, 26. For 65,521 they are 26, 26. The first prime fails at shift 31 and the second succeeds there. Both have solutions at other shifts. [The general theorem](research/orbits.md) also applies at shift 223 under a different divisibility condition. The unresolved question is whether some shift always works for every remaining prime.
+
 ## Delayed Type II solutions and disjoint pairs
 
 [Read the article](output/pdf/paired-primes.pdf) · [LaTeX source](article/paired-primes.tex) · [Lean theorem](ErdosStraus/PairedTheorem.lean) · [Reproduce the checks](article/README.md)
@@ -16,7 +27,9 @@ For any fixed positive B and K, we construct an arithmetic progression containin
 
 The [exact divisor test](ErdosStraus/DivisorSplit.lean) applies to every positive integer n. For a fixed t, a solution with denominators x, nt, nu exists exactly when some divisor m of n passes the split test at t. [Scaling](ErdosStraus/PairedProducts.lean) transfers the 6K distinct denominators to all multiples of a covered prime. The delay survives products of primes from the selected progression, but doubling creates an index-one solution.
 
-[Lean proves](ErdosStraus/Five.lean) that among primes 1 modulo 840 the limiting fraction with no index through five is 7/12. It also gives a [positive lower density](ErdosStraus/PairedDensity.lean) for the simultaneous delay and pair conditions. The article proves on paper that for fixed B, requiring any fixed K pairs leaves the density of delayed primes unchanged. It credits Dahan for the common-divisor formulas and Murakami for the study of witness avoidance.
+[Lean proves the exact limiting proportion](ErdosStraus/ExactDensity.lean) for every fixed B and K. Requiring K disjoint pairs leaves the density of delayed primes unchanged. At B = 5 the limit among primes 1 modulo 840 is **7/12**. The [integer theorem](ErdosStraus/IntegerDensity.lean) gives almost every positive integer an index-one solution and K later pairs with **6K + 3 distinct denominators**. The article credits Dahan for the paired formulas and Murakami for the study of witness avoidance.
+
+[The density argument](ErdosStraus/PrimePairs.lean) also proves that the fraction of unsolvable primes tends to zero. This qualitative conclusion is known, and [Elsholtz and Tao](https://arxiv.org/pdf/1107.1010#page=7) give stronger lower bounds on solution counts. Density zero is compatible with infinitely many exceptions.
 
 The [worked example](Certificates/Article.lean) uses p = 68,041. The [independent check](Certificates/PairedCheck.lean) derives the case of a billion missed indices and 500,000 pairs from the general theorem.
 

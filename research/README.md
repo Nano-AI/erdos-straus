@@ -2,6 +2,10 @@
 
 The goal is to show that **each** remaining prime p has a triple. Three approaches give different pieces of information. The results below leave this goal open.
 
+[Divisor cycles](orbits.md) give an exact rule for a specified first denominator when a repeated factor covers a sufficiently short cycle. This strengthens the earlier counting method at p = 1,201. The [cycle note](../output/pdf/divisor-cycles.pdf) includes the classification at shifts 31 and 223, a general prime-factor test, and the example showing where the power-of-two requirement matters.
+
+[The Lean density proof](../ErdosStraus/PrimePairs.lean) uses the prime number theorem in fixed progressions and a finite variance calculation. It proves that possible prime exceptions have relative density zero. It also gives [exact limits for fixed B and K](../ErdosStraus/ExactDensity.lean). The separate quantitative bounds in [abundance.md](abundance.md) use additional estimates.
+
 **Two results connect the three approaches.** [Pairing the two types](paired.md) gives an exact prime factor test for two choices of parameters and a Lean proof that any prescribed number of early misses can coexist with arbitrarily many pairs of solutions using completely different denominators. [Counting disjoint solutions](abundance.md) uses a sieve to show that almost all primes have many such Type II solutions. The latter argument uses external estimates. Its last section treats primes with unusually long initial failures under Dirichlet GRH.
 
 * [Contradiction](contradiction.md) gives a common necessary condition for all four searches. In round one it also suffices. At `p = 47881`, round 43 passes every sign test and fails all four exact tests. The prime succeeds elsewhere.
