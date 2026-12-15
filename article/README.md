@@ -40,6 +40,12 @@ The second part compares different first denominators. [A descent](../ErdosStrau
 | [Limits of global congruence weights](../output/pdf/obstruction.pdf) | [LaTeX](obstruction.tex) | [Finite resampling, extrapolation and uniform marginals](../Certificates/Obstruction.lean) |
 | [Seven allocations of prime factors](../output/pdf/allocations.pdf) | [LaTeX](allocations.tex) | [Construction, order and unique recovery](../Certificates/Composite.lean) |
 
+## Pointwise counts
+
+[The square-root theorem](../output/pdf/differences.pdf) · [Source](differences.tex) · [Proof guide](../research/pointwise.md) · [Lean checks](../Certificates/Pointwise.lean)
+
+The three-term estimates for individual fractions and across all numerators are checked as integer-power inequalities in Lean. The expected listing algorithm and longer sums are paper proofs. An [alternative proof by modular inverses](../output/pdf/pointwise.pdf) ([source](pointwise.tex)) gives a weaker exponent of 7/12. See the proof guide for Hu's stronger reported geometric bound and the precise verification boundary.
+
 ## Rebuild
 
 Run these commands from the repository root with the pinned Lean and Mathlib 4.36.0 toolchain, Python 3.9 or later, and a full TeX Live distribution. The PDFs were compiled with pdfLaTeX and latexmk on TeX Live 2026. On a fresh checkout, `lake exe cache get` fetches Mathlib's precompiled dependencies.
@@ -57,10 +63,11 @@ lake env lean Certificates/Windows.lean
 lake env lean Certificates/PrimeMean.lean
 lake env lean Certificates/Obstruction.lean
 lake env lean Certificates/Composite.lean
+lake env lean Certificates/Pointwise.lean
 python3 -B -m unittest -v
 mkdir -p tmp/latex output/pdf
 for paper in paired-primes divisor-cycles interval-sieve joint-depth \
-             short-windows typical-primes type-I-mean obstruction allocations; do
+             short-windows typical-primes type-I-mean obstruction allocations differences pointwise; do
   latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
     -outdir=tmp/latex "article/$paper.tex" || exit 1
   cp "tmp/latex/$paper.pdf" output/pdf/

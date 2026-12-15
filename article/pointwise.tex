@@ -1,0 +1,497 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Pointwise bounds for representations by unit fractions},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, modular inverses, upper bounds, Kloosterman sums},pdfsubject={Counting representations of a fixed rational number as a sum of three or more unit fractions}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Pointwise bounds for unit fractions\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Unit fraction representations\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Analytic number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\newcommand{\EE}{\mathcal E}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.095}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Pointwise bounds for representations\\
+by unit fractions\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} This note records an alternative analytic proof of a bound $O_\eps(n^{7/12+\eps})$ for representations of $m/n$ by three unit fractions. A change of modulus converts a correlation of two inverse conditions into ordinary Kloosterman sums, including at prime powers. A second moment then counts modular inverses in a union of short intervals. We also give a two-step argument for longer sums.
+\end{quotation}
+
+\section{Results}
+For positive integers $k,m,n$ let $f_k(m,n)$ be the number of solutions
+\begin{equation}\label{eq:def}
+ \frac mn=\frac1{x_1}+\cdots+\frac1{x_k},\qquad 1\le x_1\le\cdots\le x_k,\quad x_i\in\Z .
+\end{equation}
+Repeated denominators are allowed. We give upper bounds for individual fractions.
+
+\begin{thm}\label{thm:main}
+For $(m,n)=1$ and every $\eps>0$,
+\begin{equation}\label{eq:three}
+ f_3(m,n)\ll_\eps n^\eps\left(1+
+ \min\left\{\frac{n^{7/12}}{m^{2/3}},\
+               \frac{n^{3/5}}{m^{4/5}},\
+               \frac{n^{2/3}}{m}\right\}\right).
+\end{equation}
+In particular, for arbitrary positive $m,n$,
+\begin{equation}\label{eq:uniform}
+ f_3(m,n)\ll_\eps n^\eps (n/m)^{7/12}.
+\end{equation}
+\end{thm}
+
+\begin{thm}\label{thm:long}
+For $(m,n)=1$ and every $\eps>0$,
+\begin{equation}\label{eq:four}
+ f_4(m,n)\ll_\eps n^\eps
+ \left(\left(\frac{n^2}{m}\right)^{7/12}+\frac{n^{4/3}}{m^{5/3}}\right).
+\end{equation}
+For fixed $k\ge5$ and arbitrary positive $m,n$,
+\begin{equation}\label{eq:long}
+ f_k(m,n)\ll_{k,\eps} n^\eps\left(\frac{n^2}{m}\right)^{(4/3)2^{k-5}} .
+\end{equation}
+\end{thm}
+
+\sect{Status of this method}
+The elementary argument in~\cite{differences} supersedes~\eqref{eq:uniform} with $O_\eps(n^\eps\sqrt{n/m})$ and strengthens~\eqref{eq:four}. We retain this proof for the inverse interval estimate. Hu~\cite[Theorem~1.1]{hu} claims the stronger $\sum_{m\le kn}f_k(m,n)\ll_{k,\eps}n^\eps$ for each fixed $k$ via a truncated Vojta inequality. We have not verified that geometric argument or its input. The proofs here are independent of it.
+
+\newpage
+\section{The role of the inverse condition}\label{sec:idea}
+Elsholtz and Tao~\cite[Proposition~1.7 and \S3]{et} give the exponents $3/5$ and $2/5$ for the two types at primes. Elsholtz and Planitzer~\cite[Theorem~1]{ep} prove the bound $O_\eps(n^\eps(n^3/m^2)^{1/5})$ for general $m/n$. We use their patterns of greatest common divisors. Two of the auxiliary integers occupy fixed classes modulo the reduced numerator. Keeping these classes gives the second and third bounds in~\eqref{eq:three}.
+
+\sect{The prime case}
+To explain the first bound, take a Type~I solution at $p$ and write its denominators as $pabd,acd,bcd$ with $a\le b$. In the notation of~\cite[Proposition~2.2 and Lemma~2.8]{et},
+\[
+ 4acd=p+f,\qquad 4abd=pe+1,\qquad
+ ef=4a^2d+1,\qquad bf=pa+c,\qquad acd\le3p/4.
+\]
+Knowing any of $e,f,ac,cd$ leaves $p^{o(1)}$ possible tuples by the divisor bound. If all four exceed $p^{7/12}$ then $a,d\ll p^{5/12}$ and $c\gg p^{1/6}$. The identity for $ef$ gives $ef\ll pa/c$, so $c\ll p^{1/4}$ and $f\ll p^{2/3}$. Also $b\ll p^{5/6}$.
+
+Now put $t=ad$. Each $c$ selects a short interval for $t$, and $b$ restricts its inverse,
+\begin{equation}\label{eq:motivation}
+ \frac{p}{4c}<t\le\frac{p+Kp^{2/3}}{4c},
+ \qquad b\equiv\overline{4}\,\overline{t}\pmod p,\qquad 1\le b\ll p^{5/6}.
+\end{equation}
+Here $K$ is an absolute constant and a bar denotes a modular inverse. At $C\le c<2C$ the intervals, even after doubling their lengths, have bounded overlap and total length $O(p^{2/3})$. Applying the Weil bound separately to each interval could incur an error of order $C\sqrt p$ up to logarithms. We instead average over shifts of $t$ of the order of the interval length. A second moment for pairs of inverse conditions gives an error controlled by the square root of $p^{2/3}\sqrt p$, which is $p^{7/12}$. Section~\ref{sec:prime} gives the details as a direct application of the interval lemma.
+
+\sect{Longer sums}
+For fixed numerator, Elsholtz and Planitzer~\cite[Theorems~1 and~2]{ep4} give exponents $3/2$ for four terms and $(8/5)2^{k-4}$ for fixed $k\ge5$, up to an arbitrarily small loss. The corresponding exponents in Theorem~\ref{thm:long} are $4/3$ and $(4/3)2^{k-4}$. The proof for five terms uses the two smallest denominators together. This retains a divisibility condition that restricts the number of times the same remainder can occur.
+
+\sect{Notation}
+Write $u\asymp U$ for bounds above and below by positive constant multiples of $U$, and $u\sim U$ for $U\le u<2U$. Write $\tau$ for the divisor function and $(r,s)$ for a greatest common divisor. We use $\EE(N)=N^{o(1)}$ for factors bounded by $O_\eps(N^\eps)$ for every $\eps>0$. The factor may change between occurrences. We use only fixed powers of logarithms and of divisor counts at arguments of size $N^{O(1)}$. Constants may depend on $k$ when it is fixed.
+
+\section{A second moment for inverses}\label{sec:inverse}
+Let $q\ge2$, $(P,q)=1$, and let $J$ consist of $B\le q$ consecutive residues modulo $q$. Define
+\[
+ A(x)=
+ \begin{cases}
+  \ind_J(P\bar x)-B/q,& (x,q)=1,\\
+  0,& (x,q)>1 .
+ \end{cases}
+\]
+We subtract the mean of the interval indicator on all residues before restricting to the units. This removes the zero Fourier coefficient in the inverse variable.
+
+\begin{lem}\label{lem:correlation}
+For every integer $h$,
+\begin{equation}\label{eq:corr}
+ \sum_{x\bmod q}A(x)^2\le B,\qquad
+ \left|\sum_{x\bmod q}A(x)A(x+h)\right|
+ \ll \EE(q)\sqrt q\,(h,q).
+\end{equation}
+Consequently, for every positive integer $L$,
+\begin{equation}\label{eq:moment}
+ \sum_{x\bmod q}\left|\sum_{j=1}^L A(x+j)\right|^2
+ \ll LB+\EE(q)L^2\sqrt q .
+\end{equation}
+\end{lem}
+
+\begin{proof}
+After inversion, extending the sum of squares from units to all residues gives $B-B^2/q$. For the correlation, put $e_q(t)=\exp(2\pi i t/q)$. Use
+\[
+ \ind_J(v)-B/q=\sum_{\substack{r\bmod q\\r\ne0}}\beta_r e_q(rv),
+ \qquad \beta_r=\frac1q\sum_{u\in J}e_q(-ru).
+\]
+For centered representatives $0<|r|\le q/2$, a geometric sum gives $|\beta_r|\ll 1/|r|$.
+
+Fix two nonzero frequencies $r,s$. The sum to estimate is
+\[
+ \sum_{\substack{x\bmod q\\(x(x+h),q)=1}}
+   e_q\bigl(P(r\bar x+s\overline{x+h})\bigr).
+\]
+Set $g=(h,q)$ and choose $h_0$ coprime to $q$ with $gh_0\equiv h\bmod q$. Indeed, lift $h/g$ modulo $q/g$, taking the lift to be $1$ at the primes of $q$ absent from $q/g$. When $g=q$ we can use $h_0=1$.
+
+With $y=\bar x$ modulo $q$, change variables to
+\begin{equation}\label{eq:lift}
+ z=1+gh_0 y\pmod{qg}.
+\end{equation}
+This maps residues $y\bmod q$ bijectively to residues $z\equiv1\bmod g$ modulo $qg$. The unit conditions become
+\[
+ \left(\frac{z-1}{g},q\right)=1,\qquad (z,qg)=1,
+\]
+since $x+h\equiv x(1+hy)\bmod q$. Taking inverses on the right modulo $qg$, the summand becomes
+\begin{equation}\label{eq:phase}
+ e_q\left(P\left(ry+\frac{sy}{1+hy}\right)\right)
+ =e_{qg}\left(P\overline{h_0}\bigl(r(z-1)+s(1-\bar z)\bigr)\right).
+\end{equation}
+Indeed $1-\bar z\equiv gh_0y\bar z\bmod qg$. Cancelling $g$ here leaves a congruence modulo $q$, which is the reason for using~\eqref{eq:lift}.
+
+On units modulo $qg$ the remaining indicator is
+\[
+ \sum_{d\mid q}\mu(d)\,\ind_{z\equiv1\bmod gd},
+\]
+where $\mu$ is the M\"obius function. Each progression indicator expands into $gd$ additive characters with coefficients of absolute value $1/(gd)$. This shifts only the linear coefficient in~\eqref{eq:phase}.
+
+We use the Weil--Estermann bound~\cite[Corollary~11.12]{ik}
+\begin{equation}\label{eq:weil}
+ \left|\sum_{\substack{z\bmod Q\\(z,Q)=1}}e_Q(u z+v\bar z)\right|
+ \le \tau(Q)\sqrt{Q(u,v,Q)}.
+\end{equation}
+Since $P\overline{h_0}$ is a unit modulo $qg$, this gives for the complete sum at $r,s$ the bound
+\[
+ \tau(q)\tau(qg)\sqrt{qg(s,qg)}
+ \ll \EE(q)\sqrt q\,g\sqrt{(s,q)}.
+\]
+It holds also at prime powers and for even $q$. The Fourier weights absorb the remaining greatest common divisor, since
+\[
+ \sum_{s=1}^{q}\frac{\sqrt{(s,q)}}s
+ \le\sum_{d\mid q}\sqrt d\sum_{j\le q/d}\frac1{dj}
+ \le\tau(q)(1+\log q).
+\]
+The sum over $r$ costs $O(\log(2q))$, proving~\eqref{eq:corr}. Expanding the square and using
+$\sum_{1\le h\le L}(q,h)\le\sum_{d\mid q}d\lfloor L/d\rfloor\le L\tau(q)$
+gives~\eqref{eq:moment}.
+\end{proof}
+
+\begin{prop}[Several intervals]\label{prop:interval}
+For positive integers $c\sim C$, let $I_c$ be intervals of length at most $L$, with $L$ a positive integer. Let $D$ be the largest number of pairs $(c,t)$ with integer $t\in I_c+[-L,0]$ in the same residue class of $t$ modulo $q$. The number $N$ of pairs $(c,t)$ with $t\in I_c$ integral, $(t,q)=1$ and $P\bar t\in J$ satisfies
+\begin{equation}\label{eq:many}
+ N\ll \frac{CLB}q+\sqrt{DCB}+\EE(q)\sqrt{DCL}\,q^{1/4}.
+\end{equation}
+If the left endpoints are $P_0/c$ with $P_0>0$ and $T=P_0/C$, then
+\begin{equation}\label{eq:overlap}
+ D\ll(1+CL/T)(1+T/q).
+\end{equation}
+\end{prop}
+
+\begin{proof}
+For each residue $x$ let $G(x)$ be the number of pairs in the definition of $D$ with $t\equiv x\bmod q$. We count all integral lifts, so $\sum G\ll CL$ and $\sum G^2\ll DCL$. For every counted $(c,t)$, each of $t-j$, $1\le j\le L$, belongs to the enlarged interval. Therefore
+\[
+ LN\le\sum_{x\bmod q}G(x)\sum_{j=1}^L\bigl(A(x+j)+B/q\bigr).
+\]
+The expression inside the parentheses is the desired indicator on units and nonnegative elsewhere. Apply Cauchy--Schwarz to the part with $A$, use~\eqref{eq:moment}, and divide by $L$ to get~\eqref{eq:many}.
+
+The proposed left endpoints have spacing $\gg T/C$. Thus an individual integer lies in $O(1+CL/T)$ enlarged intervals. For $L\le T$, the total range has length $O(T)$, so each residue class has $O(1+T/q)$ lifts in the range. For $L>T$ use instead $D\ll C(1+L/q)$, which also implies~\eqref{eq:overlap}.
+\end{proof}
+
+\section{The Type I bound at a prime}\label{sec:prime}
+We complete Section~\ref{sec:idea}. For fixed $e$, factor $pe+1=4abd$ and recover $c$ from $ce=a+b$. If $f$ is fixed we factor $p+f=4acd$ and use $bf=pa+c$. If $ac$ is fixed, factor $ac$ and then $pa+c$. If $cd$ is fixed, factor it and use $f\mid p^2+4c^2d$, which follows from $4cd(pa+c)=p^2+pf+4c^2d$. In each case the remaining parameters are determined, up to $\EE(p)$ choices in total. The tuples with any of these indices at most $p^{7/12}$ thus contribute $O(\EE(p)p^{7/12})$.
+
+For the others, split $c$ into dyadic intervals $c\sim C$. Use Proposition~\ref{prop:interval} with $q=p$, $P=\overline4$, the intervals in~\eqref{eq:motivation} with a common upper bound $f\le Kp^{2/3}$, and $J=[1,B]$ with $B=\lceil Kp^{5/6}\rceil$. Here $K$ is a sufficiently large absolute constant. We can take
+\[
+ L\asymp p^{2/3}/C,\qquad T=p/(4C),\qquad p^{1/6}\ll C\ll p^{1/4}.
+\]
+Thus $CL/T\ll Cp^{-1/3}$ and $D\ll1$. The bound~\eqref{eq:many} becomes
+\[
+ N\ll p^{1/2}+p^{13/24}+\EE(p)p^{7/12}.
+\]
+For each pair $(c,t)$ the factorization $t=ad$ has at most $\EE(p)$ choices, after which $f,b,e$ are fixed. Summing over $C$ proves the Type~I estimate. The Type~II estimate of~\cite[Proposition~1.7]{et} gives the same conclusion for all triples at $p$.
+
+The proof for a general fraction will have a second source of overlap in~\eqref{eq:overlap}. The modulus $q$ can be smaller than the range of $t$. A further product of parameters will control this loss.
+
+\section{Parameters for a reduced fraction}\label{sec:parameters}
+Assume $(m,n)=1$ and that a solution of~\eqref{eq:def} exists for $k=3$. We follow~\cite[\S\S4--5]{ep}. Put
+\[
+ n_i=(n,x_i),\qquad t_i=x_i/n_i,\qquad P_i=n/n_i\quad (1\le i\le3).
+\]
+Fix the pattern $(n_1,n_2,n_3)$ at a cost of at most $\tau(n)^3$. Then $(P_i,t_i)=1$ and
+\[
+ m=P_1/t_1+P_2/t_2+P_3/t_3.
+\]
+Since $n$ divides the least common multiple of the $x_i$ by coprimality of $m,n$, we have $(P_1,P_2,P_3)=1$.
+
+At any prime the maximal valuation in $t_1,t_2,t_3$ is attained at least twice. Indeed, if the maximum were positive and unique, multiplying the last equation by the least common multiple of the $t_i$ would leave exactly one nonzero term modulo that prime. Removing $d=(t_1,t_2,t_3)$ therefore gives
+\[
+ t_1=acd,\qquad t_2=bcd,\qquad t_3=abd,\qquad (a,b)=(a,c)=(b,c)=1.
+\]
+Here $a,b,c$ are the three pairwise gcds after removal of $d$. No squarefreeness condition on $d$ is required. We obtain
+\begin{equation}\label{eq:master}
+ mabcd=P_1b+P_2a+P_3c,\qquad P_1 b\ge P_2 a\ge P_3 c,
+ \qquad P_1<macd\le3P_1 .
+\end{equation}
+The inequalities follow from $x_1\le x_2\le x_3$. Every quantity used in the factorizations below is at most $n^{O(1)}$ for large $n$. Indeed $m\le3n$, $x_1\le3n/m$, $x_2\le2nx_1$ and $x_3\le nx_1x_2$, by positivity of each successive remainder.
+
+Put
+\begin{equation}\label{eq:q}
+ u=(P_2,P_3),\qquad q=(P_1,P_2),\qquad v=P_2/(u q).
+\end{equation}
+Since $(P_1,P_2,P_3)=1$, we have $(u,q)=(P_3,q)=1$. Also $uv\mid n_1$ because $P_1P_2/q$ is a least common multiple dividing $n$. Following~\cite[(12)--(16)]{ep}, introduce positive integers $y,z$ by
+\begin{equation}\label{eq:yz}
+ macd=P_1+uz,\qquad mabd=P_3+qy.
+\end{equation}
+For integrality, multiply the first difference by $b$ and the second by $c$ in~\eqref{eq:master}, using $(b,u)=(c,q)=1$. This gives
+\begin{equation}\label{eq:yzsizes}
+ ubz=P_2a+P_3c\le 2P_2a,\qquad
+ qcy=P_1b+P_2a\le 2P_1b .
+\end{equation}
+In particular,
+\begin{equation}\label{eq:basic}
+ bz\le 2qva,\qquad uyz\le4P_1uv\,a/c\le4n a/c .
+\end{equation}
+Since $u,q$ divide $n$ and $(m,n)=1$, each of $y,z$ lies in a single residue class modulo $m$ by~\eqref{eq:yz}. This observation will be used at every size of the numerator.
+
+\begin{lem}\label{lem:indices}
+For fixed $m,n$ and pattern, prescribing any one of
+\[
+ y,\quad z,\quad ac,\quad cd,\quad bc
+\]
+leaves at most $\EE(n)$ tuples. In particular, for $R\ge1$, the tuples satisfying at least one of
+\begin{equation}\label{eq:small}
+ y\le mR,\quad z\le mR,\quad ac\le R,\quad cd\le R,\quad bc\le R
+\end{equation}
+number at most $O(\EE(n)R)$.
+\end{lem}
+
+\begin{proof}
+For $y$ or $z$, factor the corresponding right-hand side in~\eqref{eq:yz} to find three variables, and use~\eqref{eq:yzsizes} to find the fourth. If $ac$ is fixed, factor it, determine $b$ from $b\mid P_2a+P_3c$, and use~\eqref{eq:master} for $d$. Similarly $bc$ determines $b,c$ up to the divisor bound, then $a\mid P_1b+P_3c$. For $cd$, factor this product and use
+\[
+ (macd-P_1)(mbcd-P_2)=P_1P_2+mP_3c^2d,
+\]
+which follows by expanding and using~\eqref{eq:master}. Both factors on the left are positive by that equation and determine $a,b$. Finally, for either $y$ or $z$ there are at most $R+1$ eligible integers up to $mR$ by the fixed residue class modulo $m$.
+\end{proof}
+
+\sect{Two elementary estimates}
+Outside~\eqref{eq:small} we have $a\le3P_1/(mR)$, using $cd>R$. By~\eqref{eq:basic},
+\[
+ m^2R^2<yz\le4n a/c\le12n^2/(mR).
+\]
+Thus $R^3<12n^2/m^3$. Also, as in~\cite[(18)]{ep},
+\[
+ m^2R^5<yz\,(ac)(cd)^2\le4n(acd)^2\le36 n^3/m^2.
+\]
+Taking $R$ to be a sufficiently large constant times $1+\min(n^{2/3}/m,n^{3/5}/m^{4/5})$ leaves no tuples. Lemma~\ref{lem:indices} and the cost of fixing the pattern give the corresponding estimates of~\eqref{eq:three}.
+
+\section{Proof of the three-term bound}\label{sec:three}
+It remains to prove the first estimate in~\eqref{eq:three}. We may suppose $m\le n^{1/8}$, since for $m\ge n^{1/8}$ we have $n^{3/5}/m^{4/5}\le n^{7/12}/m^{2/3}$. Set
+\begin{equation}\label{eq:R}
+ R=n^{7/12}m^{-2/3}\ge n^{1/2},\qquad R^6=n^{7/2}/m^4 .
+\end{equation}
+Apply Lemma~\ref{lem:indices} and work outside~\eqref{eq:small}. Partition $a,b,c,y,z$ into dyadic intervals of scales $A,B,C,Y,Z$. There are only $O((\log n)^5)$ choices. We may assume $n$ sufficiently large.
+
+\sect{Sizes in a nonempty box}
+From $cd>R$, $ac>R$,~\eqref{eq:master} and~\eqref{eq:basic} we obtain
+\begin{align}
+ A&\ll\frac{n}{m n_1 R},&
+ C&\gg\frac{m n_1 R^2}{n},&
+ u YZ&\ll\frac{nA}{C}.\label{eq:sizes1}
+\end{align}
+Here $Y,Z\gg mR$, and consequently
+\begin{align}
+ C&\ll\frac{nA}{u m^2 R^2},&
+ B&\ll\frac{qv A}{Z},&
+ q&\gg\frac{R Z}{v A C}.\label{eq:sizes2}
+\end{align}
+The last inequality uses $bc>R$. Two further consequences, using $uv\le n_1$, are
+\begin{equation}\label{eq:conditions}
+ \frac Bq\ll\frac{v A}{mR}\ll\frac{n}{m^2R^2}=o(1),
+ \qquad
+ \frac{uZ}{m C}\gg\frac{uR}{C}\gg\frac{m^3R^4}{n^2}\ge n^{1/3}.
+\end{equation}
+In particular $q\ge2$ in every remaining box, and the inverse condition selects an interval shorter than the modulus.
+
+\sect{The inverse interval}
+Put $t=ad$. Since $m$ and $P_3$ are units modulo $q$,~\eqref{eq:yz} gives
+\begin{equation}\label{eq:t}
+ \frac{P_1}{mc}<t\le\frac{P_1+2uZ}{mc},\qquad
+ (t,q)=1,\qquad b\equiv P_3\bar m\,\bar t\pmod q .
+\end{equation}
+Fixing $c,t$ leaves only $\EE(n)$ possibilities, since we can factor $t$, then find $z$ and $b$ from~\eqref{eq:yz} and~\eqref{eq:yzsizes}. We apply Proposition~\ref{prop:interval} with $P=P_3\bar m$, $J=[B,2B)\cap\Z$ reduced modulo $q$, and
+\begin{equation}\label{eq:LT}
+ L=\left\lceil\frac{2uZ}{mC}\right\rceil\asymp\frac{uZ}{m C},
+ \qquad T=\frac{P_1}{m C}=\frac{n}{m n_1 C}.
+\end{equation}
+For the multiplicity in~\eqref{eq:overlap}, use the stronger inequality $u YZ\ll P_1uv A/C$ from~\eqref{eq:basic}. It yields
+\begin{equation}\label{eq:D}
+ \frac{CL}{T}\ll\frac{uZ C}{P_1}\ll\frac{uv A}{mR}
+ \ll\frac{n}{m^2R^2}\ll1,\qquad D\ll1+T/q .
+\end{equation}
+
+\sect{Estimating the three terms}
+We check the terms of~\eqref{eq:many} separately. The first satisfies
+\[
+ \frac{CLB}{q}\ll\frac{uv A}{m}\ll\frac{n}{m^2R}\ll R .
+\]
+For the second,~\eqref{eq:sizes1}--\eqref{eq:sizes2} and $qv\le n$ give
+\[
+ CB\ll\frac{nAC}{mR}\ll\frac{n^4}{m^5R^5}\ll R^2,
+ \qquad
+ \frac{CBT}{q}\ll\frac{nv A}{m n_1 Z}\ll\frac{n^2}{m^3R^2}\ll R^2 .
+\]
+For example $n^4/(m^5R^7)=n^{-1/12}m^{-1/3}$. Thus $DCB\ll R^2$.
+
+For the last term, first ignore the factor $T/q$ in~\eqref{eq:D}. Then
+\begin{equation}\label{eq:key}
+ CL\sqrt q\ll\frac{uZ}{m}\sqrt n
+ \ll\frac{n^{3/2}A}{m^2 C R}
+ \ll\frac{n^{7/2}}{m^4R^4}=R^2 .
+\end{equation}
+For the extra factor, use $q\gg R Z/(v A C)$ and then $uZ\ll nA/(m C R)$ to get
+\begin{align*}
+ \frac{CLT}{\sqrt q}
+ &\ll\frac{uZ n}{m^2 n_1 C}\left(\frac{v A C}{R Z}\right)^{1/2}\\
+ &\ll\frac{n^{3/2}A\sqrt{uv}}{m^{5/2} n_1 C R}
+ \ll\frac{n^{7/2}}{m^{9/2}R^4}\le R^2 .
+\end{align*}
+Hence $DCL\sqrt q\ll R^2$. The interval lemma gives $O(\EE(n)R)$ pairs in the box, and the remaining factorization choices and the sums over boxes and patterns are absorbed by $\EE(n)$. This proves~\eqref{eq:three}.
+
+Finally, for arbitrary $m,n$ reduce the fraction to $m'/n'$. The first bound in~\eqref{eq:three} gives
+\[
+ f_3(m,n)\ll \EE(n)\left(1+(n'/m')^{7/12}(m')^{-1/12}\right).
+\]
+Since $m\le3n$ whenever there is a solution, this proves~\eqref{eq:uniform} and completes the proof of Theorem~\ref{thm:main}.
+
+\section{Removing one or two unit fractions}\label{sec:long}
+We prove Theorem~\ref{thm:long}. First take $(m,n)=1$. For any fixed length $k\ge4$ with a solution, the smallest denominator $x$ satisfies
+\begin{equation}\label{eq:first}
+ n/m<x\le kn/m,\qquad 0<h=mx-n\le(k-1)n,\qquad
+ nx\le kQ,\qquad Q=n^2/m .
+\end{equation}
+In particular $m\le kn$ and $Q\ge n/k$. When counting completions we may drop the lower bound $x$ on the remaining denominators.
+
+\sect{Four terms}
+Put $g=(h,nx)$. Since $mnx-nh=n^2$, we have $g\mid n^2$. The remaining fraction in lowest terms is $j/(nx/g)$ with $j=h/g$. Each completion is counted by $f_3(j,nx/g)$. By the first and third bounds in~\eqref{eq:three},
+\begin{equation}\label{eq:fourfirst}
+ f_3(j,nx/g)\ll\EE(n)\left(1+\min\left\{\left(\frac Qg\right)^{7/12},
+                                 \frac{(Q/g)^{2/3}}j\right\}\right).
+\end{equation}
+The constant terms cost $O(\EE(n)n/m)$. Fix $g\mid n^2$. Since $(m,g)=1$ and $gj\equiv-n\bmod m$, $j$ lies in a single progression and each $j$ fixes $x$. For its least positive representative use the first term of the minimum. All other positive representatives up to $3n/g$ have reciprocal sum $O(\log(2n)/m)$, by comparison with the reciprocals of $m,2m,\ldots$. Thus summing over $g$ gives
+\[
+ f_4(m,n)\ll\EE(n)\left(n/m+Q^{7/12}+Q^{2/3}/m\right).
+\]
+Since $n/m\le Q^{7/12}$, this proves~\eqref{eq:four}.
+
+We separated the first representative because it can be much smaller than $m$. Its reciprocal alone can exceed the bound $O(\log(2n)/m)$ for the tail. For instance, when $g=1$ and $n\equiv-1\bmod m$, the smallest eligible $j$ from the congruence alone is $1$. The uniform bound for the completion handles this term.
+
+\newpage
+\sect{Five terms}
+After the second denominator $y$, set
+\begin{equation}\label{eq:two}
+ \ell=h y-nx,\qquad W=nxy,\qquad g=(\ell,W).
+\end{equation}
+The residual fraction is $(\ell/g)/(W/g)$ in lowest terms. The third estimate of~\eqref{eq:three} gives
+\begin{equation}\label{eq:five}
+ f_3(\ell/g,W/g)\ll\EE(n)\left(1+W^{2/3}g^{1/3}/\ell\right).
+\end{equation}
+Here $0<\ell\le3nx\ll Q$ and $y\le4nx/h$ since $y$ is the smallest of the last four denominators. Thus $W\ll Q^2/h$. The useful divisibilities are
+\begin{equation}\label{eq:div}
+ h\mid n^2+m\ell,\qquad g\mid (nx)^2 .
+\end{equation}
+Indeed $n^2+m\ell=h(my-n)$ and $hW=nx(\ell+nx)$. For each $\ell$ the first condition gives $\EE(n)$ choices of $h$, after which $x,y$ are determined. Thus the constant term in~\eqref{eq:five} contributes $O(\EE(n)Q)$ in total.
+
+For the other term, fix dyadic ranges $h\sim H$ and $\ell\sim L$. We claim
+\begin{equation}\label{eq:gcdsum}
+ \sum_{\substack{x,y\\h\sim H,\ \ell\sim L}}g^{1/3}\ll\EE(n)L H^{2/3},
+\end{equation}
+where we sum only over pairs satisfying the bounds just derived. If $L\le H^2$, use $g\le\ell$ and the $\EE(n)$ choices per $\ell$. This gives $O(\EE(n)L^{4/3})$, as required.
+
+Suppose $L>H^2$. There are $O(H)$ choices of $h$, each fixing $x$. By~\eqref{eq:div}, for fixed $x$ there are at most $\EE(n)$ possible values $g\mid(nx)^2$ with $g\le2L$. For each, the conditions
+\[
+ \ell\equiv-nx\pmod h,\qquad g\mid\ell
+\]
+give at most $1+L(g,h)/(gH)$ choices of $\ell$. Multiplying by $g^{1/3}$ and using $(g,h)/g^{2/3}\le (2H)^{1/3}$ gives a total over $h,g$ of
+\[
+ \ll\EE(n)H\left(L^{1/3}+\frac{L}{H}H^{1/3}\right)
+ \ll\EE(n)L H^{2/3}.
+\]
+This proves~\eqref{eq:gcdsum} in both ranges. Inserting it into~\eqref{eq:five}, the second term contributes in each box
+\[
+ \ll \EE(n)\,\frac{(Q^2/H)^{2/3}}L\,L H^{2/3}
+ =\EE(n)Q^{4/3}.
+\]
+Summing the dyadic ranges proves~\eqref{eq:long} at $k=5$. This step uses only the elementary bound $f_3(m,n)\ll\EE(n)(1+n^{2/3}/m)$ for reduced fractions.
+
+\sect{More terms}
+For $k\ge6$, suppose the estimate for length $k-1$ holds with exponent $\theta=(4/3)2^{k-6}>1$ on the quantity $n^2/m$. Take $x,h$ as in~\eqref{eq:first}. The remaining fraction $h/(nx)$ satisfies
+\[
+ f_{k-1}(h,nx)\ll_k\EE(n)\left(\frac{(nx)^2}h\right)^\theta
+ \ll_k\EE(n)\frac{Q^{2\theta}}{h^\theta}.
+\]
+Each $h$ determines $x$ and $\sum_{h\ge1}h^{-\theta}<\infty$. Thus the exponent doubles. The induction applies also to unreduced fractions, since cancelling a common factor $g$ divides the quantity $n^2/m$ by $g$. This observation applies in the base case as well. All lengths are fixed as $n$ grows, so the finitely many divisor and logarithmic losses are absorbed by $O_{k,\eps}(n^\eps)$. This completes the proof of Theorem~\ref{thm:long}.
+
+\newpage
+\section{Dependence on the numerator and scope}
+The three quantities inside the minimum in~\eqref{eq:three} exchange roles at $m=n^{1/8}$ and $m=n^{1/3}$. For example, write $m=n^\alpha$ with $0\le\alpha\le1$ and $(m,n)=1$. Up to a factor $O_\eps(n^\eps)$ the bound for three terms is $n^{\beta(\alpha)}$, where
+\[
+ \beta(\alpha)=
+ \begin{cases}
+  7/12-2\alpha/3,&0\le\alpha\le1/8,\\
+  3/5-4\alpha/5,&1/8\le\alpha\le1/3,\\
+  2/3-\alpha,&1/3\le\alpha\le2/3,\\
+  0,&2/3\le\alpha\le1.
+ \end{cases}
+\]
+In particular the estimate for reduced fractions with $m\ge n^{2/3}$ is $O_\eps(n^\eps)$. This also holds when $m>n$. In~\eqref{eq:four}, the two terms are equal at $m=n^{2/13}$. For an unreduced input, cancelling $(m,n)$ first is essential when using the stronger numerator dependence in~\eqref{eq:three} or~\eqref{eq:four}.
+
+\sect{What the estimates use}
+The estimate for three terms at a fixed small numerator uses the inverse correlation in Lemma~\ref{lem:correlation}. For a related use of second moments over disjoint intervals, see Browning and Haynes~\cite[Theorem~2 and \S2]{bh}. They study incomplete Kloosterman sums at a fixed frequency over a prime field. Here we take the second moment of the inverse interval indicator itself. The diagonal in~\eqref{eq:moment} then contributes $LB$, and the change of modulus in~\eqref{eq:lift} handles nonunit shifts.
+
+The estimates for five or more terms follow from the residue classes of the elementary parameters and the two divisibilities in~\eqref{eq:div}. The interval lemma alone does not list the pairs in the stated time. The companion draft~\cite{differences} gives a faster enumeration procedure for triples by a different method. These upper bounds leave existence at an individual input open.
+
+\sect{Verification}
+Lean checks the gcd normalization and index identities. The analytic estimates and the resulting arguments here are paper proofs. This AI-assisted working draft makes no priority claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{bh} T. D. Browning and A. Haynes. \href{https://arxiv.org/pdf/1204.6374\#page=2}{\emph{Incomplete Kloosterman sums and multiplicative inverses in short intervals.}} arXiv:1204.6374, Theorem~2.
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{ep} C. Elsholtz and S. Planitzer. \href{https://doi.org/10.1017/prm.2018.137}{\emph{The number of solutions of the Erd\H{o}s--Straus equation and sums of $k$ unit fractions.}} Proc. Roy. Soc. Edinburgh Sect. A \textbf{150} (2020), 1401--1427. Numbering follows \href{https://arxiv.org/pdf/1805.02945}{arXiv:1805.02945}.
+\bibitem{ep4} C. Elsholtz and S. Planitzer. \href{https://doi.org/10.1112/blms.12452}{\emph{Sums of four and more unit fractions and approximate parametrizations.}} Bull. Lond. Math. Soc. \textbf{53} (2021), 695--709. \href{https://arxiv.org/pdf/2012.05984}{arXiv:2012.05984}.
+\bibitem{ik} H. Iwaniec and E. Kowalski. \emph{Analytic Number Theory.} Amer. Math. Soc. Colloq. Publ. \textbf{53}, Providence, RI, 2004. \href{https://people.math.ethz.ch/~kowalski/ik-ant-exp-sums.pdf\#page=14}{Corollary~11.12, (11.16)}.
+\bibitem{hu} X.~Hu. \href{https://hexagonmath.org/pdf/2612.02171\#page=2}{\emph{Counting Egyptian fractions over all numerators via a truncated Vojta inequality.}} Hexagon 2612.02171v1 (2026), Theorem~1.1 and (1.3).
+\bibitem{differences} \emph{A square-root bound for sums of three unit fractions.} Companion working draft, 15 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

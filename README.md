@@ -22,6 +22,14 @@ We can also prescribe a long delay. For every T with 4T−1 prime and greater th
 
 For a prime p ≡ 1 modulo 4, consider the increasing solutions where exactly one denominator is divisible by p. A [separate Lean proof](ErdosStraus/ProductTriple.lean) gives each such solution a unique positive integer d. It also recovers the solution uniquely from an admissible d. This makes it possible to count such solutions without double counting different choices of the first denominator.
 
+## An elementary square-root bound in Lean
+
+[Paper](output/pdf/differences.pdf) · [Plain-language guide](research/pointwise.md) · [Lean theorems](Certificates/Pointwise.lean) · [Exact search](pointwise.py)
+
+Let F(m,n) count sorted triples representing m/n, allowing repeated denominators. For every ε > 0, [Lean proves the integer-power form](ErdosStraus/PointwisePower.lean) of F(m,n) ≤ C(ε) n^ε √(n/m). [The same exponent holds for the total over all positive m](ErdosStraus/PointwiseScale.lean). Comparing two solutions with a common factor gives a divisibility condition that recovers that factor.
+
+[The remaining question](ErdosStraus/PointwiseExistence.lean) is whether 1/p always has a triple whose denominators are all divisible by 4. The count may still be zero for that particular numerator. [Hu's preprint](https://hexagonmath.org/pdf/2612.02171#page=2) reports a stronger geometric upper bound. We use the elementary scaling identity and make no priority claim.
+
 ## How many solutions, and what can the sieve prove?
 
 [Guide to the five drafts and Lean checks](research/prime-counts.md) · [Build and replay](article/README.md#rebuild)

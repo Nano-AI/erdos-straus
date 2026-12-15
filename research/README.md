@@ -2,6 +2,8 @@
 
 The goal is to show that **each** remaining prime p has a triple. This goal is still open.
 
+[The elementary square-root theorem](pointwise.md) is a Lean-checked upper bound on the number of sorted solutions, even summed across all numerators. The [scaling equivalence](../ErdosStraus/PointwiseExistence.lean) turns existence into a question about common divisors of triples for 1/p.
+
 [Two tests at consecutive moduli](products.md) give a Lean equivalence for the whole problem. Every increasing Type I solution for a prime p ≡ 1 modulo 4 has a unique product parameter. Combining the resulting test with the Type II construction gives a single search index s. For any T with 4T−1 prime and greater than 7 we can force the first success to occur at T. This delay theorem is unconditional and concerns these two tests only.
 
 [Joint delays](joint-depth.md) gives examples and the proof of prescribing both first hits. The accompanying [paper](../output/pdf/joint-depth.pdf) estimates the proportion of primes that miss both tests through a growing cutoff. The fixed-index theorem, the finite survival argument and the finite Fourier calculation have Lean proofs.

@@ -1,0 +1,456 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={A square-root bound for sums of three unit fractions},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, divisor bounds, greatest common divisors},pdfsubject={Counting representations of a fixed rational number as a sum of three or more unit fractions}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else A square-root bound for unit fractions\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Unit fraction representations\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Elementary number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\newcommand{\EE}{\mathcal E}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.095}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+A square-root bound for sums of\\
+three unit fractions\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We bound the number of representations of a positive rational number $m/n$ by three unit fractions by $O_\eps(n^\eps\sqrt{n/m})$. In the parametrization of Elsholtz and Planitzer we compare two solutions with the same relative greatest common divisor. After normalization the two differences have small product. A linear combination of them recovers the common parameter up to a divisor bound. We exclude a degeneracy that can occur even for two strictly ordered triples. The proof is elementary. We also give an enumeration algorithm with the same expected time bound, and estimates for longer sums.
+\end{quotation}
+
+\section{Results}
+For positive integers $k,m,n$ let $f_k(m,n)$ count the representations
+\begin{equation}\label{eq:unit}
+ \frac mn=\frac1{x_1}+\cdots+\frac1{x_k},
+ \qquad x_i\in\Z,\qquad 1\le x_1\le\cdots\le x_k .
+\end{equation}
+This convention counts each multiset of denominators once, allowing repetitions. All estimates below hold for every $\eps>0$.
+
+\begin{thm}\label{thm:main}
+For arbitrary positive $m,n$,
+\begin{equation}\label{eq:sqrt}
+ f_3(m,n)\ll_\eps n^\eps\sqrt{n/m}.
+\end{equation}
+For $(m,n)=1$ we also have
+\begin{equation}\label{eq:large}
+ f_3(m,n)\ll_\eps n^\eps\bigl(1+n^{2/3}/m\bigr).
+\end{equation}
+\end{thm}
+
+In particular, the number of ordered solutions of the Erd\H{o}s--Straus equation $4/n=1/x+1/y+1/z$ is $O_\eps(n^{1/2+\eps})$, since each sorted triple has at most six permutations. These bounds permit zero solutions. Section~\ref{sec:list} gives corresponding expected time bounds for listing the triples.
+
+\begin{thm}\label{thm:more}
+Write $Q=n^2/m$. For $(m,n)=1$ we have
+\begin{equation}\label{eq:four}
+ f_4(m,n)\ll_\eps n^\eps\left(\sqrt Q+\frac{Q^{2/3}}m\right).
+\end{equation}
+For every fixed $k\ge5$ and arbitrary positive $m,n$ we have
+\begin{equation}\label{eq:many}
+ f_k(m,n)\ll_{k,\eps}n^\eps Q^{(4/3)2^{k-5}}.
+\end{equation}
+\end{thm}
+For fixed $m$, the exponents of $n$ in the three-, four- and five-term bounds are $1/2$, $4/3$ and $8/3$, up to the loss $\eps$. Section~\ref{sec:sum} gives the same powers after summing over all numerators.
+
+\sect{Related work}
+Hu~\cite[Theorem~1.1]{hu} claims the stronger estimate $\sum_{m\le kn}f_k(m,n)\ll_{k,\eps}n^\eps$ for every fixed $k$, using a truncated Vojta inequality. We have not verified that geometric argument or its input. Our proofs of Theorems~\ref{thm:main} and~\ref{thm:more} are elementary and independent of that claim.
+
+\newpage
+\section{Parameters for three fractions}\label{sec:parameters}
+Elsholtz and Tao~\cite[Proposition~1.7 and \S3]{et} proved a pointwise upper bound with exponent $3/5$ for $4/p$ at primes. Elsholtz and Planitzer~\cite[Theorem~1]{ep} obtained $f_3(m,n)\ll_\eps n^\eps(n^3/m^2)^{1/5}$. Browning and Elsholtz~\cite[\S3]{be} used relative greatest common divisors for the earlier exponent $2/3$. We follow the patterns and parameters of Elsholtz and Planitzer~\cite[\S\S4--5]{ep}. The difference argument in Section~\ref{sec:differences} will count the solutions left after several small parameters have been removed.
+
+Assume $(m,n)=1$ and fix a representation~\eqref{eq:unit} with $k=3$. Write
+\[
+ n_i=(n,x_i),\qquad P_i=n/n_i,\qquad t_i=x_i/n_i .
+\]
+Here $(r,s)$ denotes the greatest common divisor. We fix the pattern $(n_1,n_2,n_3)$, of which there are at most $\tau(n)^3$, where $\tau$ counts positive divisors. Then
+\[
+ (P_i,t_i)=1,\qquad m=\frac{P_1}{t_1}+\frac{P_2}{t_2}+\frac{P_3}{t_3},\qquad
+ (P_1,P_2,P_3)=1 .
+\]
+The last assertion holds because $n$ divides the least common multiple of the $x_i$, by reduction of $m/n$.
+
+At every prime the maximum valuation of the $t_i$ occurs at least twice. Otherwise multiplying the middle identity by the least common multiple of the $t_i$ leaves precisely one nonzero summand modulo that prime and zero on the left. Thus after removing $d=(t_1,t_2,t_3)$ the three pairwise gcds give
+\[
+ t_1=acd,\qquad t_2=bcd,\qquad t_3=abd,\qquad
+ (a,b)=(a,c)=(b,c)=1 .
+\]
+In the notation of~\cite{ep} we have $a=x_{13}$, $b=x_{23}$, $c=x_{12}$ and $d=x_{123}$. Clearing denominators and using the ordering gives
+\begin{align}
+ mabcd&=P_1 b+P_2 a+P_3 c,\label{eq:master}\\
+ P_1 b&\ge P_2 a\ge P_3 c,\qquad P_1<macd\le3P_1.\label{eq:order}
+\end{align}
+
+\sect{The fixed factors}
+Put
+\begin{equation}\label{eq:pattern}
+ u=(P_2,P_3),\qquad q=(P_1,P_2),\qquad v=P_2/(uq).
+\end{equation}
+Since $(P_1,P_2,P_3)=1$, we have $(u,P_1)=(q,P_3)=(u,q)=1$, so $v$ is integral. Also $uv\mid n_1$, since $P_1P_2/q$ is a least common multiple dividing $n$. In particular $P_1 v\le n$. The coprimalities of the $P_i,t_i$ imply
+\begin{equation}\label{eq:units}
+ (b,u)=(c,q)=(a,uq)=1 .
+\end{equation}
+For the last equality use $u\mid P_3$, $q\mid P_1$ and $a\mid(t_1,t_3)$.
+
+\newpage
+\section{Removing small parameters}\label{sec:small}
+Define $z,y$ by
+\begin{equation}\label{eq:yz}
+ macd=P_1+uz,\qquad mabd=P_3+qy .
+\end{equation}
+Indeed, by~\eqref{eq:master} we have
+\begin{equation}\label{eq:linear}
+ ubz=P_2 a+P_3 c\le2P_2 a,\qquad
+ qcy=P_1 b+P_2 a\le2P_1 b .
+\end{equation}
+Together with~\eqref{eq:units} this gives positive integers $z,y$. It also gives
+\begin{equation}\label{eq:bound}
+ bz\le2qva,\qquad
+ yzc\le4P_1 v a\le4n a,\qquad
+ yz\le4m v a^2d ,
+\end{equation}
+where the last inequality uses $P_1<macd$. Because $u,q$ divide $n$, each of $z,y$ lies in a fixed residue class modulo $m$ by~\eqref{eq:yz}.
+
+We write $\EE(n)$ for a factor bounded by $O_\eps(n^\eps)$ for every $\eps>0$, which can change from line to line. We use the classical divisor bound $\tau(r)\ll_\delta r^\delta$ for every $\delta>0$. Its arguments have polynomial size in $n$. In fact $m\le3n$, $x_1\le3n/m$, $x_2\le2nx_1$ and $x_3\le nx_1x_2$, by successively subtracting the largest remaining unit fraction. Fixed powers of divisor counts and logarithms are absorbed by $\EE(n)$.
+
+For completeness, for a positive integer $s$ one has
+\[
+ \tau(r)^s\le (s^s)^{2^s}r .
+\]
+Indeed $(e+1)^s\le2^{se}\le p^e$ for $p\ge2^s$. For smaller primes write $e=st+b$ with $0\le b<s$, so $e+1\le s(t+1)\le s2^t$ and $(e+1)^s\le s^s p^e$. Multiply over the prime powers $p^e$ exactly dividing $r$ and let $s$ be sufficiently large in terms of $\delta$.
+
+\begin{lem}\label{lem:discard}
+For a fixed pattern and any $R\ge1$, there are $O(\EE(n)R)$ tuples satisfying at least one of
+\begin{equation}\label{eq:discard}
+ y\le mR,\quad z\le mR,\quad ac\le R,\quad cd\le R,\quad bc\le R .
+\end{equation}
+\end{lem}
+\begin{proof}
+Prescribing $y$ or $z$ gives a product of three parameters in~\eqref{eq:yz}. Factoring it leaves $\EE(n)$ choices, and~\eqref{eq:linear} recovers the fourth. There are at most $R+1$ eligible values of each index up to $mR$ by the fixed classes.
+
+Given $ac$, factor it and use $b\mid P_2 a+P_3 c$. Given $bc$, use instead $a\mid P_1 b+P_3 c$. In either case~\eqref{eq:master} determines $d$. Finally, given $cd$, factor it and use
+\[
+ (macd-P_1)(mbcd-P_2)=P_1P_2+mP_3 c^2d ,
+\]
+which follows from~\eqref{eq:master}. Both factors are positive and determine $a,b$. This proves the lemma by the divisor bound.
+\end{proof}
+
+\sect{Large numerators}
+Outside~\eqref{eq:discard}, $a\le3P_1/(mR)$ by~\eqref{eq:order} and $cd>R$. Thus $m^2R^2<yz\le4na\le12n^2/(mR)$. Taking $R=3(1+n^{2/3}/m)$ leaves no tuples. Summing Lemma~\ref{lem:discard} over patterns proves~\eqref{eq:large}.
+
+Another sufficient cutoff follows by retaining three of the product factors. By~\eqref{eq:bound} and~\eqref{eq:order}, outside~\eqref{eq:discard} one has
+\[
+ m^2R^5<yz(ac)(cd)^2\le4n(acd)^2\le36n^3/m^2 .
+\]
+
+\newpage
+\section{Differences with a common parameter}\label{sec:differences}
+Fix a pattern. We will keep $a$ fixed while taking differences, and then count the differences over all $a$ together.
+
+\begin{lem}\label{lem:difference}
+For two tuples with the same $a$, put
+\begin{equation}\label{eq:difference}
+ j=\frac{z-z'}{ma},\qquad \ell=\frac{y-y'}{ma}.
+\end{equation}
+These are integers, and
+\begin{equation}\label{eq:divisor}
+ a\mid uP_3 j+qP_1\ell .
+\end{equation}
+If $z,z'<maq$, the integer on the right vanishes only when the two tuples coincide.
+\end{lem}
+
+\begin{proof}
+By~\eqref{eq:yz} we have
+\begin{equation}\label{eq:deltacd}
+ uj=cd-c'd',\qquad q\ell=bd-b'd'.
+\end{equation}
+The differences in~\eqref{eq:difference} are integral because $u,q$ are units modulo $ma$ by~\eqref{eq:units} and $(m,n)=1$. In particular,
+\[
+ uP_3j+qP_1\ell=d(P_1 b+P_3 c)-d'(P_1 b'+P_3 c').
+\]
+Each term on the right is divisible by $a$ by~\eqref{eq:master}.
+
+Suppose the left side is zero. Then $q\mid j$ since $(q,uP_3)=1$. Under the size hypothesis $|j|<q$, so $j=0$ and hence $\ell=0$. This fixes both $cd$ and $bd$ by~\eqref{eq:deltacd}. Finally
+\begin{equation}\label{eq:recover}
+ P_2 a d=ma(bd)(cd)-P_1(bd)-P_3(cd)
+\end{equation}
+by~\eqref{eq:master}. This recovers $d$, and then $b,c$. In fact the same argument shows that the data $a,y,z$ always determine the tuple.
+\end{proof}
+
+\sect{Why zero matters}
+The fraction $1/35$ has two strictly ordered representations with the same pattern $(n_1,n_2,n_3)=(5,7,5)$ and $a=5$. Their data are
+\begin{center}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$x_1$ & $x_2$ & $x_3$ & $b$ & $c$ & $d$ & $z$ & $y$ \\
+\midrule
+50&182&325&13&2&1&3&58\\
+75&84&300&4&1&3&8&53\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $u=q=1$ and $P_1=P_3=7$. Subtracting the first row from the second gives $j=1$, $\ell=-1$ and $uP_3j+qP_1\ell=0$. The second row violates $z<maq=5$. We will enforce this inequality before applying the divisor bound.
+
+\newpage
+\section{Proof of the square-root bound}\label{sec:proof}
+Assume first that $m/n$ is reduced and has a representation. Fix the pattern and set
+\begin{equation}\label{eq:R}
+ R=1+\left\lfloor\sqrt{32n/m}\right\rfloor.
+\end{equation}
+We have $R\asymp\sqrt{n/m}$ since $m\le3n$, and $mR^2\ge32n$. By Lemma~\ref{lem:discard} we may restrict attention to the tuples outside~\eqref{eq:discard}. Then $ac,cd>R$ and~\eqref{eq:order} give
+\begin{equation}\label{eq:a}
+ a,d\le\frac{3P_1}{mR}\le\frac{3R}{32n_1}.
+\end{equation}
+
+\sect{Excluding zero}
+Since $v\le n_1$, we have $va\le R$. With $y,z>mR$, we obtain from~\eqref{eq:bound}
+\[
+ (mR)^2 vc < v yzc\le4nva\le 4nR\le m R^3/8.
+\]
+In particular $2vc\le R$. As $bc>R$, this gives $b>2v$. Thus~\eqref{eq:bound} yields
+\begin{equation}\label{eq:smallz}
+ 0<z\le2qva/b<qa\le maq .
+\end{equation}
+This applies to every remaining tuple, including when $q=1$.
+
+\sect{Counting differences}
+Partition $y$ into dyadic intervals $Y\le y<2Y$. In one such interval group the tuples by $a$. Choose one base tuple $(a,b',c',d',y',z')$ in each nonempty group. There are $O(R)$ base tuples by~\eqref{eq:a}.
+
+For every other tuple use~\eqref{eq:difference} relative to its base. Write $(y_*,z_*)$ for the pair from whichever tuple has the larger $z$, choosing either in case of equality. Then $|z-z'|\le z_*$ and $|y-y'|\le 2y_*$. Both $y_*,z_*$ exceed $mR\ge ma$. Furthermore, every remaining tuple satisfies
+\begin{equation}\label{eq:star}
+ 8yz\le \frac{32na}c<\frac{32na^2}R\le m a^2 R\le (ma)^2 R
+\end{equation}
+by~\eqref{eq:bound} and $ac>R$. Consequently
+\begin{equation}\label{eq:product}
+ (1+|j|)(1+|\ell|)\le\frac{2z_*}{ma}\,\frac{4y_*}{ma}\le R.
+\end{equation}
+Over all groups together this permits $O(R\log(2R))$ signed pairs $(j,\ell)$, by summing $O(R/i)$ over $i=1+|j|\le R$.
+
+By~\eqref{eq:smallz} and Lemma~\ref{lem:difference}, a given pair comes from at most $\EE(n)$ groups, since $a$ divides the nonzero integer $uP_3j+qP_1\ell$ of polynomial size in $n$. Once $a$ is known, the chosen base in this interval is fixed. Hence the pair determines $y,z$ and then the tuple by~\eqref{eq:recover}. This proves a bound $O(\EE(n)R)$ in each interval.
+
+There are $O(\log(2n))$ intervals and at most $\tau(n)^3$ patterns. Summing proves~\eqref{eq:sqrt} for reduced fractions. Cancelling a common factor of $m,n$ preserves $n/m$ and only decreases the denominator, proving the general case.
+
+\newpage
+\section{Listing the triples}\label{sec:list}
+Elsholtz and Planitzer~\cite[Corollary~2]{ep} give an algorithm matching their three-term bound in expected time. We show how to match Theorem~\ref{thm:main} without knowing a base tuple in advance.
+
+\begin{thm}\label{thm:algorithm}
+For $1\le m\le3n$, the sorted triples representing $m/n$ can be listed without repetition in expected time $O_\eps(n^\eps\sqrt{n/m})$. If $(m,n)=1$, the expected time is also $O_\eps(n^\eps(1+n^{2/3}/m))$.
+\end{thm}
+
+\begin{proof}
+Use bit operations with independent fair random bits. Reduce the input first. Lenstra and Pomerance~\cite{lp} give a probabilistic algorithm for complete integer factorization in expected time $r^{o(1)}$ on input $r$. Thus factoring an integer of polynomial size in $n$ and generating its divisors, or all ordered factorizations into a fixed number of factors, costs $\EE(n)$ in expectation. The algorithm uses randomness only for factorization.
+
+Enumerate patterns using divisors of $n$, discarding those with $(P_1,P_2,P_3)>1$. For each pattern enumerate the cases of Lemma~\ref{lem:discard} by the specified factorizations. Iterate $y,z$ in their progressions modulo $m$ when using them as small indices. The expected cost is $O(\EE(n)R)$. This proves the second bound with the cutoff of Section~\ref{sec:small} rounded up by integer comparisons. For the first bound use~\eqref{eq:R} and proceed as follows.
+
+\sect{Enlarging the set being counted}
+For the remaining cases take $1\le a\le R$ with $(a,uqP_1P_3)=1$. This is necessary since $a\mid t_1,t_3$ and by~\eqref{eq:units}. Take $Y$ through powers of two up to $18n^3$, and search the rectangle
+\begin{equation}\label{eq:rectangle}
+ Y\le y<2Y,\qquad mR<y,z,\qquad z<maq,
+ \qquad z\le Z:=\left\lfloor\frac{(ma)^2 R}{8Y}\right\rfloor .
+\end{equation}
+Indeed $a,c\le3n$ by~\eqref{eq:order}, so $b\le P_2 a+P_3 c\le6n^2$ by~\eqref{eq:linear} and $y\le mabd\le18n^3$. The other restrictions follow from~\eqref{eq:smallz} and~\eqref{eq:star}.
+
+In the rectangle keep all pairs for which
+\begin{equation}\label{eq:relax}
+ U=\frac{P_1+uz}{ma},\qquad V=\frac{P_3+qy}{ma}
+ \quad\text{are integers},\qquad a\mid P_1V+P_3U .
+\end{equation}
+Every actual solution passes since $U=cd$, $V=bd$ and~\eqref{eq:master} holds. For each candidate compute $d$ from~\eqref{eq:recover}, then $c=U/d$ and $b=V/d$. Reject nonpositive or inexact divisions, and check the recovered denominators against~\eqref{eq:unit}. Apply the same final check to the small cases. Sorting the resulting list removes any duplicates.
+
+\newpage
+\sect{Why the enlarged list stays short}
+For fixed pattern, $a$ and $Y$, choose any one retained pair as a base if the rectangle has a hit. Differences~\eqref{eq:difference} between retained pairs are integral because $u,q$ are units modulo $ma$. Subtracting the congruences in~\eqref{eq:relax} gives~\eqref{eq:divisor} directly. For distinct pairs the linear form is nonzero, by the same argument using $|j|<q$ as in Lemma~\ref{lem:difference}. Moreover $Z>ma$ and $2Y>ma$ in a nonempty rectangle. Thus
+\[
+ (1+|j|)(1+|\ell|)
+ \le \frac{2Z}{ma}\,\frac{3Y}{ma}\le R ,
+\]
+since the differences in $z$ and $y$ have absolute values at most $Z$ and $Y$, respectively. For fixed pattern and $Y$, each signed difference therefore fixes $a$ up to $\EE(n)$ choices and then fixes a single pair relative to the chosen base. As in Section~\ref{sec:proof}, the number of retained pairs over all rectangles is $O(\EE(n)R)$.
+
+\sect{Finding the retained pairs}
+Integrality in~\eqref{eq:relax} gives one class for each of $z,y$ modulo $ma$. Write $z=z_0+ma i$ and $y=y_0+ma t$ with fixed representatives, so $i,t$ range over integer intervals. Substitution in the last condition of~\eqref{eq:relax} gives
+\[
+ uP_3 i+qP_1 t\equiv -P_1 V_0-P_3 U_0\pmod a ,
+\]
+where $U_0,V_0$ are evaluated at the representatives. When $a=1$ retain the full rectangle in $i,t$. Otherwise $qP_1$ is invertible modulo $a$, giving $t\equiv \alpha i+\beta\pmod a$. For $t_0\le t\le t_1$ the number of hits over any interval of $i$ is
+\[
+ \sum_i\left(\left\lfloor\frac{t_1-\beta-\alpha i}{a}\right\rfloor
+ -\left\lfloor\frac{t_0-1-\beta-\alpha i}{a}\right\rfloor\right).
+\]
+
+These sums take polynomial time in $\log(2n)$. To see this, shift the summation interval to $0\le i<N$ and put
+\[
+ S(N,A,B,M)=\sum_{i=0}^{N-1}\left\lfloor\frac{Ai+B}{M}\right\rfloor .
+\]
+Remove the integer quotients of $A,B$ by $M$ by summing the resulting linear function. For $0\le A,B<M$ the sum vanishes if $N=0$ or $A=0$. Otherwise set $K=\lfloor(A(N-1)+B)/M\rfloor$. Counting by levels $1\le j\le K$ gives
+\[
+ S=NK-\sum_{j=1}^K\left\lceil\frac{Mj-B}A\right\rceil
+ =NK-S(K,M,M-B+A-1,A).
+\]
+The moduli follow the Euclidean algorithm, with all entries of polynomial size in $n$.
+
+Bisect the interval of $i$ only at nodes with positive count. At a singleton enumerate the progression in $t$ directly. The number of nodes is at most one plus twice the depth times the number of hits. Thus the cost per rectangle and per retained pair is polynomial in $\log(2n)$. The bound on the enlarged list proves the first assertion, including the cost of sorting.
+\end{proof}
+
+\newpage
+\section{Longer sums}\label{sec:long}
+Elsholtz and Planitzer~\cite[Theorems~1 and~2]{ep4} give exponents $3/2$ for four terms and $(8/5)2^{k-4}$ for fixed $k\ge5$ at fixed numerator. We use the induction of Browning and Elsholtz~\cite[\S4]{be}, as in~\cite[\S5]{ep4}, keeping track of reduction after removing the smallest denominator.
+
+In~\eqref{eq:unit} with $k\ge4$ and $x=x_1$, write
+\[
+ Q=\frac{n^2}m,\qquad h=mx-n,\qquad g=(h,nx).
+\]
+Then $n/m<x\le kn/m$, $0<h\le(k-1)n$, $nx\le kQ$ and $Q\ge n/k$. The remaining fraction in lowest terms is $(h/g)/(nx/g)$. We can drop the lower bound $x$ on the remaining denominators for an upper bound.
+
+\sect{Four terms}
+Let $(m,n)=1$. Each $x$ contributes, by Theorem~\ref{thm:main} with $j=h/g$,
+\[
+ \ll\EE(n)\left(1+\min\left\{\sqrt{Q/g},\frac{(Q/g)^{2/3}}{j}\right\}\right).
+\]
+Here $g\mid n^2$ by $mnx-nh=n^2$. For each fixed $g$, the congruence $gj\equiv-n\bmod m$ puts $j$ in one class since $(g,m)=1$. Each $j$ determines $x$. Use $\sqrt{Q/g}$ for the least positive representative. The reciprocals of the later representatives up to $3n/g$ sum to $O(\log(2n)/m)$ by comparison with $1/m,1/(2m),\ldots$. Summing over $g\mid n^2$ gives~\eqref{eq:four}, since the constant terms cost $O(\EE(n)n/m)$ and $n/m\le\sqrt Q$.
+
+\sect{Five terms}
+Use~\eqref{eq:four} on the remaining reduced fraction. For each $x$ we get
+\[
+ \ll\EE(n)\left(\frac{Q}{\sqrt{hg}}+\frac{Q^{4/3}g^{1/3}}{h^{5/3}}\right)
+ \ll\EE(n)\left(\frac{Q}{\sqrt h}+\frac{Q^{4/3}}{h^{4/3}}\right).
+\]
+Here the original $m,n$ may have a common factor. The sum of $h^{-1/2}$ over $0<h\le4n$ in the class $-n\bmod m$ is $O(1+\sqrt n/m)$ by separating the first term and comparing with the integral. This is $O(Q^{1/3})$ since $Q\ge n/5$ and $\sqrt n/m\le Q^{1/3}$. The series of $h^{-4/3}$ converges. Thus $f_5(m,n)\ll\EE(n)Q^{4/3}$.
+
+\sect{Induction}
+For $k\ge6$ apply~\eqref{eq:many} at length $k-1$ directly to $h/(nx)$, with exponent $\theta=(4/3)2^{k-6}>1$. Each $h$ fixes $x$. Summing gives
+\[
+ f_k(m,n)\ll_k\EE(n)\sum_{h\ge1}(k^2Q^2/h)^\theta
+ \ll_k\EE(n)Q^{2\theta}.
+\]
+For fixed $k$ all intermediate denominators are polynomially bounded in $n$, so the losses are absorbed by $O_{k,\eps}(n^\eps)$. This proves Theorem~\ref{thm:more}.
+
+\sect{Enumeration}
+For $m\le kn$ the same estimates bound the expected time to list the tuples. Iterate over $n/m<x\le kn/m$ and recurse on $h/(nx)\le k-1$, discarding suffixes that begin below $x$. At length three use the cheaper cutoff in Theorem~\ref{thm:algorithm} after reduction. The preceding sums bound these costs by linearity of expectation, including $O_k(n/m)$ calls at the first step. The first entry and the sorted suffix determine the output uniquely.
+
+\newpage
+\section{Summing over numerators and the prime case}\label{sec:sum}
+\begin{cor}
+For fixed $k\ge3$,
+\[
+ \sum_{m=1}^{kn} f_k(m,n)\ll_{k,\eps}
+ \begin{cases}
+ n^{1/2+\eps},& k=3,\\
+ n^{(4/3)2^{k-4}+\eps}, & k\ge4.
+ \end{cases}
+\]
+\end{cor}
+\begin{proof}
+We use the elementary scaling identity of Hu~\cite[(1.3)]{hu}. If $\mathcal R$ is the set of tuples representing $1/n$, then
+\[
+ \sum_{m=1}^{kn} f_k(m,n)=
+ \sum_{(r_1,\ldots,r_k)\in\mathcal R}\tau\bigl((r_1,\ldots,r_k)\bigr)
+ \le f_k(1,n)\max_{1\le d\le kn}\tau(d).
+\]
+Indeed, sending $x_i$ to $r_i=mx_i$ lands in $\mathcal R$. The preimages correspond exactly to the common divisors $m$ of the $r_i$, and $m\le r_1\le kn$. Apply the divisor bound and Theorems~\ref{thm:main} and~\ref{thm:more}. The displayed bounds also hold for expected listing time. Enumerate at numerator one by Sections~\ref{sec:list} and~\ref{sec:long}, then list the divisors of each gcd using~\cite{lp}.
+\end{proof}
+
+\sect{The prime case}
+Let $m=4$ and $n=p$ be an odd prime. Consider the pattern $(n_1,n_2,n_3)=(1,1,p)$, so $P_1=P_2=p$ and $P_3=1$. In this case only the last denominator is a multiple of $p$, giving a Type~I representation. Now $u=v=1$, $q=p$ and the equations read
+\[
+ 4acd=p+z,\qquad 4abd=1+py,\qquad
+ yz=1+4a^2d .
+\]
+The product follows by multiplying the two differences $4acd-p$ and $4abd-1$ and using~\eqref{eq:master}. These are the parameters $f=z$, $e=y$ of Elsholtz and Tao~\cite[Proposition~2.2]{et}. The divisor relation of Lemma~\ref{lem:difference} becomes
+\[
+ a\mid j+p^2\ell,\qquad
+ j=(z-z')/(4a),\qquad \ell=(y-y')/(4a).
+\]
+Here $z\le2p$ by~\eqref{eq:order}, so $z<4ap$ holds from the outset. Section~\ref{sec:proof} supplies the corresponding size condition for arbitrary patterns after the removal of small indices.
+
+\sect{A rectangle with nine candidates}
+For $p=262\,627\,071\,137$ take this pattern, $a=20\,457$ and $Y=2^{23}$. Equations~\eqref{eq:R} and~\eqref{eq:rectangle} give $R=1\,449\,489$ and $Z=144\,623\,513$. The integrality and congruence tests~\eqref{eq:relax} reduce to
+\[
+\begin{aligned}
+ z&=58\,519+81\,828i,&71&\le i\le1\,766,\\
+ y&=8\,299+81\,828t,&103&\le t\le204,\\
+ t&\equiv5\,318i+5\,891\pmod{20\,457}.
+\end{aligned}
+\]
+The nine values of $i$ are $72,449,499,549,976,1026,1453,1503,1553$. Each gives a unique $t$. Only $(i,t)=(72,104)$ survives recovery and verification, with
+\[
+ (b,c,d)=(902\,931\,109,106,30\,279),\qquad (y,z)=(8\,518\,411,5\,950\,135).
+\]
+Both indices exceed $4R$, and all three products in~\eqref{eq:discard} exceed $R$.
+
+\newpage
+\section{Scope and verification}
+The bounds apply separately to each input. In Theorem~\ref{thm:algorithm} the expectation is over the random bits of the factorization algorithm on that input. A fraction with no representations produces an empty list. The argument leaves open whether every $4/n$, $n\ge2$, has a representation.
+
+\sect{An explicit finite bound}
+Write $E=\max_{1\le r\le36n^5}\tau(r)$. In the Lean namespace \texttt{ErdosStraus.Pointwise}, the theorem \texttt{count\_le} gives, for reduced $m/n$ and positive integral $R$,
+\[
+ f_3(m,n)\le 28(R+1)\tau(n)^3 E^3
+\]
+whenever $32n\le mR^2$, $12n^2\le m^3R^3$ or $36n^3\le m^4R^5$. The encoding stores the pattern, one of seven cases (five small indices, a base or a difference), two signs, a dyadic exponent, an integer in $[0,R]$ and two divisor ranks. For a difference the integer is the product in~\eqref{eq:product}. The ranks specify $1+|j|$ among its divisors and $a$ among those of $|uP_3j+qP_1\ell|$. The dyadic exponent $e$ is less than $E$ since $2^e\le y\le18n^3$ and $\tau(2^e)=e+1$.
+
+This also permits a loss $\exp(O(\log n/\log\log n))$ in place of $n^\eps$ in~\eqref{eq:sqrt} for large $n$. For $r\le36n^5$ the primes up to $\sqrt{\log n}$ contribute $O(\sqrt{\log n}\log\log n)$ to $\log\tau(r)$. Larger primes contribute at most $2(\log 2)\log r/\log\log n$ by $e+1\le2^e$.
+
+\sect{Verification}
+For each integer $s\ge1$, \texttt{square\_root\_bound} and \texttt{all\_numerators\_bound} give, respectively, for all positive $m,n$,
+\[
+  \bigl(m f_3(m,n)^2\bigr)^s\ll_s n^{s+1},\qquad
+  \left(\sum_{j=1}^{3n}f_3(j,n)\right)^{2s}\ll_s n^{s+1}.
+\]
+Taking $1/(2s)\le\eps$ gives the corresponding square-root estimates. The algorithmic bounds, the explicit logarithmic loss and the longer sums are paper proofs. This working draft was developed with AI assistance and makes no priority claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{be} T. D. Browning and C. Elsholtz. \href{https://www.math.tugraz.at/~elsholtz/WWW/papers/papers33FINAL2013.pdf}{\emph{The number of representations of rationals as a sum of unit fractions.}} Illinois J. Math. \textbf{55} (2011), 685--696.
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{ep} C. Elsholtz and S. Planitzer. \emph{The number of solutions of the Erd\H{o}s--Straus equation and sums of $k$ unit fractions.} Proc. Roy. Soc. Edinburgh Sect. A \textbf{150} (2020), 1401--1427. \href{https://arxiv.org/pdf/1805.02945}{arXiv:1805.02945}.
+\bibitem{ep4} C. Elsholtz and S. Planitzer. \emph{Sums of four and more unit fractions and approximate parametrizations.} Bull. Lond. Math. Soc. \textbf{53} (2021), 695--709. \href{https://doi.org/10.1112/blms.12452}{doi:10.1112/blms.12452}. \href{https://arxiv.org/pdf/2012.05984}{arXiv:2012.05984}.
+\bibitem{hu} X.~Hu. \href{https://hexagonmath.org/pdf/2612.02171\#page=2}{\emph{Counting Egyptian fractions over all numerators via a truncated Vojta inequality.}} Hexagon 2612.02171v1 (2026), Theorem~1.1 and (1.3).
+\bibitem{lp} H. W. Lenstra, Jr. and C. Pomerance. \href{https://www.cs.umd.edu/~gasarch/TOPICS/factoring/rigorous.pdf}{\emph{A rigorous time bound for factoring integers.}} J. Amer. Math. Soc. \textbf{5} (1992), 483--516.
+\end{thebibliography}
+\endgroup
+\end{document}
