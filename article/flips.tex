@@ -1,0 +1,542 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/flips.tex
+% cp tmp/latex/flips.pdf output/pdf/flips.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Changing one coefficient in the Erdos-Straus equation},
+  pdfauthor={\ArticleAuthor},pdfsubject={A divisor criterion, a sharp bound and conditional exclusions}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Changing one coefficient\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Diophantine equations}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.105}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\e}[1]{\mathrm e\!\left(#1\right)}
+\newcommand{\row}{\mathcal R}
+
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Changing one coefficient in the\\
+Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} Two divisor tests for $4/p$ coincide when $4ab\mid p-1$. We bound $ab$ sharply at a simultaneous hit and compute a leading mean over primes $1\bmod M$ that persists under a disjointness requirement. Both types of solution occur at $p=738499129$, yet at every solution all five other nonconstant coefficient choices on its labels give nonintegral quotients. Assuming Dickson's conjecture, every square unit class modulo a multiple of $840$ contains infinitely many such primes with arbitrarily many disjoint solutions.
+\end{quotation}
+
+\section{The two tests}
+Let $p>11$ be prime, $p\equiv1\bmod4$. A representation
+\begin{equation}\label{eq:es}
+ \frac4p=\frac1x+\frac1y+\frac1z,\qquad x,y,z\in\Z_{>0},
+\end{equation}
+has Type~I if $p$ divides one denominator and Type~II if it divides two. These cases exhaust the possibilities by clearing the denominators and using $\min(x,y,z)\le3p/4$.
+
+Consider positive coprime integers $a,b$ and a positive divisor $s$ of $pa+b$. The two conditions are
+\begin{equation}\label{eq:tests}
+  s\equiv-1\pmod{4ab}\quad(\II),\qquad
+  s\equiv-p\pmod{4ab}\quad(\I).
+\end{equation}
+We call a simultaneous hit at the \emph{same} $(a,b,s)$ a \emph{flip}. In particular $4ab\mid p-1$. Put $c=(pa+b)/s$. Section~\ref{sec:labels} explains the terminology and reconstructs the triples.
+
+\begin{thm}\label{thm:height}
+Every flip, with $d=(p-1)/(4ab)$, satisfies
+\begin{equation}\label{eq:cut}
+                   16ab\le(d+2)(d+6).
+\end{equation}
+Equality holds exactly when $a=b+1$, $s=4ab-1$ and $d=4b-2$. Both types occur at $p=317209\equiv529\bmod840$, yet there is no flip.
+\end{thm}
+
+The equality case includes $p=17$. Writing $z=\sqrt{ab}$, the bound gives $16z^2(z-1)\le p-1$, hence $ab\le(p/16)^{2/3}+O(p^{1/3})$. At $317209$ an integer quotient can still survive a change of coefficient. Theorem~\ref{thm:isolated} excludes even this at $738499129$. Only the infinite constructions from Section~\ref{sec:propagate} onward assume Dickson's conjecture.
+
+\newpage
+\section{Parameters and coefficients}\label{sec:labels}
+For positive labels $a,b,c$ and a nonconstant choice of $\alpha,\beta,\gamma\in\{1,p\}$ put
+\begin{equation}\label{eq:labels}
+ G=\frac{\alpha a+\beta b+\gamma c}{abc},\qquad
+ (x,y,z)=\frac G4\left(\frac{pbc}{\alpha},\frac{pac}{\beta},\frac{pab}{\gamma}\right).
+\end{equation}
+Call the choice a \emph{target} if $G$ is a multiple of four, and \emph{integral} if $G$ is an integer. Every target gives~\eqref{eq:es} by substitution. At a flip we change only the coefficient of $c$, passing from $(p,1,1)$ to $(p,1,p)$. Indeed the two quotients are
+\[
+ G_{\II}=\frac{s+1}{ab},\qquad G_{\I}=\frac{s+p}{ab}.
+\]
+The valuation argument below gives $p\nmid abc$ for either test, even before coprimality is known. Indeed if $p$ divides one of $a,b,c$ in~\eqref{eq:labels}, then either all three denominators are multiples of $p$ or one is a multiple of $p^2$. Thus $sc=pa+b$ and $(a,b)=1$ give pairwise coprimality.
+
+\sect{Recovery}
+For completeness, every solution gives such labels. In Type~I the multiple of $p$ has valuation one by clearing denominators. In Type~II write the entries as $x,py,pz$. If $p\mid y$ then also $p\mid z$, giving $p(4x-p)\le2x$, contrary to $x\ge(p+3)/4$. Strip the powers of $p$ and divide out the common gcd $g$. At any remaining prime the minimum valuation is zero and the maximum, if positive, occurs twice by cancellation in~\eqref{eq:es}. Thus the stripped entries are $bc,ac,ab$, where the pairwise gcds recover $a,b,c$. Substitution gives~\eqref{eq:labels} with $G=4g$. Permuting the labels puts the chosen coefficients in either of the two orders above. Then $s=(pa+b)/c$ is integral and satisfies the corresponding test.
+
+\sect{Normalization}
+At a target written $(A,B,B)$ let $r=(b,c)$. Reducing $Aa+B(b+c)$ modulo $a$ and $r$, and using $p\nmid abc$, gives $a\mid b+c$ and $r\mid a$. Dividing all three labels by $r$ gives pairwise coprime labels, since $a/r$ divides the sum of $b/r,c/r$. Every quotient on these labels is multiplied by $r^2$. Thus any integral alternative survives normalization. We use pairwise coprime labels unless specified otherwise.
+
+\sect{Background}
+We use the terminology of Elsholtz and Tao~\cite{et}. The congruences in~\eqref{eq:tests} are those of Dahan~\cite[Theorems~3.9 and 3.14]{dual}, whose Type~I criterion assumes $p\equiv1\bmod24$. His Corollary~3.15 records their coincidence when $ab\mid6$ in that progression. Jiang~\cite[Theorem~4.1]{jiang} gives divisor counts with ordering conventions. The companion note~\cite[\S3]{tr} distinguishes this change from interchanging all three coefficients. Our count uses labelled tuples.
+
+\newpage
+\section{One sharp bound for every modulus}\label{sec:sharp}
+\begin{lem}\label{lem:unified}
+Let $p>1$ be an integer and let $m,a,b,s$ be positive integers with $s\mid pa+b$ and $mab\mid s+1,s+p$. Then $d=(p-1)/(mab)$ is a positive integer and
+\[
+ m^2ab\le(d+2)(d+2+m).
+\]
+Equality holds exactly for $a=b+1$, $s=mab-1$, $d=mb-2$.
+\end{lem}
+\begin{proof}
+Subtract the two congruences to obtain $d$. Put $sc=pa+b$ and $s=mabu-1$. Reduction modulo $mab$ gives $c=mabv-a-b$ with $v\ge1$. Substitution yields $ad=uc-v$. Thus for a positive integer $j$,
+\begin{equation}\label{eq:normal}
+  aj=bu+v,\qquad d=mbuv-u-j,\qquad p=1+mabd.
+\end{equation}
+Write $U=u+j$, $J=uj$, $D=buv$, so $mD=d+U$. Since $bu+v\le D+1$,
+\[
+   m^2Jab=m^2bu(bu+v)\le(d+U)(d+U+m),
+\]
+with equality exactly when $v=1$. For $ma,mb\ge3$ we have $3u\le mD$ and $3j\le m(D+1)$, so $U\le2d+m$. Now $J\ge U-1$ and
+\begin{align*}
+ &(U-1)(d+2)(d+2+m)-(d+U)(d+U+m)\\
+ &\hspace{35mm}=(U-2)\big(d^2+(m+2)d+m+2-U\big).
+\end{align*}
+The last factor is positive. Equality forces $u=j=v=1$, giving the stated parameters. Conversely these give equality for every $mb\ge3$. Indeed take $a=b+1$, $d=mb-2$, $p=1+mabd$, $s=mab-1$, $c=mab-a-b$ and reverse~\eqref{eq:normal}.
+
+We next show $ma,mb\le2d+m+2$ without any size hypothesis. Since $c>0$, we have $mbv\ge2$, hence $2u\le mD$. Consequently
+\[
+ maj=m(bu+v)\le mD+m\le 2(d+j)+m,
+\]
+which bounds $ma$. Also $ad=uc-v\ge(mab-1)v-a-b$. If $ma\ge2$ this gives
+\[
+ (ma-1)mb\le ma(d+1)+m\le(ma-1)(2d+2+m).
+\]
+If $m=a=1$ and $b\ge2$, use $v\ge2$ to get $d\ge b-3$. The case $m=a=b=1$ is immediate. When $\min(ma,mb)\le2$, we conclude
+$m^2ab\le 2(2d+m+2)<(d+2)(d+2+m)$.
+\end{proof}
+
+\sect{The flip case}
+Taking $m=4$ proves~\eqref{eq:cut}. Conversely, choose $b,u,v\ge1$ and $a\mid bu+v$ with $(a,b)=1$. Equation~\eqref{eq:normal} gives $d\ge D$, since $j\le bu+v$ and each of $u,bu,v$ is at most $D$. Reversing the calculation recovers a unique flip. The equality case gives $p=16b^3+8b^2-8b+1$.
+
+\sect{Near equality}
+Put $n=(p-1)/4=abd$. If $ab\ge\delta n^{2/3}$ for fixed $\delta>0$, then $ab\ge\delta^3d^2$. Since $ab=bu(bu+v)/J\le2D^2/(Jv)$, this gives $ujv\le2/\delta^3$. Thus finitely many rational cubics in $b$ describe all such inputs via~\eqref{eq:normal}. At most $O_\delta(X^{1/3})$ such tuples have $p\le X$, since $n\ge\delta^3d^3$ and $b\le d$.
+
+\newpage
+\section{Nine factorizations suffice}\label{sec:example}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:height}]
+Let $p=317209=377\cdot840+529$. We have $(p-1)/4=6\cdot13217$, where $p$ and $13217$ are prime. If $13217\mid ab$ then $d\le6$, violating~\eqref{eq:cut}. This leaves the nine ordered pairs in the table. The last column lists the residues of all divisors of $pa+b$ coprime to $4ab$. We may discard all other divisors in~\eqref{eq:tests}.
+\begin{center}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{rrrl l}
+\toprule
+$a$&$b$&$4ab$&Factorization of $pa+b$&Unit residues\\
+\midrule
+1&1&4&$2\cdot5\cdot31721$&$1$\\
+1&2&8&$3\cdot43\cdot2459$&$1,3$\\
+2&1&8&$3^3\cdot23497$&$1,3$\\
+1&3&12&$2^2\cdot7\cdot11329$&$1,7$\\
+3&1&12&$2^2\cdot73\cdot3259$&$1,7$\\
+1&6&24&$5\cdot63443$&$1,5,7,11$\\
+2&3&24&$634421$&$1,5$\\
+3&2&24&$7^2\cdot19421$&$1,5,7,11$\\
+6&1&24&$5\cdot380651$&$1,5,7,11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All primality checks here use trial division up to the square root of the integer tested, at most $796$ as an integer bound. No last column contains $-1\bmod4ab$.
+
+To see the two types separately, take $(a,b,c)=(1,38,33)$ with coefficients $(1,p,p)$ and $G/4=4490$, or $(2,17,5)$ with coefficients $(p,1,1)$ and $G/4=933$. Formula~\eqref{eq:labels} gives the sorted triples
+\[
+\begin{array}{crrr}
+\I & 148170 & 170620 & 1786032586140\\
+\II & 79305 & 2959559970 & 10062503898.
+\end{array}
+\]
+\end{proof}
+
+\sect{What fails}
+Here $p+1=2\cdot5\cdot31721$ has no divisor $3\bmod4$, so the complementary change of all three coefficients cannot supply a second target either~\cite[Theorem~1]{tr}. The example still permits a change giving only an integer quotient. For instance $2887\mid8p+1$ and $2887\equiv-p\bmod32$, but $8\mid p-1$ while $32\nmid p-1$.
+
+\newpage
+\section{Counting by the complementary divisor}
+Here we count tuples, allowing all integers $p>1$ in the congruence $1\bmod4$. Let $\tau$ denote the divisor function.
+
+\begin{thm}\label{thm:count}
+The number of $(p,a,b,s)$ satisfying both tests with $d\le D$ is $\asymp D\log^3(2D)$ as $D\to\infty$. In particular the number with $p\le X$ and $ab\ge Z$, even on restricting to primes, is
+\[
+             \ll (X/Z)\log^3(2X/Z)\qquad(1\le Z\le X).
+\]
+\end{thm}
+\begin{proof}
+Use~\eqref{eq:normal} at $m=4$ and put $w=bu$. Since $wv\le d$, the count is at most
+\[
+                   \sum_{wv\le D}\tau(w)\tau(w+v).
+\]
+For $w\le v$, sum over $v$ first. This costs $O((D/w)\log(2D))$ before multiplication by $\tau(w)$, by summing the divisor function up to $2D/w$. The desired bound follows from $\sum_{w\le D}\tau(w)/w\ll\log^2(2D)$.
+
+For $w>v$ fix $v\le\sqrt D$ and put $N=D/v$. Count the smaller factors of $w,w+v$ up to $\sqrt N,\sqrt{2N}$ respectively. A pair $i,j$ contributes at most $4(N/[i,j]+1)$, where $[i,j]$ denotes the least common multiple, and only if $(i,j)\mid v$. Grouping by $g=(i,j)$ gives
+\[
+ \sum_{v<w\le N}\tau(w)\tau(w+v)
+ \ll N+N\log^2(2N)\sum_{g\mid v}1/g.
+\]
+Now sum over $v$, using $\sum_{v\le D}v^{-1}\sum_{g\mid v}g^{-1}\ll\log(2D)$.
+
+For the reverse bound choose $a,u,v\le D^{1/8}$ with $(a,uv)=1$, then take
+\[
+ \frac{D}{8uv}< b\le\frac{D}{4uv},\qquad bu\equiv-v\bmod a .
+\]
+This gives $\gg D/(auv)$ choices, with $(a,b)=1$ and $d\le D$. Under independent weights proportional to $1/k$ on each variable, the probability of either forbidden common factor is at most $2\sum_{\ell\ \mathrm{prime}}\ell^{-2}<1$. Indeed the odd part of the sum is bounded strictly by $\sum_{i\ge1}(4i(i+1))^{-1}=1/4$. Thus a fixed fraction of the harmonic mass survives. The bijection proves the lower bound. For the last assertion use $d\le X/(4Z)$.
+\end{proof}
+
+\newpage
+\section{An average over primes}\label{sec:mean}
+For a prime $p>11$ with $p\equiv1\bmod4$ let $F(p)$ be the number of labelled flips $(a,b,s)$. Put $P(p)$ equal to the maximum number one can select so that all six denominators per flip are distinct across the entire collection. Let $P_0(p)$ be the corresponding maximum when they must remain distinct after removing all factors of $p$.
+
+Fix $M\ge1$. Write $\sum_p^*$ for the sum over these primes $p\le X$ with $p\equiv1\bmod M$. For each ordered coprime pair $a,b$ set
+\[
+ m=4ab,\quad L=\operatorname{lcm}(m,M),\quad T=L/m,\qquad
+ D_L=\prod_{\ell\nmid L}\left(1+\frac1{\ell(\ell-1)}\right)
+\]
+with $\ell$ ranging over primes. Define
+\begin{equation}\label{eq:constant}
+ C_M(a,b)=\frac{D_L}{L\varphi(L)}
+       \sum_{\substack{u\bmod T\\(mu-1,T)\mid a+b}}(mu-1,T),
+ \qquad C_M=\sum_{(a,b)=1} C_M(a,b).
+\end{equation}
+These constants are positive by $u=0$. Since $T\mid M$, each term is $\ll_M 1/(m\varphi(m))$, giving absolute convergence by $\varphi(m)\gg\sqrt m$ and the divisor bound. When $M=4$ we have $C_4(a,b)=D_m/(m\varphi(m))$, so
+\[
+ C_4=\frac5{24}\prod_{\ell>2\ \mathrm{prime}}
+ \left(1+\frac1{\ell(\ell-1)}+\frac{2\ell}{(\ell-1)(\ell^2-1)}\right).
+\]
+Indeed each prime power in $ab$ goes wholly to one of $a,b$. At $2$ this gives $(1+2\sum_{j\ge1}4^{-j})/8$, and at odd $\ell$ the positive powers contribute $2\sum_{j\ge1}1/(\ell^j\varphi(\ell^j))$.
+
+\begin{thm}\label{thm:prime}
+With $E=X\log\log X/\log X$ we have
+\begin{align*}
+ \sum_p^* F(p)&=C_M X+O_M(E),\\
+ \sum_p^* P(p)&=C_M X+O_M(E),\\
+ \sum_p^* P_0(p)&=\big(C_M-C_M(1,1)\big)X+O_M(E).
+\end{align*}
+\end{thm}
+
+Thus on average the requirement of distinct denominators costs only a lower order term. The extra loss after stripping factors of $p$ comes precisely from the repeated label $a=b=1$. By the prime number theorem in progressions the means of $F$ and $P$ are each asymptotic to $\varphi(\operatorname{lcm}(4,M))C_M\log X$ per prime. For $P_0$ replace $C_M$ by $C_M-C_M(1,1)$. The theorem gives no lower bound at a specified prime.
+
+\sect{Method}
+We sum over the smaller factor in $sc=pa+b$, as in the Titchmarsh divisor problem. To recover the leading constant it is essential to keep the congruence on $s$ even when the other factor $c$ is small. That factor can share a factor of two with the modulus.
+
+\newpage
+\section{Two sums of reciprocal totients}\label{sec:harmonic}
+Write $p=1+Lz$ and $s=mu-1$, $c=mv-a-b$ as in Section~\ref{sec:sharp}. We first compute the prime progressions when one factor is fixed.
+
+\sect{Fixing $s$}
+We need $s\mid ap+b$. Since $(s,m)=1$, this holds on one class of $z$ modulo $s/g$, where $g=(s,T)$, provided $g\mid a+b$. Otherwise there is no class. The corresponding class of $p$ modulo $Ls/g$ is reduced since $(s,b)=1$.
+
+\sect{Fixing $c$}
+The equation $(mu-1)c=ap+b$ becomes $cu=v+aTz$. Since $(c,a)=1$, the congruence on $z$ has one class modulo $c/g$, with $g=(c,T)$, if $g\mid v$ and none otherwise. The resulting class of $p$ modulo $Lc/g$ is reduced since $(c,b)=1$ and $p\equiv1\bmod L$. For positive primes under consideration the reconstructed $s$ is positive.
+
+\sect{Local weights}
+In each sum the admissibility of a positive factor $y=s$ or $c$ and the value of $g$ depend only on $y\bmod L$. In the first sum, the total weight $g$ over the allowed classes is the sum in~\eqref{eq:constant}. The second sum has the same weight. To see this, compare the choices of $u,v$ separately modulo each $\ell^e\parallel T$.
+
+If $\ell\nmid m$, both $s$ and $c$ range over all classes modulo $\ell^e$. For the local gcd $g_\ell=(c,\ell^e)$ the condition $g_\ell\mid v$ is equivalent to $g_\ell\mid a+b$. If $\ell\mid m$, the first sum has local weight $\ell^e$, since $s$ is a unit. In the second, put $d=(a+b,\ell^e)$. A class $v$ qualifies precisely when $d\mid v$, and then $(c,\ell^e)=d$. Indeed, if $v$ has smaller valuation than $d$, both $mv$ and $a+b$ have higher valuation than $v$. This again gives total weight $\ell^e$.
+
+\sect{Uniform estimate}
+For either choice of factor, sum only over the allowed classes. For $Y\ge1$,
+\begin{equation}\label{eq:harmonic}
+ \sum_{y\le Y}\frac{1}{\varphi(Ly/g)}
+ = C_M(a,b)\log Y+O_M\left(\frac{\log(2m)}{m\varphi(m)}\right).
+\end{equation}
+Indeed $g\mid L$ and
+\[
+ \frac1{\varphi(Ly/g)}=\frac{g}{\varphi(L)y}
+    \sum_{\substack{e\mid y\\(e,L)=1}}\frac{\mu(e)^2}{\varphi(e)},
+\]
+where $\mu$ is the M\"obius function. Each allowed class has least positive representative at least $m/2$ because $a+b\le2ab$.
+
+\newpage
+\section{Summation over the labels}\label{sec:sum}
+To finish~\eqref{eq:harmonic}, fix one such class. For $e\le Y$ coprime to $L$, the multiples of $e$ in the class have spacing $eL$ and first term at least $\max(e,m/2)$. Comparing with the integral of $1/t$ gives
+\[
+ \sum_{\substack{y\le Y\ \text{in class}\\ e\mid y}}\frac1y
+ =\frac{\log(Y/e)}{eL}
+ +O\left(\min(1/e,2/m)+\frac{\log(2L)}{eL}\right).
+\]
+Indeed the first positive multiple is at most $eL$, so replacing the lower integration limit by $e$ costs at most $\log L/(eL)$. Using $\sum_{e\le V}1/\varphi(e)\ll\log(2V)$, the sum of the first error against $1/\varphi(e)$ is $\ll\log(2m)/m$ by splitting at $m$ and summing dyadically above it. The estimate for $\sum1/\varphi(e)$ follows by expanding $e/\varphi(e)$ as on the previous page with $L=1$. The series with terms $\log(2e)/(e\varphi(e))$ converges, so we may replace $\log(Y/e)$ by $\log Y$ and complete the main series to $D_L$ at cost $O(1/L)$. There are at most $T$ classes and $g\le T$. This proves~\eqref{eq:harmonic}.
+
+\begin{proof}[Proof of the first estimate in Theorem~\ref{thm:prime}]
+Set $K=(\log X)^5$. By Theorem~\ref{thm:count} the contribution of $ab>K$ is $O(X/(\log X)^2)$. For the remaining labels count once with $s\le Y$ and once with $c\le Y$, for $Y=\sqrt X/(\log X)^A$ with $A$ sufficiently large and fixed. Counting the overlap twice costs $O(K^2Y^2)$ since $s,c$ determine $p$ for fixed labels.
+
+In either sum the moduli are at most $4MKY$. A modulus occurs at most $O_M(K^2)$ times, since fixing $a,b,g$ recovers $y$. Thus Bombieri--Vinogradov~\cite[\S1]{bv} permits replacement of each prime count by $\operatorname{Li}(X)/\varphi(Ly/g)$ with total error $O_M(X/(\log X)^2)$. Here we use the prime-counting form by partial summation, with a saving of at least $13$ powers of $\log X$ before the multiplicity factor. Discarding primes at most $11$ contributes at most $O(K^2Y)$.
+
+By~\eqref{eq:harmonic}, each sum contributes $\operatorname{Li}(X)(C_M\log Y+O_M(1))$. Indeed the errors are summable, and the tail of~\eqref{eq:constant} is $\ll_M K^{-1/2}\log(2K)$ by the elementary mean bound for $\tau$. For omitted pairs with $s,c>Y$, one factor is at most $Y'=\sqrt{KX+K}$. Up to $Y'$ every modulus is $\le X^{2/3}$ for large $X$. Brun--Titchmarsh~\cite[Theorem~2]{bt} bounds a class modulo $q$ by $O(X/(\varphi(q)\log X))$. By~\eqref{eq:harmonic} the gap costs $O_M(E)$ since $\log(Y'/Y)\ll\log\log X$. Finally $2\log Y=\log X+O(\log\log X)$.
+\end{proof}
+
+\newpage
+\section{Keeping the six entries distinct}\label{sec:disjoint}
+\begin{proof}[Proof of the packing assertions of Theorem~\ref{thm:prime}]
+Keep $ab\le K=(\log X)^5$ and $s,c>H=(\log X)^{50}$. The same Brun--Titchmarsh bound and~\eqref{eq:harmonic} up to $H$ show that the exclusions together cost $O_M(E)$.
+
+Set $h=(b+c)/a$, $k=(a+c)/b$, both integers. Four times the entries after stripping factors of $p$ are
+\begin{equation}\label{eq:parts}
+ \begin{array}{c@{\qquad}ccc}
+  \II & s+1 & p+h & (a/b)(p+h)\\
+  \I  & p+s & 1+pk & (b/a)(1+pk).
+ \end{array}
+\end{equation}
+In the first row the first and third entries originally carried a factor of $p$, and in the second row only the middle entry did. These formulas follow directly from~\eqref{eq:labels} and $sc=pa+b$.
+
+Since $s,c>H$ and $sc\le K(p+1)$, the first entry $s+1$ is $O(Kp/H)$. The two entries involving $k$ are at least $pH/K^2$. The remaining three entries, divided by $p$, differ from their respective leading coefficients $1,a/b,1$ by $O(K^2/H)$. Those coefficients lie between $1/K$ and $K$, with distinct values separated by at least $1/K^2$. Thus the three size ranges are disjoint, and in the middle range the leading coefficients must agree for equality. For the largest range, equality between $r(1+pk)$ and $r'(1+pk')$, with $r,r'$ equal to $1$ or to the relevant $b/a$, forces $r=r'$ by reduction modulo $p$. Indeed $p>K^2$ since $H^2<sc\le K(p+1)$.
+
+Consequently every collision requires equal $s$, equal $h$, equal $k$, or $s=h'$ between two rows, allowing the rows to coincide. For fixed $a,b$ each of $s,h,k$ determines the row at $p$. Repetitions within a row at equal $h$ or equal $k$ require $a=b=1$. The two entries then have different original $p$-valuations. For $P_0$ we must remove all flips with $a=b=1$, whose sum is $C_M(1,1)X+O_M(E)$ by the preceding proof.
+
+Between distinct labels equality of $s$ implies $s\mid ab'-a'b$, impossible. At equal $h=z$ the two integers $c=az-b$ and $c'=a'z-b'$ have gcd at most $K^2$, by the same nonzero determinant. Both divide $p+z$. At equal $k=z$ use $c=bz-a$, $c'=b'z-a'$, both dividing $1+pz$. Finally for $s=h'=z$ we have $z\mid ap+b$ and $a'z-b'\mid p+z$, with gcd of the moduli at most $b'$. This argument also covers identical labels.
+
+In these last three cases $H/K<z\le3KX/H$ and both moduli are at least $z/2$. Each congruence for $p$ has an invertible coefficient whenever soluble, so $p$ lies in at most one class modulo their least common multiple. Thus per ordered choice of labels there are
+\[
+ \ll\sum_{H/K<z\le3KX/H}(1+K^2X/z^2)\ll K^3X/H
+\]
+possible collisions. Deleting all participating flips costs $O(K^7X/H)$ over all label choices. This proves both assertions.
+\end{proof}
+
+\newpage
+\section{Allowing an integral second quotient}\label{sec:weak}
+We give two elementary obstructions for the next example and the infinite construction. A label is \emph{distinguished} if its coefficient occurs only once. By permuting the positions we may distinguish $a$.
+
+\begin{lem}\label{lem:weak}
+Suppose a single change of coefficient switches the type and both quotients are integral. Write the two choices as $(p,1,1)$ and $(p,1,p)$ with the same labels $a,b,c$. Then
+\[
+            ab\mid p-1,\qquad ab\le(d_0+2)(d_0+3),\qquad d_0=\frac{p-1}{ab}.
+\]
+\end{lem}
+\begin{proof}
+The first quotient gives $s=(pa+b)/c$ integral. The two quotients are $(s+1)/(ab)$ and $(s+p)/(ab)$. Apply Lemma~\ref{lem:unified} with $m=1$. Equality holds exactly when $a=b+1$, $s=ab-1$ and $d_0=b-2$.
+\end{proof}
+
+\sect{Sharp improvement at a target}
+If one choice is a target, write $d=d_0$ and use the notation of Lemma~\ref{lem:unified} at $m=1$. Then
+\begin{equation}\label{eq:target}
+                      3ab\le(d+4)(d+5).
+\end{equation}
+Indeed $4$ divides $u$ or $u+d$. In the second case $4\mid abu$ since $4\mid abd$. Hence $abuj=(bu)^2+buv=(bu)^2+d+u+j$ gives $-j\equiv(bu)^2\bmod4$, so $j\ge3$. In either case $U\ge4$, with equality only for $(u,j)=(1,3)$.
+
+If $\min(a,b)\le2$ use $3ab\le12d+18\le(d+4)(d+5)$. Otherwise $U\le2d+1$, so
+\[
+ (U-1)(d+4)(d+5)-3D(D+1)=(U-4)(d^2+3d+5-3U)\ge0
+\]
+since the last factor is at least $(d-1)(d-2)$. This proves~\eqref{eq:target}.
+
+Equality at $d=1$ would give $p=11$. At $d=2$ it requires $ab=14$, $a,b\le7$ and $u$ even. Then $v=uc-2a$ is even, but $2c\le14+v$ and $14v=c+a+b$ give $v\le1$. Thus equality forces $v=1$, $U=4$, $J=3$, giving $a=(b+1)/3$, $s=ab-1$, $d=b-4$ and $b\equiv11\bmod12$. Conversely these data with $c=ab-a-b$ give equality for every such $b$, allowing composite $p=1+abd$. The prime $64901$ occurs at $(a,b,c)=(20,59,1101)$.
+
+\begin{lem}\label{lem:sign}
+At a target distinguishing $a$, put $h=(b+c)/a$. Then $h$ is a positive integer and $\chi_p(bc)=-1$, where $\chi_p$ is the Legendre symbol.
+\end{lem}
+\begin{proof}
+We have $p\nmid abc$ by Section~\ref{sec:labels}. Hence $a\mid b+c$ and either $4bc\mid p+h$ or $4bc\mid1+ph$. Thus $h\equiv3\bmod4$. For an odd prime $r\mid bc$, reciprocity gives
+\[
+ \chi_p(r)=\left(\frac p r\right)=\left(\frac{-h}r\right)=\left(\frac r h\right),
+\]
+using $p\equiv-h$ or $-h^{-1}\bmod r$ and Jacobi symbols. For $2\mid bc$ the same identity follows from $h\equiv-p\bmod8$. Multiply over the prime factors. Since $bc\equiv-b^2\bmod h$ and $(b,h)=1$, the sign is negative.
+\end{proof}
+
+For Type~II compare Dahan~\cite[Theorem~2.4]{sign}. The two signs are also treated in~\cite[Proposition~3]{tr}.
+
+\newpage
+\section{Five nonintegral alternatives at every target}\label{sec:isolated}
+\begin{thm}\label{thm:isolated}
+At $p=738499129\equiv529\bmod840$, every target in~\eqref{eq:labels} is the only integral nonconstant coefficient choice on its labels, even without coprimality. There are solutions of both types whose six entries remain distinct after removing all factors of $p$.
+\end{thm}
+\begin{proof}
+Normalize as in Section~\ref{sec:labels}. We have $p-1=24q$, with $q=30770797$ prime. For a single change as in Lemma~\ref{lem:weak}, $q\mid ab$ would give $q\le26\cdot27=702$. Thus $ab\mid24$. Put $m=4ab$. A target requires a divisor of $pa+b$ congruent to $-1$ or $-p$ modulo $m$. The column $R$ lists the residues of all $s\mid pa+b$ with $(s,m)=1$ and $s\equiv3\bmod4$. Neither $m-1$ nor the last column occurs in $R$.
+\begin{center}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.025}
+\begin{tabular}{rrrl lr}
+\toprule
+$a$&$b$&$m$&Factorization of $pa+b$&$R$&$-p\bmod m$\\
+\midrule
+1&1&4&$2\cdot5\cdot149\cdot495637$&$\varnothing$&$3$\\
+1&2&8&$3^2\cdot881\cdot93139$&$3$&$7$\\
+2&1&8&$3\cdot11\cdot44757523$&$3$&$7$\\
+1&3&12&$2^2\cdot7\cdot37\cdot712837$&$7$&$11$\\
+3&1&12&$2^2\cdot13^2\cdot3277363$&$7$&$11$\\
+1&4&16&$738499133$&$\varnothing$&$7$\\
+4&1&16&$17\cdot317\cdot548153$&$\varnothing$&$7$\\
+1&6&24&$5\cdot11\cdot13427257$&$7,11$&$23$\\
+2&3&24&$1476998261$&$\varnothing$&$23$\\
+3&2&24&$7\cdot316499627$&$7,11$&$23$\\
+6&1&24&$5^2\cdot53\cdot3344147$&$7,11$&$23$\\
+1&8&32&$3\cdot246166379$&$3,11$&$7$\\
+8&1&32&$3\cdot139\cdot14167849$&$3,11,27$&$7$\\
+1&12&48&$7741\cdot95401$&$\varnothing$&$23$\\
+3&4&48&$4283\cdot517277$&$11,31$&$23$\\
+4&3&48&$19\cdot79\cdot1968019$&$7,19,31$&$23$\\
+12&1&48&$7\cdot97\cdot13051531$&$7,43$&$23$\\
+1&24&96&$7\cdot769\cdot137191$&$7$&$71$\\
+3&8&96&$5\cdot443099479$&$55,83$&$71$\\
+8&3&96&$5\cdot7\cdot168799801$&$7,11,35,79$&$71$\\
+24&1&96&$11\cdot29\cdot179\cdot310397$&$7,11,31,35,83$&$71$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are all $7\cdot3=21$ ordered coprime pairs. Trial division through the integer square root, at most $38431$, verifies primality of $p,q$ and every prime listed.
+
+Now distinguish $a$. Moving the distinction to $b$ in the same type changes $G$ by $\pm(p-1)(b-a)/(abc)$. Integrality would force $ab\mid p-1$ and so permit a single change at $c$. Interchange $b,c$ for the other move. The complementary quotients $(p+h)/(bc)$ and $(1+ph)/(bc)$ cannot both be integral, since this would give $bc\mid p^2-1$. All prime factors of $p^2-1$ have positive sign by reciprocity, $p\equiv1\bmod8$ and the first row for $p+1$, contradicting Lemma~\ref{lem:sign}.
+
+Finally distinguish $a$ in each type. The data $(a,b,c,G/4)$ are $(7,2,47,13748654)$ for Type~I and $(8,5,83,444879)$ for Type~II. The six products of $G/4$ with $bc,ac,ab$ are distinct and prime to $p$, as required by~\eqref{eq:labels}.
+\end{proof}
+
+\newpage
+\section{Two conditional propagation results}\label{sec:propagate}
+We use Dickson's conjecture in its usual linear form~\cite{dickson,maynard}. A finite list of pairwise nonproportional integral linear polynomials with positive slopes takes simultaneous prime values infinitely often if it is \emph{admissible}. This means that for every prime there is a value of the argument at which the product is nonzero modulo that prime.
+
+\begin{prop}[Propagation from one example, conditional]\label{prop:seed}
+Assume Dickson's conjecture. Let $p_0>11$ be a prime $1\bmod4$ with no flip. For every positive $M$ prime to $p_0$ there are infinitely many primes $p\equiv p_0\bmod M$ with no flip.
+\end{prop}
+\begin{proof}
+Put $n_0=(p_0-1)/4$. Use the pairs $(a,b)$ with $(a,b)=1$ and $ab\mid n_0$. Set $N_{a,b}=ap_0+b$. Choose $H$ divisible by $M$ and every $4abN_{a,b}$ and coprime to $p_0$. This is possible since $b\le n_0$. Seek prime values of the forms
+\begin{equation}\label{eq:lift}
+ q=1+Ht,\qquad p=1+(p_0-1)q,\qquad (ap+b)/N_{a,b}.
+\end{equation}
+The last forms are integral and $1\bmod4ab$. The ratios of slope to constant term are distinct, since $a/b$ determines a reduced pair. Taking $t=0$ proves admissibility away from $p_0$. At $p_0$ the only vanishing constant term belongs to $p$, which has nonzero slope modulo $p_0$. A prime with exponent $e$ in $n_0$ gives $2e+1$ choices in $(a,b)$. Thus there are $\tau(n_0^2)+2\le2n_0+1<p_0$ forms by pairing complementary divisors. So there is a free residue at $p_0$ too.
+
+For $q$ sufficiently large,~\eqref{eq:cut} excludes $q\mid ab$ in any flip since then $d\le n_0$. Thus $ab\mid n_0$. But every divisor of $ap+b$ has the same residue modulo $4ab$ as some divisor of $N_{a,b}$, because the extra prime is $1\bmod4ab$. A flip would already have occurred at $p_0$.
+\end{proof}
+
+\begin{thm}[Square classes, conditional]\label{thm:strong}
+Assume Dickson's conjecture. Fix a positive multiple $M$ of $840$, a square unit $A\bmod M$ and positive integers $B,K$. Infinitely many primes $p\equiv A\bmod M$ satisfy all of the following.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item At every target, each of the five other labelled choices has nonintegral quotient.
+\item Every target has at most one label $\le B$. With $a$ distinguished, $(b+c)/a>B$.
+\item There are $K$ solutions of each type whose $6K$ entries are distinct even after removing every factor of $p$.
+\end{enumerate}
+\end{thm}
+
+\newpage
+\section{Prescribing the quadratic signs}\label{sec:force}
+For $M=840$ the square unit classes are $1,121,169,289,361,529$. These are the six classes singled out by the classical congruence reduction discussed in~\cite[\S1]{et}. We prove Theorem~\ref{thm:strong} directly, without requiring an example in each progression.
+
+\sect{Local choices}
+Put $w=(A-1,M)$, where the parentheses denote the gcd. Since $A$ is a square unit, $24\mid w$. Write $p=1+wq$. Form the finite set
+\[
+ \mathcal F=\{(a,b)\in\Z_{>0}^2:(a,b)=1,\ ab\mid w\ \text{or}\ \max(a,b)\le4B\}.
+\]
+Fix $Y>\max(M,4B,|\mathcal F|+2)$. We choose a positive integer $q_0$ by the Chinese remainder theorem. For $\ell^e\parallel M$, require $q_0$ a unit at $\ell$ with $1+wq_0\equiv A\bmod\ell^e$. If $\ell^e\mid w$ any unit works, and otherwise cancelling the exact power of $\ell$ in $w$ leaves an invertible coefficient and a unit right side. At each prime $\ell\le Y$ outside $M$ require $1+wq_0\equiv4\bmod\ell$. Here $\ell>7$ and $q_0$ is again a unit.
+
+Put $p_*=1+wq_0$. For each $(a,b)\in\mathcal F$ take $F_{a,b}$ to be the part of $ap_*+b$ supported on primes up to $Y$, with full multiplicities. Choose a multiple $H$ of $M$ supported on these small primes, with
+\[
+ v_\ell(H)>\max_{(a,b)\in\mathcal F} v_\ell(ap_*+b)
+                   \qquad(\ell\le Y).
+\]
+On $q\equiv q_0\bmod H$ the following are integral linear forms in the progression parameter, all units at every $\ell\le Y$:
+\begin{equation}\label{eq:forms}
+                 q,\qquad p,\qquad
+           \frac{ap+b}{F_{a,b}}\qquad((a,b)\in\mathcal F).
+\end{equation}
+They are pairwise nonproportional by reducedness of $a/b$. At each larger prime their slopes are units, since $a\le Y$. The number of forms is less than that prime, proving admissibility.
+
+\sect{Forcing solutions}
+Before invoking Dickson, take $2K$ distinct $h_i>Y$ with $h_i\equiv3\bmod4$. By Dirichlet's theorem choose distinct primes $r_i>2Yh_i$ with $r_i\equiv-1\bmod h_i$. Add the congruences
+\[
+  p\equiv-h_i\pmod{r_i}\quad (i\le K),\qquad
+  p\equiv-h_i^{-1}\pmod{r_i}\quad(i>K).
+\]
+Each specifies one class of $q$. Neither $p$ nor $q$ vanishes there, and neither $ah_i-b$ nor $a-bh_i$ vanishes modulo $r_i$ for $(a,b)\in\mathcal F$. Thus all forms are units at the new primes, and elsewhere admissibility persists by invertible substitution. Dickson's conjecture now supplies simultaneous primes tending to infinity.
+
+\newpage
+\section{The exclusions and the surviving solutions}\label{sec:finish}
+\begin{proof}[Completion of Theorem~\ref{thm:strong}]
+Each prime $\ell\le Y$ is a square modulo $p$, by reciprocity and $p\equiv1\bmod8$. In particular this holds for all prime factors of $b$ when $(a,b)\in\mathcal F$. As $\chi_p(ap+b)=\chi_p(b)=1$, the prime quotient in~\eqref{eq:forms} has positive symbol too. We have therefore arranged
+\begin{equation}\label{eq:frozen}
+ \chi_p(z)=1 \quad\text{for all } z\mid ap+b,\quad (a,b)\in\mathcal F.
+\end{equation}
+
+First suppose two placements related by changing one coefficient are integral, with one a target. Use the order in Lemma~\ref{lem:weak}. Since $ab\mid wq$, if $q\mid ab$ we have $ab\le(w+2)(w+3)$, impossible for large $q$. Thus $ab\mid w$. But $c\mid pa+b$, so $a,b,c$ all have positive sign by~\eqref{eq:frozen} and the choice of $Y$. This contradicts Lemma~\ref{lem:sign} for either target.
+
+Next distinguish $a$ at a target. Moving the distinguished position to $b$ in the same type changes the quotient by $\pm(p-1)(b-a)/(abc)$. Integrality would imply $ab\mid p-1$ since $(ab,b-a)=1$, so changing the coefficient of $c$ alone would already give an integral choice. The same argument applies at $c$. Finally the complementary choice gives, in some order, the two quotients $(p+h)/(bc)$ and $(1+ph)/(bc)$ with $h=(b+c)/a$. If both are integral then $bc\mid p^2-1$. By Lemma~\ref{lem:sign} some odd prime divisor of $bc$ has negative sign. Every odd prime divisor of $p-1$ has positive sign by reciprocity, $2$ does since $p\equiv1\bmod8$, and every prime divisor of $p+1$ does by~\eqref{eq:frozen}. This proves part~1.
+
+If $b,c\le B$ the sign is impossible. If $a,b\le B$, then $c\mid pa+b$ or $c\mid a+pb$, so the sign is again impossible by~\eqref{eq:frozen}. Interchange $b,c$ for the last case. And $h\le B$ would imply $bc\mid p+h$ or $bc\mid1+ph$, excluded in the same way.
+
+For part~3 take $a_i=(r_i+1)/h_i$, $b_i=1$, $c_i=r_i$. Use Type~II distinguishing $a_i$ in the first half of the list, Type~I distinguishing $a_i$ in the second. The common scale $G/4$ is respectively
+\[
+              g_i=\frac{p+h_i}{4r_i}\qquad\text{or}\qquad
+              g_i=\frac{1+ph_i}{4r_i}.
+\]
+These are integers by the imposed congruences and $p\equiv1\bmod4$. For sufficiently large $p$ the entries after removing factors of $p$ are $g_i$ times $r_i,a_i,a_i r_i$, distinct since $1<a_i<r_i$. Across rows these are affine functions with different roots, namely $-h_i$ or $-1/h_i$. Only finitely many $p$ cause any collision. This completes the construction.
+\end{proof}
+
+\newpage
+\section{Several coordinate restrictions at once}
+\begin{cor}\label{cor:coords}
+For the primes constructed in the proof of Theorem~\ref{thm:strong}, after discarding finitely many, take any $1\le j\le B$ and $R=4j-1$. No representation of~\eqref{eq:es} contains any of the entries
+\[
+                 \frac{p+R}{4},\qquad
+                 p\frac{pR+1}{4},\qquad pj .
+\]
+Also $4pj+1$ has no divisor $F\equiv3\bmod4$ satisfying $j\mid((F+1)/4)^2$.
+\end{cor}
+\begin{proof}
+Write $x=(p+R)/4$, $Z=(pR+1)/4$. Removing the indicated fraction leaves $R/N$ with $N=px,Z,pj$ respectively. In all three cases $N$ is coprime to $R$, and every prime factor of $N$ has Jacobi symbol $+1$ modulo $R$. Indeed $(p/R)=\chi_p(R)=1$ by the choice of $Y$. For odd primes $\ell$ dividing $x$ or $Z$, reciprocity gives $(\ell/R)=\chi_p(\ell)$ since $-R$ equals $p$ or its inverse modulo $\ell$. For $\ell=2$ the corresponding congruence holds modulo $8$. These signs are positive by~\eqref{eq:frozen}. For $\ell\mid j$ use $R\equiv-1\bmod4\ell$.
+
+A completion $R/N=1/y+1/z$ would give
+\[
+                 (Ry-N)(Rz-N)=N^2 ,
+\]
+with both factors positive. Yet the first has symbol $(-N/R)=-1$, a contradiction.
+
+Finally if $F$ exists, each prime $\ell\mid j$ divides $(F+1)/4$, giving $(\ell/F)=1$ as above. Since $4pj\equiv-1\bmod F$, this forces $\chi_p(F)=(p/F)=-1$, contrary to~\eqref{eq:frozen} for the pair $(4j,1)$.
+\end{proof}
+
+\sect{Scope and verification}
+In Lean, \texttt{ErdosStraus.Flip} checks the tests, normal form and uniqueness for $(a,b)=1$. Theorems \texttt{Hit.sharp} and \texttt{Weak.sharp} include equality in Lemma~\ref{lem:unified} and~\eqref{eq:target}. The \texttt{Example} namespace checks all three prime examples, including \texttt{isolated\_all} without coprimality. The analytic estimates are paper proofs. The infinite exclusions use Dickson's conjecture. Existence at every prime remains open. This AI-assisted draft makes no priority claim.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{dual} B. Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2}{arXiv:2608.24035v2}, 2026.
+\bibitem{jiang} X. Jiang. \emph{Counting Type I and Type II solutions of the Erd\H{o}s--Straus equation: concentration, local obstructions, and a pointwise comparison.} \href{https://arxiv.org/pdf/2609.09204v1}{arXiv:2609.09204v1}, 2026.
+\bibitem{tr} \emph{Transfers between the two types of three-term Egyptian fractions.} Companion working draft, \texttt{article/transfers.tex}, 2026.
+\bibitem{sign} B. Dahan. \emph{Composite witness sieves, Kneser--Plancherel containers, and the exponent $5/7$ for the Erd\H{o}s--Straus conjecture.} \href{https://arxiv.org/pdf/2611.08717v1}{arXiv:2611.08717v1}, 2026.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{bt} H. L. Montgomery and R. C. Vaughan. \href{https://doi.org/10.1112/S0025579300004708}{\emph{The large sieve.}} Mathematika \textbf{20} (1973), 119--134.
+\bibitem{dickson} L. E. Dickson. \emph{A new extension of Dirichlet's theorem on prime numbers.} Messenger of Mathematics (1904), 155--161.
+\bibitem{maynard} J. Maynard. \emph{Dense clusters of primes in subsets.} Compos. Math. \textbf{152} (2016), 1517--1554. \href{https://doi.org/10.1112/S0010437X16007296}{doi:10.1112/S0010437X16007296}.
+\end{thebibliography}
+\endgroup
+\end{document}

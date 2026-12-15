@@ -11,6 +11,17 @@
 | [Sparse families of progressions](../output/pdf/sparse.pdf) | [LaTeX](sparse.tex) | Lean verifies the arithmetic reduction, the [fixed patterns](../ErdosStraus/MixedCRT.lean), [disjointness](../ErdosStraus/MixedPacking.lean) and [joint prime densities](../ErdosStraus/MixedDensity.lean). The growing-list and sieve estimates are paper proofs. |
 | [Spacing of shared products](../output/pdf/spacing.pdf) | [LaTeX](spacing.tex) | Paper argument for the 9/28 exponent in the count for pairwise coprime products. |
 
+## Changing coefficients and comparing products
+
+[Guide and examples](../research/flips.md) · [Lean checks](../Certificates/Flips.lean) · [Tests](../test_flips.py)
+
+| Paper | Source | Scope |
+| --- | --- | --- |
+| [Changing one coefficient](../output/pdf/flips.pdf) | [LaTeX](flips.tex) | Lean checks the normal form, sharp bounds, all five alternatives and examples at 317,209 and 738,499,129. The mean and the implications of Dickson's conjecture are paper arguments. |
+| [Isolated targets](../output/pdf/isolated.pdf) | [LaTeX](isolated.tex) | Paper bounds for primes where only boundedly many targets admit another integral choice, with variants in fixed progressions. |
+| [Unequal ratios](../output/pdf/ratios.pdf) | [LaTeX](ratios.tex) | Paper proof for prescribed ratios, a uniform exclusion of nondegenerate pairs and disjointness. |
+| [Spacing for different factorizations](../output/pdf/mixed-spacing.pdf) | [LaTeX](mixed-spacing.tex) | Paper improvement of the general count to the exponent 87/151. |
+
 ## Powers, denominator formulas and exchanges
 
 | Paper | Source | Scope |
@@ -99,12 +110,13 @@ lake env lean Certificates/Exchange.lean
 lake env lean Certificates/Powers.lean
 lake env lean Certificates/Towers.lean
 lake env lean Certificates/Transfers.lean
+lake env lean Certificates/Flips.lean
 python3 -B -m unittest -v
 mkdir -p tmp/latex output/pdf
 for paper in paired-primes divisor-cycles interval-sieve joint-depth \
              short-windows typical-primes type-I-mean obstruction allocations differences pointwise \
              listing characters composite-upper powers descent coordinate cubic exchanges towers tail \
-             transfers mixed sparse spacing; do
+             transfers mixed sparse spacing flips isolated ratios mixed-spacing; do
   latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
     -outdir=tmp/latex "article/$paper.tex" || exit 1
   cp "tmp/latex/$paper.pdf" output/pdf/

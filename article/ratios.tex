@@ -1,0 +1,422 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/pdfs/ratios article/ratios.tex
+% cp tmp/pdfs/ratios/ratios.pdf output/pdf/ratios.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Ratios between two products},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, half-dimensional sieve},pdfsubject={The possible pairings at a prime}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Ratios between two products\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else The two types of solution\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.085}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\Rset}{\mathcal R}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Ratios between the two products in the\\
+Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} Each representation of $4/p$ by three unit fractions determines a product of two coprime parameters. We exhibit primes at which the two types of solution never have equal products, yet have many pairs at each of finitely many prescribed unequal ratios. If neither term of a ratio is divisible by four, all such pairs at these primes arise by changing one coefficient. Outside a subset of relative size $o(1)$, the number of pairs at each such ratio has logarithmic exponent $\log 2$. We also exclude all nondegenerate pairs with reduced ratio $m:n$ and $mn\le w^\delta$, where $w$ is the gcd of the products and $\delta<4/11$ is fixed.
+\end{quotation}
+
+\section{Pairing solutions at a prescribed ratio}
+Let $p\equiv1\bmod840$ be prime. We count unordered triples of positive integers satisfying
+\begin{equation}\label{es}
+ 4/p=1/x+1/y+1/z .
+\end{equation}
+In Type~II exactly two denominators are divisible by $p$ and in Type~I exactly one is, following Elsholtz and Tao~\cite{et}. Write the two sets of parameters as
+\begin{equation}\label{rows}
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}l}
+\II & b\le c,\ (b,c)=1 & b+c=ah & p+h=4gbc & t=bc\\
+\I  & d\le e,\ (d,e)=1 & d+e=fk & 1+pk=4g'de & t'=de .
+\end{array}
+\end{equation}
+All parameters are positive integers. The products $t,t'$ are intrinsic to the respective triples, as recalled in Section~\ref{sec:algebra}. A \emph{hit at $m:n$} is a pair of rows with
+\[
+ t=mw,\qquad t'=nw,\qquad (m,n)=1 .
+\]
+Let $H_{m,n}(p)$ count these pairs, and $\Pset(X)$ consist of primes $X/2<p\le X$ with $p\equiv1\bmod840$ and no prime divisor $3\bmod4$ of $p+1$.
+
+\begin{thm}\label{main}
+Fix a finite list $\Rset$ of unequal ratios $m:n$ in lowest terms with $4\nmid mn$. Let $M_0$ be any fixed common multiple of $840$ and the integers $4mn$ on the list. For any fixed $K\ge1$, there are $\gg_{\Rset,M_0,K} X/(\log X)^{3/2}$ primes in $\Pset(X)$ satisfying the following conditions.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item $p\equiv1\bmod M_0$ and $H_{1,1}(p)=0$.
+\item Each listed ratio has at least $K$ hits. Every hit at that ratio satisfies
+\begin{equation}\label{flip}
+ (a,b,c)=(n,m,w),\qquad(f,d,e)=(m,n,w).
+\end{equation}
+\end{enumerate}
+The $K$ pairs per ratio can be chosen with all denominators distinct across the entire selection, even after removal of all factors of $p$.
+\end{thm}
+
+\newpage
+\section{The three exceptional cases}\label{sec:algebra}
+For example, $M_0=840$ suffices simultaneously for every unequal reduced ratio with $mn\mid210$. Theorem~\ref{main} gives a positive lower proportion within $\Pset(X)$, since $\#\Pset(X)\asymp X/(\log X)^{3/2}$ by~\cite{sparse}. The proof of existence will use only a fixed number of small prime divisors in progressions. Section~\ref{sec:order} gives the stronger count $(\log X)^{\log 2+o(1)}$ per ratio.
+
+\sect{Normalization}
+The triples from~\eqref{rows} are respectively
+\begin{equation}\label{triples}
+ (gbc,pgab,pgac),\qquad (pg'de,g'fd,g'fe).
+\end{equation}
+Conversely every solution gives a unique row, by~\cite[\S2]{sparse} or~\cite[\S2]{transfers}. Briefly, the factors of $p$ have exponent one. After removing them and the common gcd, each remaining prime power occurs with its full exponent in exactly two entries, by clearing denominators. Their pairwise gcds recover the three coprime parameters. In particular $(a,bc)=(f,de)=1$. With~\eqref{flip} the coefficient vectors on the same ordered parameters $(n,m,w)$ in the two formulas for $4mnw\,g$ and $4mnw\,g'$ are $(p,1,1)$ and $(p,1,p)$. This is the change of one coefficient in~\cite[\S3]{transfers}.
+
+\sect{Two identities}
+By~\eqref{rows}, $h,k\equiv3\bmod4$ and $hk\equiv1\bmod4w$. Write
+\[
+ hk=1+Lw,\quad L>0,\quad4\mid L,\qquad A=af.
+\]
+Multiplication by $bd$ in $(b+c)(d+e)=A(1+Lw)$ gives
+\begin{equation}\label{basic}
+ (b^2+mw)(d^2+nw)=Abd(1+Lw).
+\end{equation}
+In particular $j=bd(bd-A)/w$ is a signed integer. Expansion and substitution give
+\begin{align}
+ ALbd&=mnw+nb^2+md^2+j,\label{first}\\
+ Abd(mn+jL)&=(nb^2+j)(md^2+j).\label{second}
+\end{align}
+Call a hit \emph{exceptional} if at least one of the following equalities holds.
+\begin{equation}\label{cases}
+ j=0,\qquad nb^2+j=0,\qquad md^2+j=0 .
+\end{equation}
+We call all other hits nondegenerate. The term exceptional refers to the algebraic cases, regardless of their frequency.
+
+\begin{lem}\label{exceptions}
+The first equality in~\eqref{cases} is equivalent to $a=d,\ f=b$. The second is equivalent to $b=1,\ a=k$ and forces $L=m$. The third is equivalent to $d=1,\ f=h$ and forces $L=n$.
+\end{lem}
+\begin{proof}
+If $af=bd$, then $(a,b)=(f,d)=1$ give $a=d$ and $f=b$. For the second equality, multiply by $w$ and use $nw=de$ to get $A=b(d+e)=bfk$. Thus $a=bk$ and $b=1$. Now $hk=b+c=1+mw$. The third case follows by exchanging the two factor pairs. Each calculation reverses.
+\end{proof}
+
+\newpage
+\section{When one coefficient changes}\label{sec:divisors}
+\begin{prop}\label{criterion}
+Let $p\equiv1\bmod4mn$. Hits at $m:n$ with $j=0$ are in bijection with the divisors
+\begin{equation}\label{criterionR}
+ R\mid np+m,\qquad R\equiv-1\bmod4mn .
+\end{equation}
+Their parameters satisfy~\eqref{flip} and $w=(np+m)/R$.
+\end{prop}
+\begin{proof}
+By Lemma~\ref{exceptions}, $a=d,\ f=b$. Therefore $(d,mw)=(b,nw)=1$, so $b\mid m,\ d\mid n$. Write $m=bM,\ n=dN$, giving $c=Mw,\ e=Nw$. The pairwise coprimalities and $(m,n)=1$ imply $(M,N)=(MN,bd)=1$. The two rows now say
+\[
+ dp+b=Mw(4bdg-1)=Nw(4bdg'-p).
+\]
+Consequently $dp+b=MNwR$ for some positive integer $R$, with
+\[
+ NR=4bdg-1,\qquad MR=4bdg'-p.
+\]
+Thus $N$ is a unit modulo $4bd$, and $MR\equiv-p$ gives $M\equiv pN\bmod4bd$. We also have $MN\mid dp+b$. Since $p\equiv1\bmod4mn$, these reduce to
+\[
+ M\equiv N\bmod4bd,\qquad MN\mid b+d.
+\]
+Both $M,N$ are at most $b+d<4bd$, so $M=N$ and coprimality forces $M=N=1$. This proves necessity.
+
+Conversely, for a divisor in~\eqref{criterionR} we have $w\equiv-m-n\bmod4mn$. Hence $(w,mn)=1$ and $w\ge4mn-m-n>\max(m,n)$. Put
+\begin{equation}\label{scales}
+ h=\frac{m+w}{n},\qquad k=\frac{n+w}{m},\qquad
+ g=\frac{R+1}{4mn},\qquad g'=\frac{R+p}{4mn}.
+\end{equation}
+These are positive integers and give exactly~\eqref{rows} with~\eqref{flip}.
+\end{proof}
+
+At $m=n=1$, condition~\eqref{criterionR} asks for a divisor of $p+1$ congruent to $3\bmod4$. No prime in $\Pset(X)$ has this property. For unequal $m,n$, the two linear polynomials $np+m$ and $p+1$ have distinct roots modulo every prime outside a fixed finite set. This difference will produce many divisors in~\eqref{criterionR}.
+
+\sect{A second family}
+The restriction $4\nmid mn$ in Theorem~\ref{main} is substantive. Take $4\mid m$, $n=1$, $p\equiv1\bmod4m$, $k=m-1$. Each divisor
+\begin{equation}\label{secondfamily}
+ R\mid (kp+1)/m,\qquad R\equiv-1\bmod4k
+\end{equation}
+gives $w=(kp+1)/(mR)\equiv-1\bmod k$. Set $b=d=1$, $c=mw$, $e=w$, $h=(1+mw)/k$, $g=(R+1)/(4k)$ and $g'=mR/4$. These satisfy~\eqref{rows} with $a=k$, $f=(1+w)/k$, $j=-1$ and $L=m$. Section~\ref{sec:order} shows that many such hits occur alongside the ones in Proposition~\ref{criterion}.
+
+\newpage
+\section{A uniform count away from the three cases}\label{sec:count}
+Drop $p,g,g^{\prime}$ from~\eqref{rows}. Count tuples $(m,n,w,b,c,d,e,a,f,h,k,L)$ with $(m,n)=1$, the ordered coprime factorizations $bc=mw,\ de=nw$, $ah=b+c$, $fk=d+e$, and $hk=1+Lw$ with $4\mid L$, $L>0$. Each such tuple specifies one residue class $-h\bmod4mw$. We include multiplicities in counting these classes.
+
+\begin{thm}\label{count}
+Fix $C\ge1$ and $0\le\delta<4/11$. For $mn\le Cw^\delta$, the number of nondegenerate tuples with $mw\le U$ is
+\[
+ \ll_{\eps,C,\delta} U^{1-\rho+\eps},\qquad
+ \rho=\frac{4-11\delta}{12(1+\delta)} .
+\]
+\end{thm}
+
+We prove this in dyadic ranges $w\asymp W$, $m\asymp M$, $n\asymp N$, $b\asymp B$, $d\asymp D$, $f\asymp F$. Put $Q=MN\ll_C W^\delta$. We may assume $W$ large depending on $C,\delta$, since bounded $W$ gives only finitely many tuples. Thus $m,n<w$, $b,d<w$, and all integers below are polynomially bounded in $W$. Write $U_1\ll_* U_2$ when $U_1\ll_{\eps,C,\delta}W^\eps U_2$ for every $\eps>0$. The ordering of the pairs in~\eqref{basic} gives
+\begin{equation}\label{size}
+ ALbd<4mnw,\qquad -mn<j< b^2d^2/w .
+\end{equation}
+Here the lower bound uses $L\ge4$. It is important to retain negative $j$.
+
+\sect{First count}
+Fix $m,b,a,f,L$, at a cost $\ll_* MQW/D$ by~\eqref{size} and the divisor bound. We have
+\begin{equation}\label{divisors}
+ h\mid Lb^2-m,\qquad k\mid Ld^2-n
+\end{equation}
+by substituting $bc=mw,\ de=nw$ into $hk=1+Lw$. If $Lb^2=m$, then $c=Lbw$ forces $b=1$, and $ah=1+mw=hk$ gives the second case of~\eqref{cases}. Similarly $Ld^2=n$ gives the third. Therefore there are $\ll_*1$ choices of $h$, fixing $c,w,k$. The remaining condition
+\[
+ d(d-fk)\equiv0\bmod w
+\]
+has at most $2^{\omega(w)}$ solutions with $1\le d<w$, where $\omega$ counts distinct prime factors. Indeed $(fk,w)=(d+e,w)=1$, so each prime power in $w$ must divide one factor in full. Each $d$ fixes $e,n$. This proves a bound $\ll_* MQW/D$.
+
+We may instead fix $m,n,b,a,L$, using $baL\ll QW/(DF)$. Again $h$ fixes $c,w,k$, after which $d\mid nw$ suffices to recover $d,e,f$ up to a divisor bound. This gives a second estimate $\ll_* MNQW/(DF)$.
+
+\sect{A further divisor identity}
+Write $Z=Lfd-nh=(Ld^2-n)/k$. The relations $wZ=d(dh-f)$ and~\eqref{first} give
+\begin{equation}\label{short}
+ abZ=md^2+j,\qquad hj=b^2Z-mdf .
+\end{equation}
+Indeed $abZ=ALbd-nb(b+c)$, and multiplication by $h$ gives the second formula. Multiplying that formula by $a^2 Z$ and reducing modulo $j$ now yields
+\begin{equation}\label{extra}
+ j\mid md(md^3-a^2 f Z).
+\end{equation}
+
+\newpage
+\section{Balancing the four counts}\label{sec:balance}
+If $md^3=a^2fZ$, then~\eqref{short} becomes
+\[
+ j=aZ(b-af/d),\qquad hj=Z\big(b^2-(af/d)^2\big).
+\]
+Since $j\ne0$, division gives $c=ah-b=af/d$. Thus $af=cd$, so $(a,c)=(f,d)=1$ imply $a=d$ and $f=c$. But then $(c,w)=1$ and $c\mid mw$ force $c\mid m$, contrary to $c\ge\sqrt{mw}>m$. This proves that the divisor bound in~\eqref{extra} is legitimate.
+
+\sect{Third count}
+We have $Z\ne0$ and
+\[
+ |Z|\ll \frac{M D^2+Q}{aB}
+\]
+by~\eqref{size}, \eqref{short} and $B^2\ll MW$. Fix $m,d,a,f,Z$. Equations~\eqref{extra} and~\eqref{short} recover $j,b,h$ up to a divisor bound. Then $c,w$ are fixed. From $nh\equiv-Z\bmod d$, there are at most $1+O(N(d,Z)/D)$ choices for $n$, since $(d,h)\mid Z$. This determines the remaining entries. For any $V\ge1$ we have
+\begin{equation}\label{gcd}
+ \sum_{d\asymp D}\ \sum_{0<|v|\le V}(d,v)
+ \ll DV\sum_{r\le 2D}\frac1r
+\end{equation}
+by summing over common divisors. Summing over $d,Z$ and harmonically over $a$ gives
+\[
+ \ll_* MF(D+N)(M D^2+Q)/B .
+\]
+
+\sect{Fourth count}
+Let $J$ be a sufficiently large constant times $Q+B^2D^2/W$, so $0<|j|\le J$. Fix $m,d,j$. By~\eqref{first},
+\[
+ b\mid md^2+j,\qquad d\mid nb^2+j .
+\]
+The first integer is nonzero, so there are $\ll_*1$ choices of $b$. The second condition on $n$ has at most $1+O(N(d,j)/D)$ solutions in the given range, since $(b^2,d)$ must divide $j$ and fixes the modulus $d/(b^2,d)$. For each $n$, equation~\eqref{second} bounds the choices of $A$ by divisors of a nonzero integer. Now $w=bd(bd-A)/j$ and $c,e$ are fixed, and $h,k$ cost at most a divisor bound. By~\eqref{gcd} the fourth bound is $\ll_* M(D+N)J$.
+
+\sect{Choice of cutoffs}
+Set $\theta=(4-11\delta)/12$ and $u=\delta+\theta$. Divide the four estimates by $MW$ to obtain, up to $W^\eps$,
+\[
+ \frac QD,\qquad
+ \frac{NQ}{DF},\qquad
+ \frac{F(D+N)(M D^2+Q)}{BW},\qquad
+ \frac{D+N}{W}\left(Q+\frac{B^2D^2}{W}\right).
+\]
+If $D\ge W^u$ use the first. Otherwise the product of the two middle estimates is
+\[
+ \frac{Q^2(D+N)(D+N/D)}{BW}\ll \frac{W^{2\delta+2u-1}}{B}.
+\]
+For $B\ge W^{4u-1}$ one of these two estimates is therefore $\ll W^{-\theta}$. For smaller $B$, the fourth expression is $\ll W^{u+\delta-1}+W^{11u-4}\ll W^{-\theta}$. Since $MW\ll W^{1+\delta}$, the count in the box is $\ll_* (MW)^{1-\rho}$. Summing logarithmically many boxes proves Theorem~\ref{count}.
+
+\newpage
+\section{Exclusion on a fixed progression}\label{sec:avoid}
+\begin{cor}\label{avoid}
+Fix $C,\delta$ as in Theorem~\ref{count} and any fixed multiple $M_0$ of $840$. There are $\gg_{C,\delta,M_0}X/(\log X)^{3/2}$ primes in $\Pset(X)$ congruent to $1\bmod M_0$ at which no nondegenerate hit occurs for \emph{any} $mn\le Cw^\delta$.
+\end{cor}
+\begin{proof}
+We detail the application of the avoidance theorem of~\cite[\S4]{sparse}. For each tuple take $t=mw$ and the progression $p\equiv-h\bmod4t$. At every prime $p\equiv1\bmod840$ in that progression we have
+\[
+ \leg tp=-1,\qquad 4t\le p+h\le p+t+1 .
+\]
+Indeed $(t,h)=1$ and $bc\equiv-b^2\bmod h$, so the Jacobi symbol $(t/h)$ is $-1$ since $h\equiv3\bmod4$. Quadratic reciprocity gives $(\ell/p)=(\ell/h)$ for every odd prime $\ell\mid t$, as $p\equiv-h\bmod\ell$. The same holds at two if $2\mid t$, since then $p\equiv-h\bmod8$. Thus the hypotheses of the cited theorem hold with $\beta=1-\rho$ and the bound $t\le p$.
+
+Take $Y$ large and fixed, and let $\mathcal B$ be the subset of $\Pset(X)$ with least quadratic nonresidue greater than $Y$ and $(p+1)/2$ free of primes up to $Y$. By~\cite[\S\S4--7]{sparse},
+\begin{equation}\label{survival}
+ |\mathcal B|\asymp \frac{2^{-\pi(Y)}}{\sqrt{\log Y}}\frac{X}{(\log X)^{3/2}},
+ \qquad
+ \#\{p\in\mathcal B:\text{covered by the list at }t\le p\}
+ \ll Y^{-\rho/2}|\mathcal B|.
+\end{equation}
+The constants are uniform in $Y$ for sufficiently large $X$ depending on $Y$.
+
+A proportion $\gg_{M_0}1$ of $\mathcal B$ lies in $1\bmod M_0$, uniformly for $Y$ above all prime divisors of $M_0$. To check this directly in the proof of~\cite[\S\S5--6]{sparse}, replace $P=8\prod_{3\le q\le Y}q$ (over primes) by $P'=\operatorname{lcm}(P,M_0)$ and take the classes restricting to $1\bmod M_0$. This retains a fraction $\gg_{M_0}1$ of the original classes, each with a unique such lift. The sieve density on primes $q>Y$ is unchanged, $P'/\varphi(P')=P/\varphi(P)$, and $P'/P\le M_0$. The largest modulus in Bombieri--Vinogradov remains $\le X^{1/2-\xi}$ for some fixed $\xi>0$. In the removal of the last two prime factors, $(p+1)/2$ is coprime to $P'$, so the remaining progression has modulus $P'/2$. Thus the lower bound per retained class is still $\gg X(\log Y)^{3/2}/(P'(\log X)^{3/2})$. Choosing $Y$ sufficiently large in~\eqref{survival} proves the corollary.
+\end{proof}
+
+\section{Producing the unequal ratios}\label{sec:exist}
+Take $C$ at least one and at least every listed $mn$. Apply Corollary~\ref{avoid}, with any fixed $0\le\delta<4/11$. For all the resulting primes every listed hit, and any hit at $1:1$, must satisfy~\eqref{cases}. The two alternatives forcing $4\mid mn$ are excluded. Proposition~\ref{criterion} now rules out $1:1$ and gives~\eqref{flip} for the entire list.
+
+\newpage
+Fix a listed $m:n$ and put $F(p)=np+m$. For each fixed $K$, all but $o(X/(\log X)^{3/2})$ primes of $\Pset(X)$ have at least $K$ prime factors of $F(p)$ congruent to $-1\bmod4mn$. To see this, partition the eligible primes up to $X^\lambda$ into $K$ groups of approximately equal reciprocal sum, omitting a fixed initial segment. Here $\lambda>0$ is small and fixed. By Mertens' theorem in progressions~\cite{williams}, each sum is at least
+\[
+ \frac{\log\log X}{K\varphi(4mn)}-O_{m,n,K}(1).
+\]
+If any group is missed, sieve $p$ by excluding zero at all large primes $q\le X^\lambda$, also $-1$ when $q\equiv3\bmod4$, and the extra class $-m/n$ in that group. These roots are distinct for all sufficiently large $q$, since $m\ne n$. Selberg's upper sieve in~\cite[\S4]{sparse} bounds the count for a missed group by
+\[
+ \ll_{m,n,K} X(\log X)^{-3/2-1/(K\varphi(4mn))}.
+\]
+A finite union over groups and ratios proves the fixed-count assertion by~\eqref{criterionR}. Selection with distinct denominators is treated in Section~\ref{sec:packing}.
+
+\section{How many divisors survive?}\label{sec:order}
+The next estimate refines the multiplicity assertion. Its proof uses only upper sieves on the original set $\Pset(X)$, so exceptional sets can be deleted after Corollary~\ref{avoid}.
+
+\begin{lem}\label{typical}
+Let $F(p)=up+v$ with fixed coprime positive integers $u\ne v$. Fix $s\ge2$ and a unit class $r\bmod s$. For any fixed $\eps>0$, outside $o(X/(\log X)^{3/2})$ primes of $\Pset(X)$ one has
+\[
+ (\log X)^{\log 2-\eps}
+ \ \le\ \#\{R\mid F(p):R\equiv r\bmod s\}
+ \ \le\ \tau(F(p))\ \le\ (\log X)^{\log 2+\eps}.
+\]
+In the lower bound one may require $R$ to avoid any fixed finite set of primes.
+\end{lem}
+\begin{proof}
+Write $\mathcal L=\log\log X$ and $T=X/(\log X)^{3/2}$. As in Section~\ref{sec:exist}, take a small fixed $\lambda>0$. Let $Z(p)$ count the distinct primes $q\mid F(p)$ with $q_0<q\le X^\lambda$, where $q_0$ excludes all fixed exceptions and the primes dividing $suv(u-v)$. For each $q$ independently, add the root $-v/u$ to the forbidden classes in the upper sieve with probability $\alpha$, where $0<\alpha<1$. Averaging the sieve bound gives
+\[
+ \sum_{p\in\Pset(X)}(1-\alpha)^{Z(p)}
+ \ll X\prod_{q_0<q\le X^\lambda}
+ \left(1-\frac{1+\mathbf1_{q\equiv3\bmod4}+\alpha}{q}\right)
+ \ll T e^{-\alpha\mathcal L}.
+\]
+For fixed $0<\eta<1/4$, choose $\alpha$ so small that
+$(1-\eta)|\log(1-\alpha)|<\alpha$.
+Thus $Z(p)\ge(1-\eta)\mathcal L$ off $o(T)$ primes. By the missed-group argument of Section~\ref{sec:exist}, with one group for each unit class modulo $s$, we can also reserve one such prime divisor in every unit class. Every subset of the remaining primes gives a distinct product, which we multiply by the reserved prime in the appropriate class to reach $r$. Unique factorization gives at least $2^{Z(p)-\varphi(s)}$ distinct divisors.
+
+\newpage
+\sect{An upper bound for the number of prime factors}
+For every $d\le X^{1/4}$ the local upper bound of~\cite[\S5]{sparse} gives
+\begin{equation}\label{local}
+ \#\{p\in\Pset(X):d\mid F(p)\}\ll T\,\Lambda(d)/d,\qquad
+ \Lambda(d)=\prod_{\substack{q\mid d\\q>4}}
+ \left(1-\frac{1+\mathbf1_{q\equiv3\bmod4}}q\right)^{-1}.
+\end{equation}
+If $(u,d)>1$ there is no solution. Otherwise one residue class suffices. Let $k=\lfloor\eta\mathcal L/16\rfloor$. Summing~\eqref{local} over squarefree $d$ with $k$ prime factors shows that the number of such divisors up to $X^{1/4}$, summed over $p$, is at most
+\[
+ \ll \frac{T}{k!}
+ \left(\sum_{q\le X^{1/4}}\frac{\Lambda(q)}q\right)^k
+ \le \frac{T}{k!}(\mathcal L+O(1))^k .
+\]
+
+If $j=\omega(F(p))\ge(1+\eta)\mathcal L$, the mean of $\log d$ over the $\binom jk$ products of $k$ distinct prime divisors is at most $(k/j)\log F(p)<(\log X)/8$. Thus at least half these products are at most $X^{1/4}$. Since $j-k\ge(1+\eta/2)\mathcal L$, division by $\frac12\binom jk$ (using the least possible $j$) gives only $o(T)$ such primes.
+
+Write $\Omega$ for the count with multiplicities. The mean excess of $\Omega$ over $\omega$ is bounded. Indeed summing~\eqref{local} over $q^a\le X^{1/4}$ with $a\ge2$ costs $O(T)$. For $X^{1/4}<q^a\ll X$ use $O(1+X/q^a)$ per prime power. There are $O(\sqrt X\log X)$ such powers and the reciprocal sum is $O(X^{-1/8})$, by summing the geometric tails for $q\le X^{1/8}$ and $O(q^{-2})$ above that cutoff. This argument includes all fixed primes, even those dividing $v$ or $s$. Hence $\Omega(F(p))\le(1+2\eta)\mathcal L$ off $o(T)$ primes. Using $\tau(F(p))\le2^{\Omega(F(p))}$ and taking $\eta$ sufficiently small proves the lemma.
+\end{proof}
+
+\begin{cor}\label{quant}
+For every fixed $\eps>0$ the primes in Theorem~\ref{main} may simultaneously be required to satisfy
+\[
+ (\log X)^{\log 2-\eps}\le H_{m,n}(p)\le(\log X)^{\log 2+\eps}
+ \qquad(m:n\in\Rset).
+\]
+\end{cor}
+\begin{proof}
+Apply Lemma~\ref{typical} to $np+m$ with $s=4mn$ and $r=-1$. Proposition~\ref{criterion} gives the exact count on the primes left by Corollary~\ref{avoid}. The list is finite.
+\end{proof}
+
+Equivalently the exponent is $\log 2+o(1)$ after discarding a set of relative size $o(1)$ among the primes left by Corollary~\ref{avoid}, by letting $\eps$ decrease sufficiently slowly. The same exponent counts the divisors in~\eqref{secondfamily} on the corresponding fixed progression. Apply the lemma with $F(p)=(m-1)p+1$, omitting primes dividing $m$ for the lower bound, so every constructed divisor divides $F(p)/m$. This counts that particular family, without claiming an upper bound for all hits at $m:1$ when $4\mid m$.
+
+\section{Keeping all denominators distinct}\label{sec:packing}
+For a pair in Proposition~\ref{criterion}, removing powers of $p$ from its denominators leaves the two lists
+\begin{equation}\label{cores}
+ g\{mn,mw,nw\},\qquad g'\{mn,mw,nw\}.
+\end{equation}
+\newpage
+Each of the six entries is an injective function of $R$ for a fixed ratio. Indeed $w=(np+m)/R$ and the two scale factors are given in~\eqref{scales}. The two entries involving $mn$ increase strictly. The other four are proportional to $1+1/R$ or $1+p/R$, so they decrease strictly.
+
+For an unequal ratio the entries in each individual list are distinct since $w>\max(m,n)$. Between the two lists, equalities involving one increasing and one decreasing function occur for at most one $R$ each. The increasing functions have different constant terms. The decreasing functions from opposite lists cannot agree identically, and equality again costs at most one $R$. Discarding $O(1)$ pairs per ratio therefore leaves six distinct entries in every pair.
+
+A selected pair rules out at most $36$ choices in any one ratio by injectivity in each position. Cycling through the finite list and choosing greedily gives the same number of pairs per ratio, at least a fixed positive fraction of the smallest initial count once that count is large. This proves the disjointness assertion of Theorem~\ref{main}, using a sufficiently large fixed count in Section~\ref{sec:exist}. It also preserves the lower exponent $\log 2$ of Corollary~\ref{quant}. Distinct entries after removing powers of $p$ imply distinct original denominators.
+
+\section{Simultaneous ratios in a growing range}\label{sec:growing}
+\begin{cor}\label{growing}
+Put $\mathcal L=\log\log X$, $B=\lfloor(\log\mathcal L)/200\rfloor$. There are
+\[
+ \gg \frac{X}{(\log X)^{3/2}}\exp(-C_1\sqrt{\mathcal L})
+\]
+primes in $\Pset(X)$, for an absolute $C_1>0$, with $H_{1,1}(p)=0$ for which every unequal reduced ratio with $mn\le B$ and $4\nmid mn$ has $(\log X)^{\log2+o(1)}$ hits, all of the form~\eqref{flip}. We may select $(\log X)^{\log2+o(1)}$ per ratio with all the distinctness properties of Theorem~\ref{main}.
+\end{cor}
+\begin{proof}
+In the proof of Corollary~\ref{avoid} take $C=1$, $\delta=1/4$, $Y=\sqrt{\mathcal L}$, and
+\[
+ M_0=3360\operatorname{lcm}(1,\ldots,B)\le \exp(2B)
+\]
+for large $X$, by the prime number theorem. The argument for the subprogression is uniform here. Indeed $P'\le P M_0\le\exp(O(Y))$ lies in the range of~\cite[\S5]{sparse}. Prescribing $1$ at a prime power $q^a\Vert M_0$ costs at most a factor $q^a$ in the number of classes divided by the modulus, including the cost of the lift. The local sieve and switching factors are unchanged. Thus $\gg|\mathcal B|/M_0$ primes remain before removal of the covered set. The loss in~\eqref{survival} is $O(\mathcal L^{-1/48}|\mathcal B|)$ since $\rho=1/12$, hence negligible. If $mn>w^{1/4}$ and $mn\le B$ then $mw\le B^5<Y$, impossible by the negative sign. This proves the asserted restrictions on all pairs.
+
+\sect{Uniform divisor estimates}
+Use $T,\eta$ as in Lemma~\ref{typical}, with $q_0=4B+2$ for $F(p)=np+m$. Keep the original sieve on $p,p+1$ above a fixed cutoff. The extra prime reciprocal sum is $\mathcal L-O(\log\log(4B))$. Hence the weighted lower tail and the binomial upper tail each cost $\ll_\eta T\exp(-c_\eta\mathcal L)$ for some $c_\eta>0$.
+
+\newpage
+For the reserves, every unit class modulo $4mn$ has reciprocal prime sum $\gg\mathcal L/B$ between $\exp(\sqrt{\log X})$ and $X^\lambda$. This follows by partial summation from Bombieri--Vinogradov~\cite[\S1]{bv} applied throughout the interval, since $4mn\le4B$ is smaller than the logarithm of the lower endpoint. Thus a missing class costs $\ll T\exp(-c\mathcal L/B)$ for some absolute $c>0$. Reserving $O(B)$ primes gives the same lower exponent.
+
+If $\Omega(F)-\omega(F)>\eta\mathcal L$, then $F$ has a squarefull divisor at least $2^{\eta\mathcal L}$, by taking all repeated prime powers in full. There are $O(\sqrt V)$ squarefull integers up to $V$, by writing them as $i^2j^3$ with $j$ squarefree. Summing~\eqref{local} over these divisors up to $X^{1/4}$ costs $\ll T2^{-\eta\mathcal L/3}$, since $\Lambda(d)\ll d^{1/6}$. Larger ones up to $2BX$ cost $O(X^{7/8}+\sqrt{BX})$ using $1+X/d$ per divisor. All errors remain negligible after a union over $O(B^3)$ ratios and classes. For the greedy selection we lose at most a factor $O(B^2)$, which does not affect the exponent. Letting $\eta$ tend to zero sufficiently slowly proves the claim.
+\end{proof}
+
+\section{An example and the verification boundary}
+For the ratio $2:1$, take $R\mid p+2$ with $R\equiv7\bmod8$. The common factor of the products is $w=(p+2)/R$. The two rows are
+\[
+\begin{array}{c@{\qquad}ccc@{\qquad}cc}
+ & \multicolumn{3}{c}{\text{coprime parameters}} & \text{divisor} & \text{scale}\\
+ \II&1&2&w&w+2&(R+1)/8\\
+ \I &2&1&w&(1+w)/2&(R+p)/8 .
+\end{array}
+\]
+Take $p=2521$, prime by trial division through $50$, with $p+1=2\cdot13\cdot97$. Here $R=87$ gives $w=29$. A short finite check gives exactly one hit at $2:1$ and none at $1:1$. To reproduce it, loop over $1\le t\le\lfloor(p+1)/3\rfloor=840$. Set $h$ equal to the least positive residue of $-p\bmod4t$, the only candidate since $h\le t+1$. For each $b\mid t$ with $b^2\le t$ retain $c=t/b$ if $(b,c)=1$ and $h\mid b+c$. The complete list $(t,b,c,h)$ is
+\[
+ (58,2,29,31),\qquad(318,2,159,23),\qquad(644,4,161,55).
+\]
+At $t'=58,318,644,29,159,322$ the least positive residues of $-p^{-1}\bmod4t'$ are respectively $15,719,2295,15,83,1007$. Only at $29$ does the residue divide the sum of a coprime factor pair. At $58$ the sums are $59,31$ and at $159$ they are $160,56$. The other failures already exceed $t'+1$.
+
+In \texttt{ErdosStraus/MixedSeparate.lean}, \texttt{ErdosStraus.Mixed.Example.separate} verifies primality, the progression, the hits at $58$ and $29$, and the absence of any shared product at $2521$. The uniqueness calculation above and the analytic theorems are paper arguments. Existence for arbitrary primes is left open. This AI-assisted working draft makes no priority claim.
+
+\begingroup\small\linespread{1.03}\selectfont\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+\bibitem{et} C. Elsholtz and T. Tao. \href{https://arxiv.org/pdf/1107.1010v6\#page=11}{\emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.}} J. Aust. Math. Soc. \textbf{94} (2013), 50--105.
+\bibitem{williams} K. S. Williams. \href{https://doi.org/10.1016/0022-314X(74)90032-8}{\emph{Mertens' theorem for arithmetic progressions.}} J. Number Theory \textbf{6} (1974), 353--359.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{transfers} \emph{Transfers between the two types of three-term Egyptian fractions.} Companion working draft, \texttt{transfers.tex}.
+\bibitem{sparse} \emph{Avoiding a shared product in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{sparse.tex}.
+\end{thebibliography}
+\endgroup
+\end{document}

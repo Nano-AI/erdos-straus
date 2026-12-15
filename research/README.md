@@ -2,6 +2,7 @@
 
 The goal is to show that **each** remaining prime p has a triple. This goal is still open.
 
+* [Moving the prime](flips.md) explores all six ways to place it on three positive factors. At 738,499,129 both types occur but every target is isolated. Lean checks the example and two sharp bounds.
 * [Sharing a product](transfers.md) gives two exact tests for a pair of solutions of opposite types. At p = 2,521 both types exist but never at a common product. Lean checks the exclusion and a general count of the cases in which different factorizations can work. [Every pattern](transfers.md#which-outcomes-can-we-prescribe) occurs on one constructed list, including simultaneous failure of all its tests at primes with many solutions elsewhere.
 * [All powers at once](towers.md) gives a fixed number of triples at **every positive exponent** for almost all prime bases and all numerators in any fixed range. Their denominators remain different after stripping every factor of p.
 * [Powers of a fixed base](powers.md) gives a construction for every multiple of a sufficiently high power of any fixed base. The Lean theorem also separates solutions at different powers after removing all prime factors of the base.

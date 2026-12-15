@@ -1,0 +1,262 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/pdfs/mixed-spacing article/mixed-spacing.tex
+% cp tmp/pdfs/mixed-spacing/mixed-spacing.pdf output/pdf/mixed-spacing.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Mixed products and rational slopes},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, quadratic sums},pdfsubject={A bound for two divisor conditions}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Mixed products and rational slopes\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Counting different factorizations\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.085}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\ee}[1]{\mathrm e(#1)}
+\newcommand{\dd}[1]{\lVert #1\rVert}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Mixed products and rational slopes\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We count two different coprime factorizations of an integer $t$ with a divisor of each factor sum, requiring the two divisors to have product $1+Lt$ for some $L\ge2$. A rational slope determined by two of the four common factors confines the remaining parameters to a strip. We bound the contribution of slopes close to fractions with small denominators and average quadratic sums over parallel lines for the remaining slopes. This gives the exponent $87/151$ in place of $11/19$ in the companion count.
+\end{quotation}
+
+\section{The count}
+\begin{thm}\label{main}
+For $T\ge2$ and $\eps>0$, the number of ordered sextuples of positive integers $(b,c,d,e,h,k)$ satisfying
+\begin{equation}\label{rows}
+ \begin{gathered}
+ bc=de=t\le T,\qquad (b,c)=(d,e)=1,\qquad \{b,c\}\ne\{d,e\},\\
+ h\mid b+c,\qquad k\mid d+e,\qquad hk=1+Lt\quad(L\ge2\ \text{integral})
+ \end{gathered}
+\end{equation}
+is $O_\eps(T^{87/151+\eps})$.
+\end{thm}
+
+These conditions arise when the two divisor tests for representing $4/p$ by three unit fractions succeed with the same product and different factorizations~\cite[\S1]{mixed}. The estimate includes every multiplicity in~\eqref{rows} and requires no prime input. We use the box bounds of~\cite[\S\S2--5]{mixed} and adapt the averaging argument of~\cite[\S\S3--4]{spacing}.
+
+\sect{Four factors}
+Following~\cite[\S2]{mixed}, order each factorization and interchange the two if needed, at cost at most eight, so $b<d$, $b\le c$ and $d\le e$. Sorting the full prime powers of $t$ by their positions gives pairwise coprime positive integers $r,s,u,v$ with
+\[
+ b=rs,\qquad c=uv,\qquad d=ru,\qquad e=sv,\qquad 1<u/s\le v/r .
+\]
+Put $a=(b+c)/h$, $a'=(d+e)/k$, $A=aa'$. Then $(A,t)=1$ and
+\[
+ (r^2+v^2)su+(s^2+u^2)rv=A(1+Lrsuv).
+\]
+Dividing by $t$ gives $A<v/r+r/v\le v+1$ since $L\ge2$. Thus
+\begin{equation}\label{algebra}
+ B=ALr-v,\qquad j=\frac{r^2su-A}{v}=Bsu-r(s^2+u^2)>0 .
+\end{equation}
+Indeed $j$ is an integer greater than $-1$ and equality to zero would give $r=s=u=1$ by coprimality. Once $r,s,u,B$ are fixed,
+\[
+ A(1+Lrj)=r^2su+jB
+\]
+leaves only a divisor bound for $A$. This determines $v,L$, and factoring $A$ recovers the remaining parameters.
+
+\newpage
+\section{The range left by the earlier bounds}\label{box}
+Divide $r,s,u,v,a,a',L$ into dyadic intervals. Use the values of one tuple in a nonempty box to set the scales $R,S,U,V$ of the first four variables and write
+\[
+ P=(RSUV)^{1/151},\qquad (R,S,U,V)=(P^x,P^y,P^z,P^w).
+\]
+Write $P^\alpha,P^\beta$ for the corresponding scales of $a,a'$ and put $\eta=\alpha+\beta$. In particular $x+y+z+w=151$. Write $F\lesssim G$ for $F\ll_\delta P^\delta G$ for all $\delta>0$. We can suppose $P$ large. All parameters have polynomial size in $P$, so divisor bounds cost $\lesssim1$.
+
+\sect{Input from the companion count}
+The box estimates of~\cite[\S5, proof of Theorem~1]{mixed} give $\lesssim P^{151-\theta}$ tuples, where $\theta$ is the maximum of
+\begin{equation}\label{old}
+ \begin{gathered}
+ 2x,\quad 2y,\quad w,\quad x+z+\beta,\quad x+y+\alpha,\\
+ \min(w+y-x,2w-2x),\qquad
+ \min(x+w-\eta,151-5x/2-\eta).
+ \end{gathered}
+\end{equation}
+This is the only counting input. The change of base multiplies all exponents there by $151$. We may assume $\theta<64$, since otherwise the desired bound $\lesssim P^{87}$ follows.
+
+We have $w+y>87$, $y<32$ and $w>55$. Either branch of the first minimum gives $x>23$. Adding the two bounds involving $\alpha,\beta$ gives $\eta<w-x-23$, so $x+w-\eta>2x+23>64$. The second minimum therefore implies $3x/2+w>110$. In particular
+\begin{equation}\label{ranges}
+ \frac{92}{3}<x<32,\qquad 62<w<64,\qquad
+ z\ge y>87-w>23,\qquad \eta<11 .
+\end{equation}
+
+\sect{The new strip}
+Fix $s,u$ for the moment. Define
+\[
+ \omega=u/s+s/u,\qquad Z=R^2/V,\qquad
+ \xi=B-\omega r=\frac j{su}\asymp Z .
+\]
+The comparison follows from~\eqref{algebra} since $A\ll P^{11}=o(r^2su)$. Writing $v=r^2/\xi-A/j$ gives
+\begin{equation}\label{target}
+ AL=\frac{v+B}{r}=\frac{r}{\xi}+\omega+\frac{\xi}{r}-\frac A{rj},
+ \qquad \dd{r/\xi+\omega}\ll P^{-19},
+\end{equation}
+where $\dd{t}$ denotes distance to the nearest integer. Here $\xi/r\ll R/V\le P^{-30}$ and $j\ge1$. Our goal is to count pairs $(r,B)$ in this strip. Set
+\begin{equation}\label{param}
+ Q=P^{85}/V,\qquad H=P^2 Z,\qquad
+ P^{21}<Q<P^{23},\quad P^{-8/3}<Z<P^2,\quad P^2 Q<S .
+\end{equation}
+
+\newpage
+\section{The exceptional slopes}\label{bad}
+For every $s,u$ choose coprime positive integers $q,m$ with $q\le Q$ and
+\[
+ \Delta=m-\omega q,\qquad |\Delta|\le2/Q
+\]
+by the pigeonhole principle. Call the pair $s,u$ exceptional if $q|\Delta|<P^{-4}$. We claim there are $\lesssim SU/P^4$ such pairs.
+
+Indeed the ratios $l=u/s$ are distinct by $(s,u)=1$ and separated by $\gg S^{-2}$. They lie in $[1,4U/S]$. If $m=2q$, then
+\[
+ (l-1)^2/l=\omega-2\le2/Q ,
+\]
+so $l-1\ll Q^{-1/2}$, costing $O(1+S^2/\sqrt Q)$ ratios. The case $m<2q$ is impossible. Otherwise put $n=m-2q$, so $1\le n\ll qU/S$. We require
+\[
+ \left|l+1/l-(2+n/q)\right|<P^{-4}/q^2 .
+\]
+Throughout this interval of $l$, the derivative $1-1/l^2$ is $\gg\min(1,\sqrt{n/q})$ by the same identity for $\omega-2$. Thus each $q,n$ allows
+\[
+ \ll 1+\frac{S^2}{P^4 q^2}\left(1+\sqrt{q/n}\right)
+\]
+ratios. Summing gives $\ll UQ^2/S+SU P^{-4}\log(2Q)$, proving the claim by~\eqref{param}.
+
+For each $r$ the strip allows $O(1+Z)\ll P^2$ choices of $B$. With the divisor bound in Section~1 the exceptional slopes thus contribute
+\begin{equation}\label{cost}
+ \lesssim RSU/P^2=P^{149-w}\le P^{87}.
+\end{equation}
+
+\section{The remaining slopes}\label{good}
+Now fix $s,u$ with $q|\Delta|\ge P^{-4}$. In particular $q\gg Q/P^4\ge P^{17}$. Put $N=\lceil H^2\rceil\ll P^8$. Divide the range of $r$ into intervals of length $qN$, shortening the last one if needed. There are $O(R/(qN))$ intervals, since $q\le Q<R$ and
+\[
+ \frac{Q H^2}{R}=\frac{P^{89}R^3}{V^3}\le P^{-1}.
+\]
+On one interval with left endpoint $r_0$, group the points by the integer $b_0=qB-mr$. On such a line put
+\[
+ z_0=(r-r_0)/q,\qquad
+ \xi=\xi_0+\Delta z_0,\qquad \xi_0=(b_0+\Delta r_0)/q .
+\]
+Since $(q,m)=1$, the values of $z_0$ lie in a translate of $\Z$ inside $[0,N]$. Since $N|\Delta|/Z\ll P^{-10}$ we have $\xi_0\asymp Z$. Distinct lines have $\xi_0$ spaced by at least $1/q$, so there are $O(qZ)$ lines. If $H<2$, this alone gives $O(RZ)\ll R/P^2$ points over all intervals. Henceforth $H\ge2$.
+
+\newpage
+\section{Quadratic sums on the lines}
+Expanding the denominator gives
+\[
+ \frac r\xi=\frac{r_0+qz_0}{\xi_0}
+      -\frac{(r_0+qz_0)\Delta z_0}{\xi_0^2}
+      +O\!\left(\frac{R N^2}{Q^2Z^3}\right).
+\]
+The error is $O(1/H)$ since $R H^5/(Q^2 Z^3)=R^5/P^{160}\le1$. Thus~\eqref{target} requires, on each line $i=b_0$ and with $n=\lfloor z_0\rfloor$,
+\[
+ \dd{\alpha_i n^2+\beta_i n+\gamma_i}\ll 1/H,
+ \qquad \alpha_i=-q\Delta/\xi_0^2 .
+\]
+The other coefficients may vary arbitrarily across lines.
+
+\sect{A mean square}
+Fix an integer $1\le h\le H$, put $\ee t=\exp(2\pi i t)$ and let
+\[
+ T_i=\sum_{0\le n\le N}\ee{h(\alpha_i n^2+\beta_i n)} .
+\]
+Differencing and summing geometric progressions gives
+\[
+ |T_i|^2\ll N+\sum_{1\le a\le N}\min\{N,\dd{2ha\alpha_i}^{-1}\}.
+\]
+For fixed $a$ put $M=haq|\Delta|/Z^2$. The argument $2ha\alpha_i$ varies monotonically with $\xi_0\asymp Z$, with derivative of magnitude $\asymp M/Z$. Hence the number of lines within $\rho$ of an integer in this argument is
+\[
+ \ll (1+M)(1+q\rho Z/M)\qquad(0<\rho\le1).
+\]
+This counts intervals around $O(1+M)$ integers using spacing $1/q$. Summing over dyadic distances from $1/N$ to one, including the innermost interval, gives
+\[
+ \sum_i \min\{N,\dd{2ha\alpha_i}^{-1}\}
+ \ll qZ\left((1+M^{-1})\log(2N)+\frac{N(1+M)}{qZ}\right).
+\]
+Here $M^{-1}\le H^2/(ha)$ and $M/(qZ)\ll HN/(QZ^3)$. As $N\ll qZ$ and $H^5/(QZ^3)=P^{10}Z^2/Q\le P^{-7}$, summing over $a$ gives
+\begin{equation}\label{mean}
+ \sum_i|T_i|^2\ll qZ N\log^2(2N).
+\end{equation}
+
+\sect{Conclusion}
+For $J=\lfloor H\rfloor$ the function $J^{-2}|\sum_{j=1}^J\ee{jt}|^2$ is bounded below by $4/\pi^2$ on $\dd t\le1/(2J)$ and has Fourier coefficients $\le1/J$. Covering the target by $O(1)$ translates and applying Cauchy's inequality to~\eqref{mean} at each frequency bounds the count per interval by
+\[
+ \ll qZ N/H+qZ\sqrt N\log(2N)\lesssim qZ N/H .
+\]
+Summing intervals gives $\lesssim RZ/H=R/P^2$ points for each $s,u$. This again gives~\eqref{cost}. Summing the boxes, with $P^{151}\le T$ and a smaller initial error exponent, proves Theorem~\ref{main}.
+
+\newpage
+\section{Consequences and scope}
+We record what the improved count changes in the companion applications. Neither the estimate nor the applications require that every prime admit a representation by three unit fractions.
+
+\sect{A tail over primes}
+For $p\equiv1\bmod4$ prime, let $W_B(p)$ count the ordered sextuples in~\eqref{rows} with the bound $t\le T$ replaced by $t>B$, subject to
+\[
+ 4t\mid p+h,\qquad 4t\mid1+pk .
+\]
+Consider the uniform distribution on primes $11<p\le X$ congruent to one modulo a fixed multiple $M$ of four. For $1\le j<151/87$ and $B\ge1$ the argument in~\cite[\S7]{mixed} gives, for any $\eps>0$,
+\begin{equation}\label{tail}
+ \mathbb E W_B(p)^j\ll_{M,j,\eps} B^{-1+87j/151+\eps}.
+\end{equation}
+In particular the mean contribution of products exceeding $B$ is $O_{M,\eps}(B^{-64/151+\eps})$, uniformly for large $X$.
+
+Each tuple with $Y<t\le2Y$ occurs with probability $O_{M,\delta}(Y^{-1+\delta})$ for every fixed $\delta>0$. Indeed $p\equiv-h\bmod4t$ is a reduced class since $(h,t)=1$ and any hit has odd $h$. For $4t\le\sqrt X$ apply Brun--Titchmarsh~\cite[(1.2)]{bt} and the prime number theorem for the fixed progression. For larger $t$ use the count of integers in its class, noting $3t\le p+1$ and $\log X\ll_\delta Y^\delta$. Theorem~\ref{main} bounds the block count pointwise by $O_\delta(Y^{87/151+\delta})$. Multiplying its first moment by the $(j-1)$st power of this bound gives $O_{M,j,\delta}(Y^{-1+87j/151+(j+1)\delta})$ for the block moment. Take $(j+1)\delta<\min(\eps,1-87j/151)$ and sum the $L^j$ norms geometrically.
+
+\sect{Avoidance}
+Fix $C>0$ and $7\le Y\le C\log\log X$. Take the set $\mathcal P_{Y,S}(X)$ of~\cite[\S4]{sparse}. Thus $X/2<p\le X$, $p\equiv1\bmod840$, $p+1$ has no prime divisor $3\bmod4$, and every positive integer through $Y$ is a quadratic residue modulo $p$. Further require $q\nmid p+1$ for each $q$ in any chosen subset $S$ of the primes $7<q\le Y$ congruent to one modulo four. The proportion in this set admitting a shared product is
+\[
+ O_{C,\eps}(Y^{-64/151+\eps}).
+\]
+Indeed equal factorizations are excluded on this set by~\cite[\S2]{sparse}. For the remaining products use the sieve application in~\cite[\S7]{sparse} with $\beta=87/151$ from Theorem~\ref{main}.
+
+\sect{Verification}
+The argument relies on the box estimates~\eqref{old}, including the Fourier bound for the congruence modulo a cube in~\cite[\S4]{mixed}. The exponent $87/151$ and the deductions above are paper proofs. This AI-assisted working draft makes no priority claim.
+
+\begingroup\small\linespread{1.02}\selectfont\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{mixed} \emph{Different factorizations in transfers of Egyptian fractions.} Companion working draft, \texttt{mixed.tex}.
+\bibitem{spacing} \emph{Spacing of shared products in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{spacing.tex}.
+\bibitem{sparse} \emph{Avoiding a shared product in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{sparse.tex}.
+\bibitem{bt} P. Xi and J. Zheng. \href{https://arxiv.org/pdf/2404.01003\#page=1}{\emph{On the Brun--Titchmarsh theorem. I.}} arXiv:2404.01003.
+\end{thebibliography}
+\endgroup
+\end{document}

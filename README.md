@@ -22,6 +22,12 @@ We can also prescribe a long delay. For every T with 4T−1 prime and greater th
 
 For a prime p ≡ 1 modulo 4, consider the increasing solutions where exactly one denominator is divisible by p. A [separate Lean proof](ErdosStraus/ProductTriple.lean) gives each such solution a unique positive integer d. It also recovers the solution uniquely from an admissible d. This makes it possible to count such solutions without double counting different choices of the first denominator.
 
+## Can we convert one solution into another by moving p?
+
+[Explanation and exact examples](research/flips.md) · [Article](output/pdf/flips.pdf) · [Lean checks](Certificates/Flips.lean)
+
+At **p = 738,499,129** both types occur. Yet holding the three normalized factors fixed and moving the prime fails at every solution, even if we ask only for an integral quotient. Lean rules out all five alternatives for arbitrary positive factors. Two sharp bounds make the finite certificate possible. The [analytic companion](output/pdf/isolated.pdf) studies primes with few exceptions to this obstruction.
+
 ## Can the two types use the same product?
 
 [Worked examples and proofs](research/transfers.md) · [Exact criteria](output/pdf/transfers.pdf) · [Counting](output/pdf/mixed.pdf) · [Prime families](output/pdf/sparse.pdf) · [Lean checks](Certificates/Transfers.lean)
