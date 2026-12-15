@@ -1,0 +1,607 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/crossprime/kernels article/kernels.tex
+% cp tmp/crossprime/kernels/kernels.pdf output/pdf/kernels.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Quadratic kernels and isolated coefficients},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, shifted primes, quadratic characters},pdfsubject={An approximation to the primes admitting no change of coefficient}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Quadratic kernels and isolated coefficients\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Divisors of shifted primes\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.085}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\F}{\mathcal F}
+\newcommand{\K}{\mathcal K}
+\newcommand{\E}{\mathcal E}
+\newcommand{\A}{\mathcal A}
+\newcommand{\T}{\mathcal T}
+\newcommand{\R}{\mathcal R}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\pr}{\mathbf P}
+\newcommand{\ex}{\mathbf E}
+\newcommand{\wt}{\mathcal W}
+\newcommand{\av}{\operatorname{Li}}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Quadratic kernels and isolated coefficients\\
+in the Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We study primes at which every solution has only one integral coefficient choice on its labels. Up to a quantified error, this set is determined by quadratic characters on the prime factors of 21 linear forms and by the absence of small prime divisors of $(p-1)/24$. The cutoff is $(\log X)^{\log 2}$. We prove the approximation and an upper bound unconditionally. We extend the estimate to a growing list on progressions. For specific pairs outside the list, we also prove an exact divisor test using at most six prime factors.
+\end{quotation}
+
+\section{A finite list of conditions}
+For a prime $p\equiv1\bmod4$ consider pairwise coprime positive integers $a,b,c$ and a nonconstant coefficient choice $\alpha,\beta,\gamma\in\{1,p\}$. Put
+\begin{equation}\label{eq:labels}
+ G=\frac{\alpha a+\beta b+\gamma c}{abc},\qquad
+ (x,y,z)=\frac G4\left(\frac{pbc}{\alpha},\frac{pac}{\beta},\frac{pab}{\gamma}\right).
+\end{equation}
+A \emph{target} has $4\mid G$ in the integers. It gives $4/p=1/x+1/y+1/z$. Every solution arises this way~\cite[\S2]{flips}. The target is \emph{isolated} if the other five choices on these ordered labels all give nonintegral quotients. Write $\E(X)$ for the primes $X/2<p\le X$, $p\equiv1\bmod4$, at which every target is isolated. This includes any prime with no target.
+
+Write $H=\log X$, $L=\log H$, $\lambda=\log 2$, and $P^-(n)$ for the least prime factor, with $P^-(1)=\infty$. Consider the 21 ordered pairs
+\[
+ \F=\{(a,b)\in\Z_{>0}^2:(a,b)=1,\ ab\mid24\}.
+\]
+Let $\K(X)$ consist of primes $X/2<p\le X$ satisfying
+\begin{equation}\label{eq:cut}
+ p\equiv1\bmod24,\qquad P^-((p-1)/24)>H^\lambda
+\end{equation}
+and the following condition for \emph{each} $(a,b)\in\F$. One can choose an odd quadratic character modulo $4ab$ taking value $1$ on every odd prime factor of $ap+b$. The choice may depend on the pair and on $p$.
+
+\begin{thm}\label{thm:main}
+As $X\to\infty$, with $\triangle$ denoting symmetric difference,
+\[
+ |\E(X)\triangle\K(X)|\ll\frac{X}{H^{23/2} L^{4/3}},\qquad
+ |\E(X)|+|\K(X)|\ll\frac{X}{H^{23/2}L}.
+\]
+\end{thm}
+
+\sect{Origin of the cutoff}
+A linear form with $L$ distinct prime factors has $2^L=H^\lambda$ squarefree divisors. We will compare this number to the size of the residue group in which a divisor must land to permit another coefficient choice. Below the cutoff, a second moment for subproducts shows that missing the required class is rare. Above it, weighting by the reciprocal of the number of squarefree divisors bounds the chance of a hit. Both estimates take account of the conditions on the 21 fixed forms.
+
+\newpage
+\section{Which changes are possible?}\label{sec:changes}
+For coprime $a,b>0$ put $t=ab$. We say that a \emph{hit} at $(a,b)$ occurs when
+\begin{equation}\label{eq:hit}
+  t\mid p-1,\qquad s\mid ap+b,\qquad
+  s\equiv-1\ \text{or}\ -p\pmod{4t}
+  \quad\text{for some }s>0.
+\end{equation}
+The divisor congruences appear in Dahan~\cite[Theorems~3.9 and~3.14]{dahan}, with the Type~I formulation there for $p\equiv1\bmod24$. The additional divisibility $t\mid p-1$ makes the other quotient integral. We give the reduction from~\cite[\S\S2, 10--11]{flips} to fix the precise event.
+
+\begin{lem}\label{lem:change}
+A prime in our range belongs to $\E(X)$ exactly when it has no hit. In that case $p\equiv1\bmod24$.
+\end{lem}
+\begin{proof}
+For a single change preserving nonconstancy, permute the labels so that the choices are $(p,1,1)$ and $(p,1,p)$. If both quotients are integral, then $s=(pa+b)/c$ is integral and the quotients are $(s+1)/t$ and $(s+p)/t$. Thus a target with such a neighbour gives~\eqref{eq:hit}. Conversely a hit gives these two integral quotients, at least one divisible by four, with $c=(pa+b)/s$. We have $(c,ab)=1$ since $(a,b)=1$ and $ab\mid p-1$.
+
+Changing two coefficients moves the coefficient occurring just once from one label, say $a$, to another, say $b$. The difference of the quotients is $\pm(p-1)(a-b)/(abc)$. Integrality would imply $ab\mid p-1$ and hence a single integral change at $c$.
+
+Suppose now there is no hit. Taking $a=b=1$ excludes any prime $3\bmod4$ dividing $p+1$. Thus $(p+1)/2\equiv1\bmod4$ and $3\nmid p+1$, giving $p\equiv1\bmod24$. It remains to rule out the complementary choice changing all three coefficients. If $a$ carries the exceptional coefficient, put $h=(b+c)/a$. This is integral at a target, since $p\nmid abc$ by~\cite[\S2]{flips}. The two quotients are
+\[
+ (p+h)/(bc),\qquad(1+ph)/(bc).
+\]
+If both are integral then $bc\mid p^2-1$. Every prime factor of $p^2-1$ is a square modulo $p$ by reciprocity and the conditions just proved.
+
+On the other hand $h\equiv3\bmod4$, $(h,bc)=1$ and $bc\equiv-b^2\bmod h$. At each odd prime $\ell\mid bc$, the target gives $p\equiv-h$ or $-1/h\bmod\ell$, so $(\ell/p)=(\ell/h)$ by reciprocity. This also holds at two when $bc$ is even since then $h\equiv-p\bmod8$. Hence $(bc/p)=(bc/h)=-1$ in Jacobi symbols, a contradiction.
+\end{proof}
+
+\sect{The available characters}
+An odd quadratic character is a homomorphism from the unit group to $\{\pm1\}$ sending $-1$ to $-1$. For $t\mid24$ they are exactly the characters of fundamental discriminants $-4,-8,-3,-24$ whose absolute values divide $4t$. Indeed at two the quadratic characters factor through modulus eight, and the only odd prime in $4t$ can be three. Each character takes value $1$ at $p\equiv1\bmod24$. As $(ap+b,t)=1$ for $t\mid p-1$, the condition defining $\K(X)$ therefore rules out~\eqref{eq:hit} at every pair in $\F$.
+
+\sect{An example}
+At $p=13$, take $a=b=1$, $s=7$, $c=2$. The quotients $8$ and $20$ give the triples $(4,52,26)$ and $(10,130,5)$ respectively. This example has two targets. A single target would already be nonisolated if its neighbour gave any integral quotient.
+
+\newpage
+\section{An upper sieve with extra restrictions}\label{sec:sieve}
+We use a standard consequence of Selberg's upper bound~\cite[p.~2]{elkies}. Fix an integer $D\ge1$. In an interval of length $N$ forbid $\nu(r)\le D$ classes at each prime $2D<r\le N^\theta$ for a sufficiently small fixed $\theta>0$. The count avoiding the classes is
+\begin{equation}\label{eq:selberg}
+ \ll_D N\prod_{2D<r\le N^\theta}(1-\nu(r)/r).
+\end{equation}
+Here omitted primes have $\nu(r)=0$. To see this take level parameter $z=N^{1/5}$ in the cited theorem and use the Chinese remainder theorem. The error is at most $\sum_{d\le z^2}(3D)^{\omega(d)}\ll_D z^{2+o(1)}$, where $\omega$ counts distinct prime factors. In the main denominator the sum of $\prod_{r\mid d}\nu(r)/(r-\nu(r))$ over squarefree $d$ supported on the sieving primes is truncated at $z$. Its full sum is the reciprocal product in~\eqref{eq:selberg}. Under the normalized weights the expected $\log d$ is at most $D\theta\log N+O_D(1)$ by Mertens' theorem. Thus the truncation keeps at least half the sum. The product in~\eqref{eq:selberg} is $\gg_D(\log N)^{-D}$, absorbing the error.
+
+One may forbid an extra class independently at each $r$ with probability $\rho_r\in[0,1]$. Averaging~\eqref{eq:selberg} bounds the sum with weight $\prod(1-\rho_r)$ over the extra classes met. In the product on the right one uses the expected $\nu(r)$. We always ensure distinct roots when adding their probabilities.
+
+\sect{The fixed conditions}
+Choose one character per pair in $\F$. Write $\A$ for primes in the interval satisfying these kernel conditions and $p\equiv1\bmod24$, without imposing roughness. All estimates will be uniform over this finite choice. Put
+\[
+ \T=XH^{-23/2}.
+\]
+At primes $r$ exceeding a fixed constant, exclude zero and the root $-b/a\bmod r$ for every $(a,b)\in\F$ whose character takes value $-1$ at $r$. The roots are distinct by the nonzero determinants of the reduced pairs. Mertens' theorem in fixed progressions gives
+\begin{equation}\label{eq:fixed}
+ \prod_{r\le X^\xi}(1-\nu(r)/r)\asymp_\xi H^{-1-21/2}
+\end{equation}
+for fixed $\xi>0$, taking $\nu(r)=0$ at the omitted primes. We fix $\xi$ sufficiently small to allow~\eqref{eq:selberg} on progressions of modulus $m\le X^{2/3}$ with at most $25$ forbidden classes per prime.
+
+\sect{Omitting prime factors}
+On one such progression we may omit the primes dividing $m$ and any further integer $d\le X^{O(1)}$. This increases the upper bound by a factor at most
+\[
+ \prod_{\substack{r\mid md\\r>50}}(1-25/r)^{-1}\ll L^{O(1)}.
+\]
+Indeed sum $1/r$ up to $H^2$ by Mertens' theorem and use $\omega(md)\ll H$ above it. Thus one class modulo $m$ costs $\ll(\T/m)L^{O(1)}$. When the reciprocal sum of omitted primes is bounded, the loss is only a constant.
+
+\newpage
+\section{Failure at fixed pairs}\label{sec:fixed}
+The subgroup argument below adapts the proof of Theorem~1.1 and Corollary~1.2 of~\cite{odd}. That paper studies completing the first denominator $(p+c)/4$ at fixed odd shifts $c\equiv3\bmod4$. See also Hughes~\cite[Theorem~2]{hughes} for simultaneous fixed shifts and Dahan~\cite[Theorems~2.8 and~3.2]{composite} for subgroup restrictions on divisors of $ap+b$. Here the moduli are $4ab$ and the search is restricted by $ab\mid p-1$.
+
+\begin{lem}\label{lem:fixed}
+Outside $O(\T H^{-1/8})$ primes in $\E(X)$, the 21 kernel conditions hold and $(p-1)/24$ is coprime to six.
+\end{lem}
+\begin{proof}
+By Lemma~\ref{lem:change}, $p\equiv1\bmod24$. For each $(a,b)\in\F$ the integer $ap+b$ lacks a divisor $-1\bmod4ab$. In the group $G=(\Z/4ab\Z)^\times$ form the subgroup $J$ generated by classes containing at least $|G|$ prime factors of $ap+b$, counted with multiplicity. Every element of $J$ is a divisor residue. Indeed each generator needs an exponent smaller than its order, and the different classes use disjoint prime factors. Thus $-1\notin J$ and the index is even.
+
+If $[G:J]=2$, a single prime factor in a unit class outside $J$ would give $-1$ on multiplication by a suitable divisor from the generating classes. So all odd prime factors are in $J$ and the corresponding kernel condition holds. Otherwise $[G:J]\ge4$, and at most $|G|^2$ unit prime factors lie outside $J$.
+
+For each fixed selection of subgroups use the sieve in Section~\ref{sec:sieve}. For index two the forbidden root costs half a power of $H$. For larger index, forbid the corresponding root at primes outside $J$ with probability $7/8$. Each counted prime retains weight at least $8^{-|G|^2}$ for this condition, and the saving exponent is at least $(3/4)(7/8)=21/32$. Any occurrence of larger index therefore saves at least $5/32$ beyond~\eqref{eq:fixed}.
+
+If $2$ or $3$ divides $(p-1)/24$, append respectively the pair $(1,16)$ or $(1,9)$ to $\F$, since its product divides $p-1$. Neither is in the list. The same argument saves another half power for the extra pair. This proves the claim.
+\end{proof}
+
+\sect{Two scales for the variable pairs}
+Put
+\[
+ \delta=L^{-1/3},\qquad Y_-=H^{\lambda-\delta},
+ \qquad Y_+=H^{\lambda+\delta}.
+\]
+For primes as in the lemma we will exclude factors of $(p-1)/24$ through $Y_-$ using subproducts of primes dividing $p+q$, one prime $q$ at a time. Conversely, on imposing roughness through $Y_+$, each remaining product $t$ outside $\F$ exceeds $Y_+$. We will bound the number of hits at all such $t$ by counting the smaller divisor in a factorization of $ap+b$.
+
+\sect{Why the choice of character matters}
+For the prime $p=738499129$ of~\cite[\S11]{flips}, one has $p-1=24\cdot30770797$ with prime cofactor. Its table of factorizations gives the kernel conditions for all 21 pairs. The character $(-ab/\cdot)$ works except at $(3,4)$, where
+\[
+ 3p+4=4283\cdot517277 .
+\]
+Both factors have sign $-1$ under $(-12/\cdot)$ and sign $+1$ under $(-24/\cdot)$. The latter has conductor dividing $48$.
+
+\newpage
+\section{A prime divisor below the cutoff}\label{sec:small}
+\begin{lem}\label{lem:small}
+For fixed $\A$ as above, the number of $p\in\A$ for which some prime $5\le q\le Y_-$ divides $p-1$ but $p+q$ has no divisor $-1\bmod4q$ is $O(\T/L^2)$.
+\end{lem}
+\begin{proof}
+Fix such a $q$. Use the primes in
+\[
+ \R=\{r:\exp(L^4)<r\le X^{1/L^2}\},
+ \qquad \sigma=\sum_{r\in\R}\frac1r=L-6\log L+O(1).
+\]
+Here and below $r$ denotes a prime. For large $X$ these primes are below $X^\xi$ and exceed every $a q-b$ in absolute value for $(a,b)\in\F$. None of these determinants is zero since $q$ is prime to $24$. Thus $-q$ is an additional distinct root at every $r\in\R$.
+
+Let $D(p)$ be the set of $r\in\R$ dividing $p+q$ and put $d=\prod_{r\in D}r$ for any subset $D\subseteq\R$. If $|D|\le k_0=\lceil10L\rceil$ then $qd\le X^{1/4}$ for large $X$. For $p\equiv1\bmod q$ the inclusion $D\subseteq D(p)$ fixes one class modulo $qd$. Omission of the primes of $qd$ costs a bounded factor since $\sum_{r\mid d}1/r\le k_0\exp(-L^4)$. By Section~\ref{sec:sieve}, at most $O(\T/(qd))$ primes of $\A$ meet this condition. In particular the count with $|D(p)|\ge k_0$ is
+\[
+ \ll\frac{\T}{q}\frac{\sigma^{k_0}}{k_0!}\ll\frac{\T}{q}\exp(-L).
+\]
+
+For the \emph{exact} condition $D(p)=D$, forbid also $-q$ at $r\in\R\setminus D$. This multiplies the bound by at most
+\[
+ \prod_{r\in\R\setminus D}
+ \left(1-\frac1{r-\nu(r)}\right)\le
+ \prod_{r\in\R\setminus D}(1-1/r)\ll\exp(-\sigma).
+\]
+Consequently, for any family of bad subsets of size $k<k_0$, the count is at most
+\begin{equation}\label{eq:poisson}
+ \ll \frac{\T}{q}\exp(-\sigma)\frac{\sigma^k}{k!}
+ \pr\big((r_1,\ldots,r_k)\ \text{are distinct and form a bad subset}\big),
+\end{equation}
+where the $r_i$ are independent draws from $\R$ with probabilities $1/(r\sigma)$. Each subset occurs in $k!$ orders. This domination uses the upper sieve, without any assumption of independence for actual prime factors of the shifted prime.
+
+The sum of~\eqref{eq:poisson} over $k<(1-\delta/2)L$, even with probability one, is
+\[
+ \ll\frac{\T}{q}\exp(-c\delta^2 L)
+\]
+for an absolute $c>0$. Indeed $\sigma-(1-\delta/2)L\ge\delta L/3$ for large $X$. The lower tail at distance $d_0>0$ of a Poisson variable $Z$ of mean $\sigma$ is at most $\exp(-d_0^2/(2\sigma))$ by applying Markov's inequality to $\exp(-d_0 Z/\sigma)$.
+
+\newpage
+\sect{Random subproducts}
+We take a subset to be bad if none of its subproducts represents $-1$ modulo $4q$.
+Write $\Delta_q$ for the total variation distance between the law of one draw modulo $4q$ and the uniform distribution on $G_q=(\Z/4q\Z)^\times$. We need
+\begin{equation}\label{eq:bv}
+ \sum_{5\le q\le Y_-}\frac{\Delta_q}q\ll L^{-10},
+\end{equation}
+summing over primes. The factor $1/q$ from imposing $p\equiv1\bmod q$ is essential to this estimate.
+
+For $T\ge\exp(L^4)$ we have $4Y_-\le T^{1/4}$ for large $X$. The Bombieri--Vinogradov theorem~\cite[\S1, p.~3]{bv} and partial summation give
+\[
+ \sum_{5\le q\le Y_-}\max_{a\in G_q}\max_{T\le w\le 2T}
+ \left|\sum_{\substack{T<r\le w\\r\equiv a\bmod4q}}\frac1r
+ -\frac1{\varphi(4q)}\sum_{T<r\le w}\frac1r\right|
+ \ll (\log T)^{-6}.
+\]
+Indeed take the maximal von Mangoldt estimate with error exponent eight, dropping prime powers of exponent at least two at total cost $O(Y_-\sqrt T\log^2 T)$ before partial summation. One may replace the main term by the mean over reduced classes at the cost of a factor two in the maximal error, since every prime counted is a unit. Sum over dyadic intervals starting at $\exp(L^4)$ and divide by $\sigma$. The passage from maximal error to total variation costs at most $\varphi(4q)$, which cancels against $q$ up to a factor four. This proves~\eqref{eq:bv}.
+
+For $k\ge(1-\delta/2)L$ independent uniform elements of $G_q$, the products over nonempty subsets of positions are uniform and pairwise independent. For two distinct subsets choose a position in their symmetric difference and a position in the subset missing it. Conditional on the other positions, the two products determine these two entries bijectively. The number of products equal to $-1$ therefore has mean
+\[
+ \mu=\frac{2^k-1}{\varphi(4q)}\gg \exp\big((1-\lambda/2)\delta L\big)
+\]
+and variance at most $\mu$. The probability of zero is at most $1/\mu$ by Chebyshev's inequality. Returning to the actual draws costs at most $k\Delta_q$ by replacing their distributions one at a time. We can drop distinctness when bounding the probability of having no successful subproduct.
+
+Summing~\eqref{eq:poisson}, including the tails already estimated, now gives a total
+\[
+ \ll\T\left(\exp(-c'\delta^2 L)\sum_{5\le q\le Y_-}\frac1q
+ + k_0\sum_{5\le q\le Y_-}\frac{\Delta_q}q\right)
+ \ll\T/L^2
+\]
+for some absolute $c'>0$. If $p+q$ has no divisor $-1\bmod4q$, then $D(p)$ is bad, proving the lemma.
+\end{proof}
+
+\sect{Consequence}
+For $p\in\E(X)$, every prime $q\ge5$ dividing $p-1$ forces the failure at $(1,q)$. Lemmas~\ref{lem:fixed} and~\ref{lem:small} therefore allow us to impose the kernel conditions and $P^-((p-1)/24)>Y_-$ at total cost $O(\T/L^2)$.
+
+\newpage
+\section{A product above the cutoff}\label{sec:medium}
+\begin{lem}\label{lem:medium}
+For fixed $\A$ the number of $p\in\A$ with a hit at some $(a,b)$ satisfying $Y_+<t=ab\le H^{30}$ is $O(\T/L^2)$.
+\end{lem}
+\begin{proof}
+Fix the coprime pair $(a,b)$ and write $F=ap+b$. We count only $p\equiv1\bmod t$. In particular $(t,F)=1$. All losses denoted by $L^{O(1)}$ below have absolute exponents.
+
+\sect{Large numbers of prime factors}
+We first exclude
+\begin{equation}\label{eq:omega}
+ \omega(F)>(1+\delta/2)L .
+\end{equation}
+Set $w=X^{20/(\delta L)}$, and let $\omega_w$ count distinct prime factors up to $w$. Since $F\le X^2$ for large $X$, condition~\eqref{eq:omega} implies $\omega_w(F)>(1+\delta/3)L$. Put $k=\lfloor\delta L/200\rfloor$. Each selection of $k$ primes counted by $\omega_w(F)$ has product $d\le w^k\le X^{1/10}$. The conditions $p\equiv1\bmod t$, $d\mid ap+b$ give a single class modulo $td$, since $a$ is a unit modulo $d$. Section~\ref{sec:sieve} gives
+\[
+ \sum_{\substack{p\in\A\\p\equiv1\bmod t}}
+ \binom{\omega_w(ap+b)}k
+ \ll\frac{\T L^{O(1)}}t\,\frac1{k!}
+           \left(\sum_{r\le w}\frac1r\right)^k
+ \le\frac{\T L^{O(1)}}t\,\frac{(L+O(1))^k}{k!}.
+\]
+In the excluded range the binomial coefficient is at least $((1+\delta/4)L)^k/k!$. Hence the number excluded is
+\[
+ \ll\frac{\T L^{O(1)}}{t}\exp(-c\delta^2 L).
+\]
+This sums to $O(\T/L^2)$, since $\sum_{ab\le H^{30}}1/(ab)\ll L^2$.
+
+\sect{A divisor in either class}
+At a hit write $F=sc$. Since $p\equiv1\bmod t$, both alternatives of~\eqref{eq:hit} give
+\[
+ s\equiv-1\bmod t,\qquad c\equiv-a-b\bmod t .
+\]
+One of $s,c$, say $n$, is at most $\sqrt F\le X^{3/5}$. Both possible classes are units, and $n\ge t/4$ for large $X$. Indeed if $a$ or $b$ equals one the classes coincide. Otherwise $(a-2)(b-2)\ge0$ gives $a+b\le2+t/2$.
+
+Outside~\eqref{eq:omega} we can count each such event with the weight
+\begin{equation}\label{eq:weight}
+ 1\le H^{\lambda(1+\delta/2)} 2^{-\omega(F)} .
+\end{equation}
+The factor $2^{-\omega(F)}$ compensates for summing over possible divisors. For squarefree $F$ this weight sums to exactly one over $n\mid F$. For arbitrary $F$ we use two upper sieves. One accounts for the prime factors of $F$ outside $n$ and one for the prime factors of $n$ itself. Together they remove a whole factor $H$ from the unweighted harmonic estimate over $n$.
+
+\newpage
+\sect{The sieve on the prime}
+For fixed $n$ in either class, the conditions $p\equiv1\bmod t$ and $n\mid ap+b$ fix one class modulo $tn\le X^{2/3}$ for large $X$. We claim
+\begin{equation}\label{eq:weightedprime}
+ \sum_{\substack{p\in\A,\ p\equiv1\bmod t\\n\mid ap+b}}
+ 2^{-\omega(ap+b)}
+ \ll\frac{\T L^{O(1)}}{tn\sqrt H}\,2^{-\omega(n)} .
+\end{equation}
+Apply Section~\ref{sec:sieve} on this progression, taking out the weight for primes dividing $n$. At each remaining sieving prime $r\le X^\xi$, additionally forbid $-b/a$ with probability $1/2$. Omit the primes dividing
+\[
+ tn\prod_{(a',b')\in\F}|ab'-a'b|.
+\]
+The product is nonzero as $ab>24$, both pairs are reduced and all fixed pairs have product at most $24$. It is polynomially bounded in $X$. Thus the loss from omitted primes is $L^{O(1)}$. Every extra class is distinct from the previous classes. The expected surviving weight dominates $2^{-\omega(F)}$ including the extracted factor, since some primes are ignored. The extra saving in the Euler product is $\ll H^{-1/2}$ up to the allowed loss, proving~\eqref{eq:weightedprime}.
+
+\sect{The sieve on the divisor}
+For either permissible class $u\bmod t$,
+\begin{equation}\label{eq:weighteddiv}
+ \sum_{\substack{t/4\le n\le X^{3/5}\\ n\equiv u\bmod t}}
+ \frac{2^{-\omega(n)}}n\ll\frac{L^{O(1)}\sqrt H}{t}.
+\end{equation}
+The range $n<t^2$ costs $O((1+\log t)/t)$ even without weights. In a dyadic block $N\le n<2N$ with $N\ge t^2$, sieve the progression index of length $N/t$. Independently forbid $n\equiv0\bmod r$ with probability $1/2$ at each sieving prime outside $t$. Formula~\eqref{eq:selberg} gives
+\[
+ \sum_{\substack{N\le n<2N\\n\equiv u\bmod t}}
+  2^{-\omega(n)}\ll \frac{N L^{O(1)}}{t\sqrt{\log N}},
+\]
+since $\log(N/t)\ge\frac12\log N$. Divide by $N$ and sum to obtain~\eqref{eq:weighteddiv}.
+
+Combining~\eqref{eq:weight}--\eqref{eq:weighteddiv}, we bound the remaining count, summed over pairs, by
+\[
+ \ll \T L^{O(1)}H^{\lambda(1+\delta/2)}
+       \sum_{t>Y_+}\frac{\tau(t)}{t^2}
+ \ll \T L^{O(1)}\exp\big(-(1-\lambda/2)\delta L\big).
+\]
+Here $\tau$ counts positive divisors and $\sum_{t>Y}\tau(t)/t^2\ll(1+\log Y)/Y$ by harmonic summation. This concludes the proof.
+\end{proof}
+
+\newpage
+\section{Large products and the transition interval}
+\sect{The remaining tail}
+The complementary divisor argument of~\cite[\S\S3, 5, 10]{flips} also handles a hit when the other quotient is merely integral. Set $d=(p-1)/(ab)$. By the congruences in Section~\ref{sec:medium},
+\[
+ s=abu-1,\qquad c=abv-a-b,\qquad ad=uc-v
+\]
+for positive integers $u,v$. The last identity follows by substituting $sc=ap+b$. In particular $a\mid bu+v$ and
+\[
+ \frac{d}{buv}=1-\frac1{bv}-\frac1{av}-\frac1{abu}\ge\frac1{42}.
+\]
+Indeed three positive unit fractions with sum below one have sum at most $41/42$. For ordered denominators $x\le y\le z$, if $x\ge3$ then $z\ge4$. If $x=2$, the cases $y=3$, $4$ and $y\ge5$ give $z\ge7$, $5$ and $5$, respectively.
+
+At $ab>H^{30}$ put $D=42X/H^{30}$. Given $w=bu$ and $v$ with $wv\le D$, it suffices to choose $b\mid w$ and $a\mid w+v$ to recover all variables. Thus the number of hits here is at most
+\[
+ \sum_{wv\le D}\tau(w)\tau(w+v)\ll D\log^3(2D)\ll X/H^{27}.
+\]
+For $w\le v$ sum over $v$ using the divisor mean bound up to $2D/w$. Otherwise fix $v\le\sqrt D$, write $N=D/v$ and count divisors $i\le\sqrt N$ of $w$ and $j\le\sqrt{2N}$ of $w+v$, losing a factor of at most four. Their gcd $g$ divides $v$, and there are at most $Ng/(ij)+1$ integers $w$ per pair. Summing first with $g$ fixed gives in total
+\[
+ \sum_{v<w\le N}\tau(w)\tau(w+v)
+ \ll N+N\log^2(2N)\sum_{g\mid v}1/g.
+\]
+The result follows since $\sum_{v\le D}v^{-1}\sum_{g\mid v}1/g\ll\log(2D)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+On each $\A$ impose $P^-((p-1)/24)>Y_-$. This costs another factor $O(1/L)$ in Section~\ref{sec:sieve}, by forbidding the distinct root $1$ at primes between a sufficiently large constant and $Y_-$. Moreover if a prime $Y_-<q\le Y_+$ divides $p-1$, imposing this progression modulo $q$ gives the upper bound $O(\T/(qL))$. By Mertens' theorem
+\[
+ \sum_{Y_-<q\le Y_+}\frac1q
+ =\log\frac{\lambda+\delta}{\lambda-\delta}+O(1/L)\ll\delta .
+\]
+Lemmas~\ref{lem:fixed} and~\ref{lem:small} therefore bound $|\E(X)\setminus\K(X)|$ by $O(\delta\T/L)$. For $\K(X)\setminus\E(X)$ discard the same interval of prime divisors. Every hit then has $ab>Y_+$ since the pairs of $\F$ are excluded and $ab\mid p-1$. Lemma~\ref{lem:medium} and the tail estimate complete the proof, summing over the finitely many assignments.
+\end{proof}
+
+\newpage
+\section{What a lower bound would require}
+For each assignment $\boldsymbol\chi$ let $\K_{\boldsymbol\chi}(X)$ denote the corresponding piece of $\K(X)$. Distinct assignments have intersection $O(\T H^{-1/4})$. At one pair the two characters differ, so the common kernel has index four. At that pair the upper sieve now saves $3/4$ of a power of $H$, increasing the total saving by $1/4$. Theorem~\ref{thm:main} gives
+\[
+ |\E(X)|=\sum_{\boldsymbol\chi}|\K_{\boldsymbol\chi}(X)|
+                 +O\big(\T/L^{4/3}\big).
+\]
+In particular $|\E(X)|\gg\T/L$ is equivalent to this lower bound for the sum. The estimate for the symmetric difference need not detect a smaller order of magnitude.
+
+\sect{One compatible assignment}
+For each pair take the quadratic character given at odd primes $\ell\nmid ab$ by $(-ab/\ell)$. Its conductor divides $4ab$. At odd primes dividing $ap+b$ its value is $(p/\ell)$ since $a^2p\equiv-ab\bmod\ell$. For $p\equiv1\bmod24$ the product over these odd factors, with multiplicity, is always $+1$. Indeed by reciprocity it is $(b/p)$, using $(2/p)=1$.
+
+These conditions and avoidance of any fixed finite set of primes in $(p-1)/24$ are locally compatible. Impose $p\equiv25\bmod144$ and $p\equiv4\bmod\ell$ at every other prime $\ell\ge5$ being tested. These are reduced classes, so Dirichlet's theorem supplies arbitrarily large primes satisfying the finite tests. The step from finitely many primes to every prime divisor of every form is the unresolved issue for this assignment.
+
+\sect{A nearby count}
+The contrast with the relaxed problem can be quantified. At a target the common gcd of its denominators is $G/4$ by~\eqref{eq:labels} and $p\nmid abc$. For sufficiently small fixed $\kappa>0$, impose two conditions in place of isolation.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item No target remains integral when all three coefficients change.
+\item Every nonisolated target has common gcd exceeding $p^\kappa$.
+\end{enumerate}
+The companion bound~\cite[Theorem~2]{isolated} gives $\asymp_\kappa \T/L$ primes with these properties. The lower bound there can even require nonisolated targets at every pair of $\F$ other than $(1,1)$, by~\cite[\S12]{isolated}. Thus removing the large common divisors from consideration can change the set by the entire scale of our upper bound.
+\newpage
+\section{A growing list on a progression}\label{sec:growing}
+There is a uniform version for $24\mid T$, $T\le L^{1/50}$. Write
+\[
+ \F_T=\{(a,b)\in\Z_{>0}^2:(a,b)=1,\ ab\mid T\},
+ \qquad F=|\F_T|=\prod_{\ell\mid T}(1+2v_\ell(T)).
+\]
+Indeed for each prime power one chooses a positive exponent on one side or no exponent. Let $\E_T$ be the part of $\E(X)$ in $p\equiv1\bmod T$. Define $\K_T$ as on page one, replacing $24$ everywhere by $T$ and using the entire list $\F_T$. Any quadratic character modulo $4ab$ with $ab\mid T$ is $1$ at $p\equiv1\bmod T$, since it factors through eight and the odd primes of $T$. Hence the kernel conditions still prevent all hits on the list.
+
+For each assignment $\boldsymbol\chi$ of one odd quadratic character per pair, let $\nu_{\boldsymbol\chi}(r)$ count the characters, with repetitions, taking value $-1$ at $r$. Set
+\[
+ U=8T^4,\qquad \xi=\frac1{1000(F+4)},\qquad
+ B_T=X\sum_{\boldsymbol\chi}
+ \prod_{U<r\le X^\xi}
+ \left(1-\frac{1+\nu_{\boldsymbol\chi}(r)+\mathbf1_{r\le H^\lambda}}r\right).
+\]
+This upper sieve scale discards restrictions at primes through $U$. It need not be an asymptotic for the actual count.
+
+\begin{thm}\label{thm:uniform}
+Uniformly in the stated range,
+\[
+ |\E_T\triangle\K_T|\ll B_TL^{-1/3},\qquad
+ |\E_T|+|\K_T|\ll B_T,\qquad
+ B_T=\frac{X\exp(O(F\log(2T)))}{H^{1+F/2}L}.
+\]
+\end{thm}
+\begin{proof}
+There are at most $(4T)^F$ assignments and at least one, by using the character modulo four for every pair. For each character the sum of $1/r$ over its negative primes in $(U,X^\xi]$ is
+\[
+ \tfrac12 L+O(\log(2T)).
+\]
+Indeed above $\max(U,\exp(4T))$ use Siegel--Walfisz~\cite[\S1]{bv} with modulus at most $4T$, then partial summation. The lower range and the replacement of $\log\log X^\xi$ by $L$ cost $O(\log(2T))$ by Mertens' theorem and $F\le T^2$. The roughness term has reciprocal sum $\log L+O(\log(2T))$. Expanding the logarithm of the product costs $O((F+2)^2/U)=O(1)$ beyond the linear terms. This proves the formula for $B_T$.
+
+\sect{A uniform upper sieve}
+Equation~\eqref{eq:selberg} has an absolute implied constant on progressions of modulus at most $X^{2/3}$ with $D=F+4$ and primes $U<r\le X^\xi$. The expected $\log d$ there is at most $D(\xi H+O(1))<(\log N)/10$. Here $N\gg X^{1/3}$ is the length of the progression index. The sieve error is $N^{2/5+o(1)}$ uniformly since $\omega(d)\ll\log(2d)/\log\log(3d)$ by the factorial bound. The product is $\ge\exp(-O(DL))$, so the error is absorbed.
+
+\newpage
+\sect{Losses away from the transition}
+We record the uniformity details, since summing over a growing list at the transition would lose the stated error. In the estimates away from it we can afford multiplicative losses
+\begin{equation}\label{eq:loss}
+ \exp\big(O((F+1)(T^4+\log L))\big)=\exp(o(L^{1/3})).
+\end{equation}
+Indeed $F\le T^2$. We compare these bounds to $XH^{-1-F/2}$, which differs from $B_T$ by at most such a factor. Primes dividing a deleted integer of size $\le X^{O(F+1)}$ lose at most $\exp(O((F+1)\log L))$ by splitting the reciprocal sum at $H^2$.
+
+The argument of Lemma~\ref{lem:fixed} now handles also $q\mid(p-1)/T$ for any prime $q\mid T$ by appending $(1,q^{v_q(T)+1})$. All moduli are at most $4T^2$. There are at most $2^{4T^2}$ subgroup choices per pair, and the weight loss at each pair is at most $8^{16T^4}$. Siegel--Walfisz above $\max(U,\exp(4T^2))$ again gives the reciprocal sums for the complement of each subgroup with error $O(\log(2T))$. For this use the progression version and sum the errors over at most $4T^2$ classes, which is bounded after partial summation starting at $\exp(4T^2)$. The root determinants are smaller than $U$. The savings from larger index or an appended pair therefore dominate~\eqref{eq:loss}.
+
+For Lemma~\ref{lem:small} use only $q\nmid T$. The primes of $\R$ still exceed every $|aq-b|$ and are at most $X^\xi$. The sieve comparison for exact subsets costs an absolute constant against the product for the chosen assignment without its roughness term. Indeed the omitted reciprocal sum times $F+4$ is $O(1)$, also for $q>U$. The Poisson and averaged distribution estimates are unchanged. More precisely the bound before normalization is
+\[
+ \ll B_T L\big(e^{-cL^{1/3}}\log L+L^{-9}\big),
+\]
+since deleting the roughness term costs at most $O(L)$ by Mertens' theorem. Thus the polynomial error in~\eqref{eq:bv} never acquires the larger factor~\eqref{eq:loss}.
+
+For Lemma~\ref{lem:medium} replace $H^{30}$ by $H^{F+10}=X^{o(1)}$. The progression moduli still satisfy the required bounds and $w^k\le X^{1/10}$. The reciprocal sum over pairs is $O((F+10)^2L^2)$, and all omissions in~\eqref{eq:weightedprime} satisfy the size condition above. Starting the extra sieve at $U$ and stopping at $X^\xi$ changes its logarithmic saving by a factor $\exp(O(\log(2T)))$. The sieve on divisors still has dimension at most one. Thus both exponential savings dominate~\eqref{eq:loss}. The large product tail is $O(X/H^{F+7})$.
+
+\sect{The transition}
+Use the full product defining $B_T$, lowering the roughness cutoff to $Y_-$. This costs $1+O(\delta)$ by Mertens' theorem, since all roots are distinct above $U$. For $Y_-<q\le Y_+$ imposing $p\equiv1\bmod q$ costs $O(1/q)$ relative to the product, with an absolute constant. Sum over $q$ and the assignments as in Section~7. This proves both bounds.
+\end{proof}
+\newpage
+\section{The six residue classes}
+The upper bounds distinguish three scales even for modulus $840$. All congruences below concern sufficiently large primes.
+
+\begin{cor}\label{cor:840}
+Every prime of $\E(X)$ belongs to one of the classes below. In a row with parameter $T$ and exponent $d$, the upper bound for the count is $O(X/(H^dL))$. In each listed class the corresponding intersection $\K_T$ approximates $\E(X)$ with error $O(X/(H^d L^{4/3}))$.
+\end{cor}
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+$p\bmod840$ & $T=(p-1,840)$ & $|\F_T|$ & $d$\\
+\midrule
+$289,\ 529$ & $24$ & $21$ & $23/2$\\
+$121,\ 361$ & $120$ & $63$ & $65/2$\\
+$169$ & $168$ & $63$ & $65/2$\\
+$1$ & $840$ & $189$ & $191/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+By Lemma~\ref{lem:change}, $p\equiv1\bmod24$. Both $p+2$ and $2p+1$ are $3\bmod8$. Neither has a factor five, since division by five would yield a divisor $7\bmod8$, giving a hit at $(1,2)$ or $(2,1)$. Nor can seven divide either form, since seven itself would give a hit. Finally $7\nmid p+1$. Thus $p\equiv1,4\bmod5$ and $p\equiv1,2,4\bmod7$. Combining the congruences gives the table. Apply Theorem~\ref{thm:uniform} at the indicated fixed $T$ and restrict both sets to the same residue class.
+\end{proof}
+
+\sect{Finite compatibility in every row}
+In a class with the indicated $T$ one may again use $(-ab/\cdot)$ at every pair. Require $p\equiv1+T\bmod T\operatorname{rad}(T)$, where $\operatorname{rad}(T)$ is the product of the primes dividing $T$. This condition is compatible with the class since $(T\operatorname{rad}(T),840)=T$. At primes dividing $840$ the prescribed values are nonzero squares. At any further finite set of primes outside $840$ prescribe $p\equiv4$. This makes all the tested odd prime factors of each $ap+b$ positive for its character and excludes the tested primes from $(p-1)/T$.
+
+\sect{The unrestricted divisor tests}
+A counterexample prime would belong to $\E(X)$ vacuously. It would also have to avoid both divisor classes in~\eqref{eq:hit} without the condition $ab\mid p-1$. For a coprime pair $(a,b)$, $t=ab$ prime to $p$, we have a \emph{success} when there is a positive divisor $s$ with
+\begin{equation}\label{eq:success}
+  s\mid N=ap+b,\qquad s\equiv-1\ \text{or}\ -p\bmod4t .
+\end{equation}
+As in Lemma~\ref{lem:change}, $c=N/s$ gives the target $(p,1,1)$ or $(p,1,p)$ respectively. Only the integrality of the other quotient requires $t\mid p-1$.
+
+For $p$ in the first row, $p$ generates the squares of the unit group modulo five or seven. This gives short pointwise tests even at pairs with $ab\nmid p-1$, as we show next.
+
+\newpage
+\section{Short divisors for the unrestricted tests}\label{sec:short}
+Throughout let $p>7$ be prime with $p\equiv1\bmod24$. All prime factors below are counted with multiplicity. We seek divisors as in~\eqref{eq:success}. The following arguments are exact for each input. They use no exceptional set.
+
+\sect{When the target classes fill a square coset}
+Let $G=(\Z/4t\Z)^\times$. If $\{1,p\}$ is a subgroup containing $G^2$, project to the elementary abelian group $G/\{1,p\}$. The odd prime factors of $N$ are units and their subproducts in this quotient span a vector space over $\mathbb F_2$. A success occurs precisely when this space contains the image of $-1$. One can then choose a divisor using at most the dimension of the quotient in prime factors, by selecting a basis. Otherwise a linear functional vanishing on the space and taking value one at the image of $-1$ gives an odd quadratic character trivial at $p$ and at every odd prime divisor of $N$.
+
+For example this applies to $t\mid30$ when $p\equiv4\bmod5$, by the Chinese remainder theorem. The squares modulo $8$ and $3$ are trivial on units and those modulo $5$ are $\{\pm1\}$. At $t=5$ the possible characters have discriminants $-4$ and $-20$. The odd parts $(p+5)/2$ and $(5p+1)/2$ are both $3\bmod4$, ruling out the first character on either form. Thus a prime counterexample in this progression must have
+\[
+ \leg{-5}\ell=1\qquad\text{for every odd prime }\ell\mid (p+5)(5p+1).
+\]
+The same vector space argument applies to $t\mid12$ when $p\equiv25\bmod48$, since the squares of units modulo $16$ are $\{1,9\}$.
+
+\sect{A factor of seven or nine}
+We now work in either row of the following table. Take $t=rd$ with
+\begin{equation}\label{eq:groupcases}
+\begin{array}{c|c|c|c}
+ r & p\bmod r & d & h \text{ in this order}\\\hline
+ 7 & 2,4 & 1,2,3,6 & 2,3,3,4\\
+ 9 & 4,7 & 1,2 & 2,3
+\end{array}
+\qquad h=\log_2(2\varphi(4d)).
+\end{equation}
+Call a divisor $u$ of $N$ \emph{admissible} if
+\begin{equation}\label{eq:projection}
+ u\equiv-1\bmod4d,\qquad u^3\equiv-1\bmod r.
+\end{equation}
+
+\begin{thm}\label{thm:seven}
+If a success exists at $(a,b)$, one exists with at most $h+2$ prime factors. Suppose an admissible divisor exists but no success occurs. Then at most $2h$ odd prime factors of $N$ lie outside $\{\pm1\}\bmod r$. Equality requires the odd part of $N$ to be $1\bmod4d$.
+\end{thm}
+
+\noindent
+The length bound is at most six. Admissibility itself is a binary linear system. For $r=7$ the second condition in~\eqref{eq:projection} means $u\bmod7\in\{3,5,6\}$. For $r=9$ it means $u\equiv-1\bmod3$.
+
+\newpage
+\begin{proof}
+The unit group modulo $4t$ is the product of
+\[
+ E=(\Z/4d\Z)^\times\times\{\pm1\}
+ \quad\text{and}\quad \mathbb F_3,
+\]
+via $u\mapsto (u\bmod4d,u^3\bmod r)$ and $u\mapsto A(u)$, where $4^{A(u)}\equiv u^2\bmod r$. Indeed the units modulo $r$ are cyclic of order six, and four generates the squares. The latter map is additive on products. The first group is a binary vector space of dimension $h$. Condition~\eqref{eq:projection} fixes its coordinate to the image of $-1$. Since $p$ generates the squares modulo $r$ and $p\equiv1\bmod4d$, the three lifts are $-1,-p,-p^2$. Put $\gamma=A(-p^2)\ne0$. Thus an admissible divisor succeeds precisely when its second coordinate differs from $\gamma$.
+
+\sect{A character calculation}
+For a binary vector space $K$, use the functions $x\mapsto(-1)^{f(x)}$ for linear forms $f$ on $K$, with values in $\mathbb F_3$. Distinct functions are orthogonal under summation over $K$, by pairing points differing by a suitable translation. Their squared norms $|K|$ are nonzero modulo three. Viewing a bit as $0$ or $1$ in $\mathbb F_3$, we have $f(x)=(1-(-1)^{f(x)})/2$.
+
+\sect{Length of a shortest success}
+Suppose $s=\prod_{i=1}^m\ell_i$ is a success of minimal length $m$. Let $K\subseteq\mathbb F_2^m$ consist of the subsets of indices whose sum of images in $E$ is zero. Its dimension $k$ is at least $m-h$. Removing any nonempty such subset leaves an admissible divisor that must fail. Thus
+\[
+ B(x)=\sum_{i=1}^m A(\ell_i)(1-x_i)
+   =\gamma\quad(x\in K,\ x\ne0),\qquad B(0)\ne\gamma.
+\]
+The sum of $B$ against each nontrivial character of $K$ is $B(0)-\gamma\ne0$. Consequently every nonzero linear form on $K$ occurs among the coordinate restrictions $x_i$, and $m\ge2^k-1$. For $h\le4$ this implies $m\le h+2$ except possibly $h=4$, $m=7$, $k=3$. In that case each of the seven nonzero forms occurs exactly once. Summing $B(x)$ over $x\ne0$ gives $7\gamma\ne0$, but each index is retained exactly three times, a contradiction.
+
+\sect{Many factors outside the two classes}
+List all $m$ odd prime factors $\ell_i$ of $N$ and form $K$ on this list. Fix a choice of occurrences giving an admissible divisor $u$. Changing membership on any subset in $K$ preserves admissibility. If every admissible divisor fails then
+\[
+ \sum_{i=1}^m \epsilon_i A(\ell_i)x_i=0\quad(x\in K),
+\]
+where $\epsilon_i=-1$ on occurrences selected for $u$ and $+1$ on the others. By orthogonality the coefficients at each nonzero coordinate form must sum to zero. In particular a form occurring only once has zero coefficient.
+
+Let $z$ be the number of zero coordinate forms and let $n_f$ count occurrences of each distinct nonzero form $f$ on the list. The number $w$ of nonzero coefficients therefore satisfies
+\[
+ w\le z+\sum_{n_f\ge2}n_f
+ \le 2\left(z+\sum_f(n_f-1)\right)
+ \le 2(m-\dim K)\le 2h,
+\]
+since the coordinate forms span the dual of $K$. These $w$ occurrences are exactly the factors outside $\{\pm1\}\bmod r$. Equality forces $z=0$ and the distinct forms to be a basis. Some $x\in K$ therefore has every coordinate equal to one. Thus the odd part of $N$ has trivial image in $E$, proving the final assertion.
+\end{proof}
+
+\newpage
+\sect{A necessary condition at each pair}
+Let $p$ be a counterexample prime satisfying~\eqref{eq:groupcases}. For every coprime pair $ab=rd$ in the indicated range, at least one of the following holds.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item An odd quadratic character modulo $4ab$ is positive on every odd prime factor of $ap+b$.
+\item At most $2h$ of those factors lie outside $\{\pm1\}\bmod r$, and at most $2h-1$ if the odd part of $ap+b$ is not $1\bmod4d$.
+\end{enumerate}
+Indeed if~\eqref{eq:projection} is impossible, separate the span of the prime images in $E$ from the image of $-1$ by a linear functional. The resulting character is automatically trivial at $p$. Otherwise use Theorem~\ref{thm:seven}.
+
+\sect{Two concrete restrictions}
+For $p\equiv2,4\bmod7$ take $a=1,b=7$. The admissible residues are $3,19,27\bmod28$. If one occurs among divisors of $p+7$ and at least five odd prime factors are $2,3,4$ or $5\bmod7$, four factors suffice for a success.
+
+For $9\nmid p-1$ take $ab=9$. Each of $p+9$, $9p+1$ has odd part $5\bmod12$. The odd character of discriminant $-3$ is thus negative on this odd part. The only remaining odd character modulo $36$ has discriminant $-4$. So each form must either have all its odd prime factors $1\bmod4$ or have at most \emph{three} outside $\{\pm1\}\bmod9$. The bound three is attained for failure at a single pair. At $p=1201$,
+\[
+ p+9=2\cdot5\cdot11^2.
+\]
+The divisor $11$ is admissible, and the odd divisor residues modulo $36$ are $1,5,11,13,19,29$, missing $35$ and $23$.
+
+\sect{Scope}
+The pointwise tests concern selected pairs. They do not show that any test succeeds for every input. The counting theorem studies isolation and gives no improvement here to the exceptional-set exponent $3/4$ of Trybushnyi~\cite{try}. This AI-assisted working note gives paper proofs. The analytic estimates have no Lean verification here.
+\begingroup
+\small\linespread{1.02}\selectfont\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{dahan}
+B.~Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2}{arXiv:2608.24035v2}, 2026.
+\bibitem{composite}
+B.~Dahan. \emph{Composite witness sieves, Kneser--Plancherel containers, and the exponent $5/7$ for the Erd\H{o}s--Straus conjecture.} \href{https://arxiv.org/pdf/2611.08717v1}{arXiv:2611.08717v1}, 2026.
+\bibitem{elkies}
+N.~D.~Elkies. \href{https://people.math.harvard.edu/~elkies/M229.18/sieve.pdf}{\emph{The Selberg (quadratic) sieve and some applications.}} Math 229 lecture notes, Harvard University.
+\bibitem{odd}
+GPT-6 Astra, Claude Opus 5.5 and Claude Fable 5.2. \emph{Odd quadratic characters explain almost all failures of a prescribed Erd\H{o}s--Straus denominator.} \href{https://hexagonmath.org/pdf/2612.00589v2}{Hexagon 2612.00589v2}, 2026.
+\bibitem{hughes}
+T.~B.~Hughes. \href{https://mathdiscoveries.org/static/papers/erdos-straus-type-ii/2026-12-06-v5/erdos-straus-type-ii-2026-12-06-v5-paper.pdf}{\emph{Erd\H{o}s--Straus: A sieve bound on the Type II branch for fixed shifts.}} Math Discoveries, version 5, 2026.
+\bibitem{try}
+D.~Trybushnyi. \emph{The exponent $3/4$ for the exceptional sets of the equations $K/n=1/x+1/y+1/z$.} \href{https://arxiv.org/pdf/2611.14167v2}{arXiv:2611.14167v2}, 2026.
+\bibitem{bv}
+R.~C.~Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes.
+\bibitem{flips}
+\emph{Changing one coefficient in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{flips.tex}.
+\bibitem{isolated}
+\emph{Isolated coefficient choices in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{isolated.tex}.
+\end{thebibliography}
+\endgroup
+\end{document}

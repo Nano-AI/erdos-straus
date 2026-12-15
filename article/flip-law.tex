@@ -1,0 +1,556 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/flip-law.tex
+% cp tmp/latex/flip-law.pdf output/pdf/flip-law.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={A Gaussian law for changes of coefficient in the Erdos-Straus equation},
+  pdfauthor={\ArticleAuthor},pdfsubject={Maxima of prime factor counts and disjoint pairs of representations}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else A Gaussian law for changes of coefficient\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Diophantine equations}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.085}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\e}[1]{\mathrm e\!\left(#1\right)}
+\newcommand{\row}{\mathcal R}
+
+
+\newcommand{\E}{\mathbf E}
+\newcommand{\Prob}{\mathbf P}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\pair}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\R}{\mathcal R}
+\newcommand{\opr}{o_{\Prob}}
+\newcommand{\Opr}{O_{\Prob}}
+\newcommand{\norm}{\mathcal N}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+A Gaussian law for changes of coefficient\\
+in the Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} One change of coefficient can pair two representations of $4/p$ by three unit fractions. We prove a central limit theorem for the logarithm of the number of these pairs, with an explicit second term in the centering. The limiting fluctuation comes from the small prime divisors of $p-1$. For almost all primes one can keep a proportion tending to one of the pairs while making every denominator distinct, even after removing all factors of $p$. The loss under this last requirement has a separate Gaussian fluctuation governed by $p+1$.
+\end{quotation}
+
+\section{A divisor statistic over primes}
+Let $p>11$ be prime with $p\equiv1\bmod4$. For positive integers $a,b,s$, put $t=ab$. Following~\cite{flips}, call $(a,b,s)$ a \emph{flip} if
+\begin{equation}\label{eq:flip}
+ (a,b)=1,\qquad 4t\mid p-1,\qquad s\mid ap+b,\qquad s\equiv-1\bmod4t.
+\end{equation}
+Write $F(p)$ for the number of flips, with the labels ordered. Each gives two solutions of $4/p=1/x+1/y+1/z$. Write $P(p)$ for the maximum number of flips for which every denominator is distinct throughout the collection, and $P_0(p)$ for the maximum when the entries must be distinct after removing all factors of $p$.
+
+Fix any $M$ divisible by four and any reduced class $A\bmod M$ with $A\equiv1\bmod4$. Choose $p$ uniformly from the primes $X/2<p\le X$ in this class. All logarithms are natural. Put
+\[
+ H=\log X,\qquad L=\log H,\qquad W=\log L,\qquad
+ \lambda=\log 2,\qquad \gamma=\log 3 .
+\]
+
+\begin{thm}\label{thm:law}
+For $U=F,P,P_0$ we have
+\begin{equation}\label{eq:law}
+ \frac{\lambda^{-1}\log(1+U(p))-L-\sqrt{\gamma LW}}{\sqrt{\gamma L/2}}
+       \ \xrightarrow{\ \mathrm{law}\ }\ \norm(0,1).
+\end{equation}
+The three variables converge jointly to the same standard normal variable. Moreover $P_0/F\to1$ in probability, assigning zero to the ratio when $F=0$.
+\end{thm}
+
+In particular all three counts are $(\log p)^{\log 2+o(1)}$ for almost all these primes. When $A=1$ their arithmetic means have order $\log X$ by~\cite[\S6]{flips}. The term $\sqrt{\gamma LW}$ exceeds the scale of the limiting fluctuations.
+
+Section~\ref{sec:loss} gives a more precise estimate. The loss $F-P_0$ is asymptotic in probability to $\tau(p+1)/4$, where $\tau$ counts positive divisors. Its logarithm, suitably centered and scaled, is asymptotically independent of the common limit in~\eqref{eq:law}.
+
+\newpage
+\section{Solutions and integral alternatives}\label{sec:counts}
+For pairwise coprime positive labels $a,b,c$ take any nonconstant $(\alpha,\beta,\delta)\in\{1,p\}^3$. Set
+\begin{equation}\label{eq:target}
+ G=\frac{\alpha a+\beta b+\delta c}{abc},\qquad
+ (x,y,z)=\frac G4\left(\frac{pbc}{\alpha},\frac{pac}{\beta},\frac{pab}{\delta}\right).
+\end{equation}
+A \emph{target} has $G\in4\Z$ and gives a solution by substitution. All solutions occur in this way~\cite[\S2]{flips}. The \emph{distinguished} label is the one whose coefficient occurs only once. As in~\cite{isolated}, let $E(p)$ count the ordered targets at which some other nonconstant choice on the same labels has integral quotient.
+
+A change at one position can be written, in a unique order of the three positions, as a change between $(p,1,1)$ and $(p,1,p)$. With $s=(pa+b)/c$ the quotients are $(s+1)/t$ and $(s+p)/t$. Their simultaneous divisibility by four gives~\eqref{eq:flip}. The two congruences on $s$ are the tests in Dahan~\cite[Theorems~3.9 and~3.14]{dual}, with the Type~I criterion there stated for $p\equiv1\bmod24$.
+
+Write $T(p)$ for the number of ordered triples $(a,b,s)$ with
+\begin{equation}\label{eq:weak}
+ (a,b)=1,\qquad t\mid p-1,\qquad s\mid ap+b,\qquad
+ s\equiv-1\ \text{or}\ -p\bmod4t .
+\end{equation}
+These are the single changes giving two integral quotients and at least one target. Indeed $s$ is integral at either target and conversely $c=(ap+b)/s$ is prime to $ab$ under~\eqref{eq:weak}. Clearly $P_0\le P\le F\le T$.
+
+\begin{thm}\label{thm:others}
+The joint limit in Theorem~\ref{thm:law} includes $U=T,E$. Moreover
+\[
+                    \frac{E(p)}{6(F(p)+T(p))}\ \longrightarrow\ 1
+                    \qquad\text{in probability},
+\]
+with the same zero convention.
+\end{thm}
+
+\sect{Where the fluctuation comes from}
+An ordered pair $(a,b)$ uses a divisor of $p-1$. Each available prime may go into $a$, into $b$ or into neither. The prime divisors below $\exp(\sqrt L)$ contribute approximately $3^N$ choices, where $N$ is their number apart from primes dividing $M$. We show that the largest relevant count of prime factors of $ap+b$ lies within $\opr(\sqrt L)$ of $L+\sqrt{2\gamma LN}$. Each distinct prime factor doubles the number of squarefree divisors. Larger moduli incur a loss from the residue condition. Sections~\ref{sec:model}--\ref{sec:max} treat the maximum before imposing this condition.
+
+Here $o_{\Prob}(1)$ denotes convergence to zero in probability, and $O_{\Prob}(1)$ denotes boundedness in probability. We use these symbols with a scale by dividing by that scale.
+
+\newpage
+\section{A model for small factors and two linear forms}\label{sec:model}
+Put $K=H^5$. A pair $i=(a,b)$ will always have $(a,b)=1$ and $a,b\ge1$. Write $t_i=ab$, $n_i=ap+b$ and define the sets of primes
+\[
+ \B=\{\ell\le K:\ell\mid p-1,\ \ell\nmid M\},\qquad
+ \R=\{r:\exp(L^4)<r\le X^{1/L^3}\},\qquad
+ R_i=\{r\in\R:r\mid n_i\}.
+\]
+Let $k_i=|R_i|$. In the model, include each possible prime $\ell$ in $\B$ independently with probability $1/(\ell-1)$. For each $i$, use independent Poisson counts of mean $1/(r-1)$ at $r\in\R$, independent also of $\B$. Thus the model $R_i$ is a multiset and its size has mean
+\begin{equation}\label{eq:mean}
+ \sigma=\sum_{r\in\R}\frac1{r-1}=L-7W+O(1)
+\end{equation}
+by Mertens' theorem. Compare Ford~\cite[Theorems~1 and~2]{ford} for a fixed shifted prime. We give the argument for varying pairs because we need joint estimates with $\B$.
+
+\begin{lem}\label{lem:model}
+For any fixed $D>0$, the joint law of $\B$ and the multisets $R_i$ for at most two distinct pairs $t_i\le K$ differs from the model by $O_{D,M}(H^{-D})$ in total variation. For one pair, omitting $\B$, the same holds with the added condition $p\equiv1\bmod t_i$ whenever compatible.
+\end{lem}
+
+\begin{proof}
+Use the fixed progression, or its intersection with the extra class, of modulus $Q\le MK$. The primes under consideration have count asymptotic to
+$\{\operatorname{Li}(X)-\operatorname{Li}(X/2)\}/\varphi(Q)$, uniformly here. By Bombieri--Vinogradov~\cite[\S1, p.~3]{bv}, for every fixed $B>0$,
+\begin{equation}\label{eq:bv}
+ \sum_{q\le Z^{1/4}}\max_{(u,q)=1}\max_{Z\le z\le2Z}
+ \left|\pi(z;q,u)-\pi(Z;q,u)-\frac{\operatorname{Li}(z)-\operatorname{Li}(Z)}{\varphi(q)}\right|
+ \ll_B\frac Z{(\log Z)^B}.
+\end{equation}
+This follows by partial summation. Removing higher prime powers before summation costs $O(Z^{3/4}\log^2 Z)$ in total. The estimate for $Q$ follows from the same bound.
+
+First replace the Poisson variables at each $r$ by mutually exclusive indicators, one for each pair with probability $1/(r-1)$ and no occurrence otherwise. Different primes stay independent. The change costs $O(\sum_{r\in\R}r^{-2})$ in total variation by expansion of the Poisson probabilities. This is $O_D(H^{-D})$.
+
+
+\newpage
+\sect{Truncating the divisibility tests}
+Let $U$ be the set of occurrences, recording the pair at each prime of $\R$. A prescribed set $V$ of occurrences on distinct primes imposes one reduced residue per prime. The primes avoid $Q$. At a common prime $r\in\R$ two distinct pairs cannot both occur, since their nonzero determinant $ab'-a'b$ has absolute value at most $K^2<r$. Thus sets with such a conflict have probability zero in both laws.
+
+For any event with indicator $f$ on sets of occurrences, write
+\[
+ f(U)=\sum_{V\subseteq U} c_V,\qquad
+ c_V=\sum_{J\subseteq V}(-1)^{|V|-|J|}f(J),\qquad |c_V|\le 2^{|V|}.
+\]
+Take $n=\lceil C L\rceil$ with $C$ large in terms of $D$. Keeping only $|V|<n$ gives pointwise error at most $2\cdot3^n\binom{|U|}{n}$. Indeed the error vanishes for $|U|<n$, and otherwise $\binom{|U|}{j}\le\binom{|U|}n\binom nj$ for $j<n$.
+
+For $|V|\le n$ the product $d$ of its primes satisfies $Qd\le MK X^{n/L^3}\le(X/2)^{1/4}$ for large $X$. The Chinese remainder theorem gives one reduced class modulo $Qd$. In the independent model with exclusive indicators the probability that $U$ contains $V$ is $1/\varphi(d)$. There are at most $2^n$ assignments for each $d$. Apply~\eqref{eq:bv} to the truncated sum and also to $3^n\E\binom{|U|}n$. The cost of replacing prime counts by their main terms is
+\[
+ \ll_B 6^n H^{1-B}\varphi(Q)=O_{D,M}(H^{-D})
+\]
+by choosing $B$ sufficiently large after $C$. Here we first normalize by the predicted count in the class modulo $Q$. Replacing this normalization by the actual count incurs only a relative error $O_{B,M}(H^{6-B})$.
+
+The model expectation of $\binom{|U|}n$ is at most $(3L)^n/n!$, by summing products of probabilities and using~\eqref{eq:mean} and Mertens' theorem. Hence the model truncation error is $\ll (9eL/n)^n\ll H^{-D}$. The estimated moment gives the same bound for the empirical truncation. These bounds hold uniformly in $f$, proving the lemma.
+\end{proof}
+
+\sect{Scope of the comparison}
+The lemma concerns one or two specified pairs at a time. It includes the whole set $\B$ in the first assertion, so the event being tested may depend on which pairs $\B$ selects. We will sum the resulting absolute errors. We do not assume simultaneous independence over all pairs for the actual prime input.
+
+\newpage
+\section{How many pairs are available?}\label{sec:families}
+Write
+\[
+ Y_-=\exp(\sqrt L/W^2),\qquad
+ Y_0=\exp(\sqrt L),\qquad Y_+=\exp(\sqrt L\,W^2).
+\]
+Let $N_-,N,N_+$ count the elements of $\B$ up to these three limits. The model and Lemma~\ref{lem:model} give
+\begin{equation}\label{eq:N}
+ \frac{N-W/2}{\sqrt{W/2}}\ \xrightarrow{\ \mathrm{law}\ }\ \norm(0,1),
+ \qquad
+ \Prob\left(W/3\le N\le2W/3,\ N_+-N_-\le W^{1/3}\right)\to1 .
+\end{equation}
+Indeed the independent Bernoulli sum has mean and variance each $W/2+O_M(1)$ by Mertens' theorem. The central limit theorem applies since the summands are bounded. The expected difference $N_+-N_-$ is $O(\log W)$, so Markov's inequality suffices.
+
+For $n\ge1$ let $Q_2(n)$ denote the product of the full prime powers $r^e\parallel n$ with $e\ge2$. We use
+\begin{equation}\label{eq:squarefull}
+ \Prob\big(Q_2(p-1)>\exp(W^{1/4})\big)=o(1).
+\end{equation}
+In fact a bound useful also for $n_i$ is, for $2\le Y\le X^{1/20}$,
+\begin{equation}\label{eq:sq}
+ \Prob\big(t_i\mid p-1,\ Q_2(n_i)>Y\big)
+ \ll_M \frac{Y^{-1/4}}{\varphi(t_i)}+X^{-1/30}
+                 \qquad(t_i\le K).
+\end{equation}
+The same proof applies to $p-1$ with $t_i=1$. If a prime $r>X^{1/20}$ has $r^2\mid n_i$, an integer count costs $\ll \sum_{X^{1/20}<r\le\sqrt{2KX}}(X/r^2+1)$ before division by the number of primes. Here $r\nmid a$ by coprimality. This gives the last error.
+
+Otherwise decompose each repeated prime power into blocks $r^2,r^3$, multiplying until the product $d$ first exceeds $Y$. Then $Y<d\le X^{1/5}$, $d\mid n_i$, and $d$ is squarefull. On $t_i\mid p-1$ we have $(n_i,t_i)=1$, since $n_i\equiv a+b\bmod t_i$. Thus $(d,ab)=1$ and the two conditions give one reduced class modulo $t_i d$. By Brun--Titchmarsh~\cite[Theorem~2]{bt} its probability is $\ll_M1/(\varphi(t_i)\varphi(d))$. The sum of $d^{1/4}/\varphi(d)$ over squarefull $d$ converges by its Euler product. This proves~\eqref{eq:sq} and~\eqref{eq:squarefull}.
+
+\newpage
+\sect{Two collections determined by $\B$}
+Use the event $\mathcal G$ inside the probability in~\eqref{eq:N}. Define $\pair_-$ by assigning each of the $N_-$ primes to $a$, to $b$ or to neither, using exponent one, and excluding $(1,1)$. Every such pair has $4t_i\mid p-1$ since the primes are odd. On $\mathcal G$,
+\[
+ |\pair_-|=3^{N_-}-1,\qquad \log t_i\le W\log Y_-=\sqrt L/W.
+\]
+For $\pair_+$ allow the same assignments, including the empty one, using the $N_+$ primes and the fixed primes dividing $M$. Then multiply the two labels by any positive integers of product at most $\exp(W^{1/4})$. Keep the coprime pairs with $t_i\le Y_+$. Except on the event in~\eqref{eq:squarefull}, $\pair_+$ contains every such pair with $t_i\mid p-1$, by first assigning each prime dividing $t_i$ once. On $\mathcal G$,
+\begin{equation}\label{eq:size}
+ \log|\pair_\pm|=\gamma N+O_M(W^{1/3}).
+\end{equation}
+For the upper estimate this follows by counting the extra multipliers trivially, and $\pair_+$ contains $\pair_-$.
+
+\section{The largest count of prime factors}\label{sec:max}
+For either collection we claim
+\begin{equation}\label{eq:max}
+              \max_{i\in\pair_\pm}k_i=L+\sqrt{2\gamma LN}+\opr(\sqrt L).
+\end{equation}
+An empty maximum is set to zero. We prove the upper estimate on $\pair_+$ and the lower estimate on $\pair_-$.
+
+\sect{A Poisson tail}
+Let $Z$ have distribution $\Pois(\sigma)$, and for fixed $\eps>0$ write
+\[
+ z=\sqrt{2\gamma N},\qquad
+ \pi_\pm(N)=\Prob\big(Z\ge L+(z\pm\eps)\sqrt L\big).
+\]
+Uniformly on $\mathcal G$,
+\begin{equation}\label{eq:tail}
+     \log\pi_\pm(N)=-\gamma N\mp\eps z+O_\eps(\log W).
+\end{equation}
+Indeed let $j$ be the ceiling of the threshold. The exponential moment at $\log(j/\sigma)>0$ gives the upper bound $\exp(-I(j))$, where
+$I(j)=j\log(j/\sigma)-j+\sigma=(z\pm\eps)^2/2+o(1)$
+by~\eqref{eq:mean} and Taylor expansion. For a lower bound take the first $\lfloor\sqrt{L/W}\rfloor$ terms of the tail. Over this range $I$ changes by $O(1)$ since $I'(j)=O(\sqrt{W/L})$. Each mass is $\gg L^{-1/2}\exp(-I(j))$ by Stirling's formula. Summation gives~\eqref{eq:tail}.
+
+\newpage
+\sect{Summing the errors in the maximum}
+For the upper bound in~\eqref{eq:max}, count the pairs in $\pair_+$ meeting the upper threshold, restricting to $\mathcal G$. In the model the conditional expectation given $\B$ on this event is $|\pair_+|\pi_+(N)=o(1)$ uniformly, by~\eqref{eq:size} and~\eqref{eq:tail}. Transfer each term of the sum by Lemma~\ref{lem:model}. There are at most $K^2$ possible pairs, so the total error is $o(1)$ with $D=30$.
+
+For the lower bound let $V$ count the pairs in $\pair_-$ meeting the lower threshold and put $\mu=|\pair_-|\pi_-(N)$. On $\mathcal G$ this tends uniformly to infinity. In the independent model,
+\[
+             \E\left[\mathbf 1_{\mathcal G}(V/\mu-1)^2\right]
+              \le \sup_{\mathcal G}1/\mu=o(1),
+\]
+by conditional variance, taking the integrand to be zero outside the event. The expectation transfers with error $O_M(K^4 H^{-30})$. Indeed on expansion each summand depends on $\B$ and at most two sets $R_i$. The reciprocal powers of $\mu$ are at most one there. Thus with probability tending to one the lower threshold is reached. Since $\eps$ is arbitrary this proves~\eqref{eq:max}.
+
+\section{Divisor residues}\label{sec:residues}
+We turn from the count $k_i$ to the actual prime factors in $R_i$. Given a model count $k_i=k$, the primes are $k$ independent draws with probabilities $1/((r-1)\sigma)$, by conditioning the independent Poisson variables. For $t\le K$ write $G_t=(\Z/4t\Z)^\times$ and $\Delta_t$ for the total variation distance between one draw reduced modulo $4t$ and the uniform law on $G_t$. We use the averaging over moduli and random subset products of~\cite[\S5]{kernels}. Here the moduli need not have prime odd part.
+
+For any fixed $D>0$,
+\begin{equation}\label{eq:delta}
+ \sum_{t\le K}\frac{\tau(t)\Delta_t}{\varphi(t)}\ll_D L^{-D}.
+\end{equation}
+To see this, first omit the factor $\tau(t)$. For $Z\ge\exp(L^4)$, $4K\le Z^{1/4}$. On any interval $(Z,z]$ with $z\le2Z$,~\eqref{eq:bv} gives a bound $\ll_B(\log Z)^{-B}$ for the sum over $t\le K$ of the maximal class errors in the prime sums weighted by $1/(r-1)$. This follows by partial summation, with the mean over reduced classes replacing the main term at cost of a factor two.
+
+\newpage
+The conversion from maximum error to total variation costs at most $\varphi(4t)\le4\varphi(t)$ before dividing by $\sigma$. Summing over dyadic intervals covering $\R$ gives any power saving in $L$. To restore $\tau(t)$, use Cauchy's inequality, $\Delta_t^2\le\Delta_t$ and
+\begin{equation}\label{eq:tot}
+ \sum_{t\le K}\frac{\tau(t)^j}{\varphi(t)}
+ \ll (\log K)^{2^j}\ll L^{2^j}\qquad(j=1,2).
+\end{equation}
+Indeed the local factor at a prime $\ell$ is $1+2^j/\ell+O(\ell^{-2})$.
+
+\sect{The simultaneous assertions}
+With probability tending to one, for every pair $i$ with $t=t_i\le K$ and $t\mid p-1$, the following bounds hold. Write $N_i(g)$ for the number of subsets of $R_i$ with product congruent to $g\in G_t$, including the empty subset.
+\begin{align}
+ |k_i-L|&\le 10\sqrt{LW},\label{eq:k}\\
+ \max_{g\in G_t}N_i(g)&\le L^5
+  \left(2^{k_i/2}+\frac{2^{k_i}}{\sqrt{\varphi(4t)}}\right),\label{eq:maxg}\\
+ N_i(-1)&\ge \frac{2^{k_i}}{3\varphi(4t)}\qquad(t\le Y_+).\label{eq:ming}
+\end{align}
+
+For each pair impose $p\equiv1\bmod t$, discarding incompatible pairs. This event has probability $\ll_M1/\varphi(t)$ by Brun--Titchmarsh. The conditional comparison in Lemma~\ref{lem:model} costs $O_M(K^2 H^{-30})$ in total. The Poisson tail argument, using the negative exponential parameter for the lower tail, gives failure probability $O(L^{-20})$ in~\eqref{eq:k}. In this range $k_i\le2L$. Replacing the $k_i$ drawn residues by independent uniforms costs at most $2L\Delta_t$ in total variation, admissible after summing by~\eqref{eq:delta}.
+
+For independent uniforms, the products over distinct nonempty subsets are pairwise independent and uniform. In fact choose one position in the symmetric difference and one in the subset missing that position. Conditional on all other entries the two products determine these entries bijectively. Consequently, given $k_i=k$,
+\[
+ \E\sum_g N_i(g)^2=2^k+\frac{4^k-2^k}{\varphi(4t)} .
+\]
+The formula includes collisions with the empty subset. Markov's inequality gives~\eqref{eq:maxg} except with probability at most $L^{-10}$. For~\eqref{eq:ming} the mean is $(2^k-1)/\varphi(4t)\ge H^{1/2}$ for large $X$ and the variance is at most the mean. Chebyshev's inequality gives failure probability $O(H^{-1/2})$. All these errors sum to $o(1)$ by~\eqref{eq:tot}.
+
+\newpage
+\section{Factors outside the model}\label{sec:outside}
+For the actual $R_i$ put $m_i=n_i/\prod_{r\in R_i}r$. Uniformly for $t_i\le K$ with $t_i\mid p-1$, we claim
+\begin{equation}\label{eq:remaining}
+              \log\tau(m_i)=O(L^{1/3})
+\end{equation}
+with probability tending to one. First use~\eqref{eq:sq} at $Y=\exp(L^{1/4})$, summed over the pairs by~\eqref{eq:tot}. Outside the exceptional set the repeated prime powers contribute $O(L^{1/4})$ to this logarithm. There are $O(1)$ prime factors above $X^{1/120}$ since $n_i\le2KX$. It remains to count distinct prime factors in
+\[
+ \mathcal D=\{r\le\exp(L^4)\}\ \cup\
+          \{X^{1/L^3}<r\le X^{1/120}\},
+\]
+where $r$ ranges over primes. Write $\nu_i$ for this count. For any selection of $30$ distinct primes of $\mathcal D$ their product $d$ is at most $X^{1/4}$. The congruences $t_i\mid p-1$, $d\mid n_i$ give at most one reduced class modulo $dt_i$, since $(n_i,t_i)=1$ under the first condition. Brun--Titchmarsh gives
+\[
+ \E\left[\mathbf1_{t_i\mid p-1}\binom{\nu_i}{30}\right]
+   \ll_M \frac{1}{\varphi(t_i)}
+           \left(\sum_{r\in\mathcal D}\frac1{r-1}\right)^{30}
+   \ll_M \frac{(1+W)^{30}}{\varphi(t_i)} .
+\]
+Summing and applying Markov's inequality shows $\nu_i\le L^{1/3}$ simultaneously with probability tending to one. This proves~\eqref{eq:remaining}.
+
+\sect{The number of pairs}
+By~\eqref{eq:tot} and Brun--Titchmarsh the expected number with $t_i\le K$ and $t_i\mid p-1$ is $O_M(L^2)$. Thus we may also assume there are at most $L^4$ of them.
+
+\sect{Products above $K$}
+With probability tending to one there is no contribution to $T$ from $t_i>K$. For clarity we give the counting argument of~\cite[\S4]{isolated} with the shifted divisor estimate from~\cite[\S5]{flips}. Write $s=abu-1$, $c=(ap+b)/s=abv-a-b$, $d=(p-1)/(ab)$. These give positive integers $u,v,d$ since $p\equiv1\bmod ab$ and $s\equiv-1\bmod ab$. By expansion
+\[
+          j=\frac{bu+v}a\in\Z_{>0},\qquad d=buv-u-j.
+\]
+
+\newpage
+Since $\max(a,b)\ge6$,
+\[
+ 1-\frac d{buv}=\frac1{bv}+\frac1{av}+\frac1{abu}\le\frac34 .
+\]
+If $\min(a,b)\ge2$ use $1/2+1/6+1/12$. Otherwise $v\ge2$ by positivity of $c$ and one uses $1/2+1/12+1/6$. Hence $buv\le4X/K$. For $w=bu$ and $v$ fixed, choose $b\mid w$ and $a\mid w+v$. These data recover the entire tuple. The number even over all integer inputs is at most
+\[
+              \sum_{wv\le4X/K}\tau(w)\tau(w+v)
+               \ll (X/K) H^3=o(X/H).
+\]
+This last shifted divisor estimate is proved in~\cite[\S5]{flips}. Dividing by the number of primes proves the assertion.
+
+\section{Comparison with the largest count}\label{sec:finish}
+Set $J=L+\sqrt{2\gamma L N}$. We prove
+\begin{equation}\label{eq:sandwich}
+ \lambda^{-1}\log(1+T)\le J+\opr(\sqrt L),\qquad
+ \lambda^{-1}\log(1+P_0)\ge J+\opr(\sqrt L).
+\end{equation}
+
+\sect{Upper bound}
+For each $i$ with $t=t_i\le K$, $t\mid p-1$, any divisor of $n_i$ is a divisor of $m_i$ times a subset product from $R_i$. If the former factor fails to be a unit modulo $4t$, it cannot contribute to~\eqref{eq:weak}. Each unit changes the two required residues to at most two other residues. Thus the count from $i$ is at most $2\tau(m_i)\max_g N_i(g)$.
+
+If $t>Y_+$, use~\eqref{eq:k}--\eqref{eq:maxg} and~\eqref{eq:remaining}. Since $\varphi(4t)\gg\sqrt t$, the resulting bound is
+\[
+          \exp\left(\lambda L-\tfrac18\sqrt L\,W^2\right)
+\]
+for all sufficiently large $X$. Here $\sqrt L\,W^2$ dominates $\sqrt{LW}$, and $\sqrt L\,W^2=o(L)$. For $t\le Y_+$ use the trivial bound $2^{k_i}$ for the maximum and the fact that the pair belongs to $\pair_+$ outside~\eqref{eq:squarefull}. By~\eqref{eq:max} and~\eqref{eq:remaining}, the logarithm of the count, with one added, is at most $\lambda J+\opr(\sqrt L)$ uniformly. The restriction to $L^4$ pairs in Section~\ref{sec:outside} costs only $O(W)$ on this scale. This proves the first bound.
+
+\newpage
+\sect{Lower bound and disjointness}
+Choose a pair in $\pair_-$ maximizing $k_i$. With probability tending to one it exists, has $a\ne b$, $4t_i\mid p-1$ and $\log t_i\le\sqrt L/W$. Every subset counted in~\eqref{eq:ming} gives a different flip. Its product $s$ is nonempty, so
+\[
+  H^{50}<\exp(L^4)<s\le X^{2/L^2},
+  \qquad c=(ap+b)/s>H^{50}
+\]
+for large $X$. By the collision estimate in~\cite[\S9]{flips}, these rows can all be retained for $P_0$ except at a set of $o(X/H)$ primes. Indeed for $t_i\le K$, $s,c>H^{50}$ and $(a,b)\ne(1,1)$, that estimate bounds the total number of rows participating in any collision by $O(K^7 X/H^{50})$. It counts even over integer congruences and hence applies in the fixed progression. Thus~\eqref{eq:ming} gives
+\[
+          \log(1+P_0)\ge \lambda k_i-\log(3\varphi(4t_i)).
+\]
+The loss is $o(\sqrt L)$. Equation~\eqref{eq:max} proves the second bound in~\eqref{eq:sandwich}.
+
+\sect{The limiting variable}
+We have shown for $U=F,P,P_0,T$ that
+\begin{equation}\label{eq:approx}
+ \lambda^{-1}\log(1+U)=J+\opr(\sqrt L)
+   =L+\sqrt{\gamma LW}+\sqrt{\gamma L/W}\,(N-W/2)+\opr(\sqrt L).
+\end{equation}
+The Taylor remainder is $\Opr(\sqrt{L/W})$ by~\eqref{eq:N}. This proves the common limiting law.
+
+\sect{The fraction retained}
+For $P_0$ the above collision estimate discards no retained row at almost all primes. The number with $t_i\le K$ and $s$ or $c$ at most $H^{50}$ has expectation $O_M(L)$ by~\cite[\S\S7--9]{flips}, since we may bound the sum by the corresponding one over all primes $1\bmod4$. The rows with $t_i>K$ occur with probability $o(1)$. Finally the rows with $a=b=1$ number at most $\tau(p+1)$. For that one pair the model and~\eqref{eq:remaining} yield
+\[
+            \log\tau(p+1)\le\lambda L+\Opr(\sqrt L).
+\]
+This is negligible in count relative to $F$ by the diverging second term in~\eqref{eq:approx}. The same is true of the small $s,c$ contribution by Markov's inequality. Hence $P_0/F\to1$ in probability, completing Theorem~\ref{thm:law}.
+
+\newpage
+\section{Counting the targets with an alternative}\label{sec:complements}
+Write $C(p)$ for the number of ordered targets with integral complement, meaning the choice obtained by exchanging all three coefficients. We have the pointwise bound
+\begin{equation}\label{eq:incidence}
+               |E(p)-6(F(p)+T(p))|\le C(p).
+\end{equation}
+
+Indeed, count incidences between a target and an integral alternative differing in one coefficient. A triple counted by $T$ gives one incidence for each of the six permutations of the labels, doubled precisely at a flip. There is no loss when some labels are equal. The marked change determines the three roles uniquely, since the two endpoints agree at one coefficient $p$ and at one coefficient $1$ and differ at the third. Thus there are $6(F+T)$ incidences.
+
+A target has at most two such neighbours. If $a$ is distinguished, the two tests are $ab\mid p-1$ and $ac\mid p-1$ by subtraction in~\eqref{eq:target}. If both hold then $bc\mid p-1$ by coprimality, so the complement is integral by~\cite[\S3]{tr}. A change that preserves type but moves the distinction from $a$ to $b$ requires $ab\mid p-1$, since the quotient changes by $\pm(p-1)(b-a)/(abc)$ and $(ab,b-a)=1$. The same applies at $c$. Therefore each target contributing to $E$ is counted exactly once by the incidences unless it has integral complement, in which case the discrepancy is at most one. This proves~\eqref{eq:incidence}.
+
+\begin{lem}\label{lem:complements}
+We have $C(p)\ll \tau(p+1)+C_*(p)$ with $\E C_*(p)\ll_M1$.
+\end{lem}
+\begin{proof}
+Distinguish $a$, order $b\le c$, and write $h=(b+c)/a$. The two complementary quotients are $(p+h)/(bc)$ and $(1+ph)/(bc)$. At a target with integral complement, $h$ is integral, $h\equiv3\bmod4$ and
+\[
+             p\equiv-h\bmod bc,\qquad bc\mid h^2-1 .
+\]
+Here $p\nmid abc$ by~\cite[\S2]{flips}. If $a=b=1$, then $c\mid p+1$, accounting for the first term. Define $C_*$ to count all remaining targets, including orderings. In these cases $h\le bc/2+2$. Indeed if $b=1$ use $a\ge2$, and if $b\ge2$ use $(b-2)(c-2)\ge0$. Since $bc\le p+h$, we have $bc\le2p+4$.
+
+
+\newpage
+Use the elementary classification in~\cite[\S5]{tr}. For $D\ge2$ let $U_0=0$, $U_1=1$, $U_{i+1}=DU_i-U_{i-1}$. Since $h>1$, the remaining possibilities lie in the two families
+\[
+ \begin{array}{lll}
+ a=1, & (b,c)=(U_i,U_{i+1}), & i\ge2,\\
+ a=D, & (b,c)=(U_i,U_{i+2}), & i\ge1\ \text{odd}.
+ \end{array}
+\]
+There are $O(\sqrt Y\log(2Y))$ tuples with $bc\le Y$. For $D=2$ use $U_i=i$. For $D\ge3$ use $U_i\ge(D-1)^{i-1}$, giving $D\le1+\sqrt Y$ and $i\ll\log(2Y)$. Consequently $\sum (bc)^{-3/4}$ converges over these tuples.
+
+For $bc\le\sqrt X$ the reduced class $p\equiv-h\bmod bc$ has probability $\ll_M1/\varphi(bc)$ by Brun--Titchmarsh. This sums to a bounded quantity since $\varphi(n)\gg n^{3/4}$. For larger $bc\le2X+4$ the integer count is $O(X/(bc))$. Its total is $O(X^{7/8})$ by the convergent sum. The bounded number of orders and types makes no difference.
+\end{proof}
+
+Thus $C(p)/F(p)\to0$ in probability by Section~\ref{sec:finish}. Equation~\eqref{eq:incidence} gives the ratio in Theorem~\ref{thm:others}. Since $F\le T$, the logarithm of $1+E$ differs from that of $1+T$ by $\Opr(1)$, completing the proof.
+
+\section{The loss from removing powers of the prime}\label{sec:loss}
+\begin{thm}\label{thm:loss}
+With the sampling in Section~1,
+\begin{align*}
+ F-P&=\Opr(1),&
+ F-P_0&=\tfrac14\tau(p+1)+\Opr(1),\\
+ E-6(F+T)&=\Opr(1),&
+ C&=3\tau(p+1)+\Opr(1).
+\end{align*}
+For $V=F-P_0,C$, the variables
+\begin{equation}\label{eq:second}
+              \frac{\lambda^{-1}\log(1+V)-L}{\sqrt L}
+\end{equation}
+converge jointly to the same standard normal variable, independent of the common limiting variable for $F,P,P_0,T,E$ in~\eqref{eq:law}. In particular $(F-P_0)/\tau(p+1)\to1/4$ in probability.
+\end{thm}
+
+\begin{proof}
+Let $D(p)$ count divisors $s$ of $p+1$ congruent to $3\bmod4$. The flips with $a=b=1$ are exactly these, with $c=(p+1)/s\ge2$. They all fail the stripped distinctness test because the factors $ac$ and $bc$ in~\eqref{eq:target} coincide. For the original denominators these two entries have different $p$-valuations. Theorem~\ref{thm:discrete} below bounds the expected number of further deletions, giving
+\[
+                F-P=\Opr(1),\qquad F-P_0=D(p)+\Opr(1).
+\]
+
+For the complementary choices with distinguished $a=1$, $b=1$ and $b\le c$, the two quotients are $s+1$ and $s+p$ with $s=(p+1)/c$. Either is a target precisely when $s$ is counted by $D(p)$. There are three positions for $c$, two choices of distinguished $1$ and two types. Thus
+\[
+                 C=12D(p)+C_*(p).
+\]
+\newpage
+Each of these $12D(p)$ targets contributes one single-change incidence from $ab=1$, and a second if $c\mid p-1$. Since $c\mid p+1$, the latter requires $c=2$, occurring exactly when $p\equiv5\bmod8$. The proof of~\eqref{eq:incidence} gives the sharper pointwise bound
+\[
+        |E-6(F+T)+12\cdot\mathbf1_{p\equiv5\bmod8}|\le C_*(p).
+\]
+The right hand side has bounded expectation by Lemma~\ref{lem:complements}.
+
+Take $i=(1,1)$. With probability tending to one, $R_i$ contains a prime $r\equiv3\bmod4$. Indeed its count in the model is Poisson of mean $\sigma/2+O(1)$ by Mertens' theorem in progressions, and Lemma~\ref{lem:model} transfers this assertion. By~\eqref{eq:sq}, with probability tending to one $Q_2(p+1)\le\exp(L^{1/4})$, so $r$ occurs only once. Multiplication by $r$ pairs the odd divisors prime to $r$ with the odd divisors divisible by $r$, exchanging the two classes modulo four. Since $2\parallel p+1$, this gives $D(p)=\tau(p+1)/4$ with probability tending to one.
+
+Finally $2^{k_i}\le\tau(p+1)\le 2^{k_i}\tau(m_i)$, so~\eqref{eq:remaining} gives
+\[
+             \lambda^{-1}\log\tau(p+1)=k_i+\Opr(L^{1/3}).
+\]
+By Lemma~\ref{lem:model}, $(k_i-L)/\sqrt L$ and $(N-W/2)/\sqrt{W/2}$ converge jointly to independent standard normal variables. Indeed the model has independent coordinates, and $\sigma=L+o(\sqrt L)$. In particular $\tau(p+1)/L\to\infty$ in probability. The estimates just proved and~\eqref{eq:approx} now give the joint assertion.
+\end{proof}
+
+\section{The bounded remainders}\label{sec:discrete}
+\begin{thm}\label{thm:discrete}
+The vector
+\[
+      (F-P,\quad F-P_0-D,\quad E-6(F+T),\quad C-12D)
+\]
+has a limiting distribution on $\Z^4$, with convergence of the first absolute moments. It converges jointly with the two Gaussian fluctuations in~\eqref{eq:law} and~\eqref{eq:second}, independently of them.
+\end{thm}
+Here the bounded moment statement uses the exact count $D$. The identity $D=\tau(p+1)/4$ outside an exceptional set was used only for convergence in probability.
+
+\begin{proof}
+We approximate the vector in mean by functions of finitely many residue classes. For the last two entries use the exact correction at $p\equiv5\bmod8$ above and the contribution of noncanonical complements with $bc\le B$, where $B\ge2$ is fixed. Their contribution to the third entry is one minus the number of single-change incidences at each such target. The omitted mean absolute error tends to zero as $B\to\infty$ by the convergent tail in Lemma~\ref{lem:complements}. The retained tests depend only on congruences, since $a\mid b+c$ and the labels are bounded.
+
+\newpage
+\sect{Truncating the packing problem}
+For either of the first two entries, first discard the rows with $a=b=1$ in the stripped problem only. The required quantity is the minimum number of deletions needed to remove all collisions, including repetitions within a row. Removing one row from the problem changes this minimum by at most one. Removing a row free of collisions leaves it unchanged.
+
+Keep just
+\begin{equation}\label{eq:finite}
+          t\le B,\qquad \min(s,c)\le(2B)^{1000}.
+\end{equation}
+We estimate the error in two steps. First drop $t>K$, costing $o(1)$ in mean by the integer count in Section~\ref{sec:outside}. Also drop rows with $B<t\le K$ and $\min(s,c)\le(2t)^{1000}$. Their expected number is
+\[
+                  \ll_M\sum_{t>B}\frac{\tau(t)\log(2t)}{t\varphi(t)}
+                       =o_{B\to\infty}(1).
+\]
+Indeed, ignoring the fixed progression except in the normalization, use Brun--Titchmarsh and the uniform reciprocal totient estimate in~\cite[\S\S7--8]{flips} with cutoff $(2t)^{1000}$. All resulting moduli are bounded by a fixed power of $\log X$, and $\varphi(t)\gg\sqrt t$ ensures convergence.
+
+\sect{Separation by size}
+Consider any pair of remaining rows, possibly coincident, at least one outside~\eqref{eq:finite}. Put $u=\max(B,t,t')$ and $R=(2u)^{20}$. One of the rows has $\min(s,c)>(2u)^{1000}$. Indeed, if $u>B$, use the row with product $u$. Put $h=(b+c)/a$ and $k=(a+c)/b$. By~\cite[\S9]{flips}, four times the six stripped entries are
+\begin{equation}\label{eq:cores}
+   s+1,\quad p+h,\quad (a/b)(p+h),\quad
+   p+s,\quad 1+pk,\quad (b/a)(1+pk).
+\end{equation}
+Equality of original entries also requires equality in~\eqref{eq:cores}.
+
+In the row with both factors large, $s+1$ lies between $(2u)^{990}$ and $p/(2u)^{990}$, and the last two entries lie between $p(2u)^{990}$ and $p^2/(2u)^{990}$. Each other entry is $\rho p$ plus an offset between $(2u)^{990}$ and $p/(2u)^{990}$, with $\rho=1$ or $a/b$. These bounds follow from $sc=ap+b$. If the other row has $\min(s,c)\le R$, substitute the smaller factor as a constant in~\eqref{eq:cores}. Its entries are polynomials of degree at most two in $p$, with rational coefficients of numerator and denominator at most $(2u)^{30}$ in absolute value. Since $u\le K$, the three size ranges exclude equality except possibly for an affine polynomial at a middle entry. Different slopes differ by at least $(2u)^{-31}$, and equal slopes leave unequal offsets. Thus there is no collision in this case.
+
+\newpage
+\sect{Coincidences of two large rows}
+It remains to treat pairs with both minima greater than $R$. The same separation argument, now with exponent $10$ in place of $990$, forces any middle entries that agree to have the same slope. Among the last two entries the coefficient of $1+pk$ is determined by reduction modulo $p$. It follows as in~\cite[\S9]{flips} that collisions require equal $s,h$ or $k$ respectively, or $s=h'$ after interchanging rows if necessary. Each of $s,h,k$ determines the row for fixed $a,b,p$. A within-row repetition at equal $h$ or $k$ requires $a=b=1$ and was already treated. Equal $s$ at distinct labels is impossible since $s$ would divide the nonzero determinant $ab'-a'b$.
+
+Write $z$ for the common value in the three remaining cases. Then
+\[
+                    R/u<z\ll u^2\sqrt X .
+\]
+For the upper bound use the identities
+\[
+ p=sh-\tfrac ba(s+1)
+  =\tfrac ba s k-(s+\tfrac ba)
+  =\tfrac ca s-\tfrac ba .
+\]
+At $z=h$ or $k$, we have $c\ge z/2$ and $s\ll uX/z$. Thus both expressions for $p$ in terms of $z$ have slope of denominator at most $u$ and constant term $O(u^2X/z)$, also using the last expression when $z=s$. Different slopes give the bound. Equal slopes force equal constant terms. At equal $h$ this forces identical rows. At equal $k$ it determines the sum and product of $s,b/a$, determining both since $s>u$. At $s=h'$ it gives $b/a=(b'/a')(s'+1)$, impossible since $s'>R$.
+
+For fixed labels and $z$ the prime lies in at most one class modulo a number $q$ with
+\[
+                 z^2/(4u^2)\le q\le 4u^2z^2.
+\]
+Indeed at $h=h'$ use $c=az-b$, $c'=a'z-b'$ dividing $p+z$, and at $k=k'$ use $c=bz-a$, $c'=b'z-a'$ dividing $1+pz$. In each case the gcd divides the nonzero determinant. At $s=h'$ use $z\mid ap+b$, $a'z-b'\mid p+z$, with gcd at most $b'$. The modulus $q$ is the least common multiple, with invertibility forced by solvability.
+
+For $z\le X^{1/5}$ Brun--Titchmarsh bounds the probability by $\ll_M(u/z)^{3/2}$ since $\varphi(q)\gg q^{3/4}$. Summing over $z>R/u$ gives $O_M(u^2/\sqrt R)$. For $z>X^{1/5}$ the integer bound $1+X/q$ and the upper bound on $z$ give $O(u^2 X^{4/5})$ inputs per choice of labels, negligible even after summing over $K^4$ choices.
+
+\newpage
+In each dyadic interval $U\le u<2U$ there are $O(U^4)$ label choices. Thus the expected number of collisions involving omitted rows is
+\[
+                 \ll_M\sum_{j\ge0}(2^j B)^{-4}+o(1).
+\]
+Each collision involving an omitted row can be removed by deleting at most one such row. This proves the required approximation in mean.
+
+\sect{Passing to finite distributions}
+For fixed $B$, each row in~\eqref{eq:finite} fixes $a,b$ and at least one of $s,c$ from a finite list. The remaining factor is affine in $p$. The flip tests depend only on finitely many congruences. Every coincidence test between entries, stripped or original, is an equality of rational polynomials in $p$, so is constant for all sufficiently large $p$. The minimum number of deletions is then a function of a fixed residue class of $p$ modulo a modulus depending only on $B$.
+
+The prime number theorem in fixed progressions now gives a limiting distribution for each truncated vector. The mean error tends to zero in the iterated limit $X\to\infty$, $B\to\infty$. Since the vectors are integer-valued, the finite distributions are Cauchy in total variation, and the same approximation by bounded variables gives uniform integrability in the limit. This proves convergence of the vector and the first absolute moments.
+
+The preceding moment estimates suffice for the proof of Theorem~\ref{thm:loss}. We may now apply both Gaussian laws in each of the finitely many reduced progressions for fixed $B$. They have the same joint limit in every progression, so the truncated vector is asymptotically independent of that limit. Letting $B$ tend to infinity proves the final assertion.
+\end{proof}
+
+\sect{Scope}
+The estimates describe typical primes in fixed progressions. They give no positive count at every prime and do not settle whether $T(p)=0$ infinitely often. The argument is an unconditional paper proof in an AI-assisted draft and has not been formalized in Lean.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{flips} \emph{Changing one coefficient in the Erd\H{o}s--Straus equation.} Companion draft, \texttt{flips.tex}, 2026.
+\bibitem{isolated} \emph{Isolated coefficient choices in the Erd\H{o}s--Straus equation.} Companion draft, \texttt{isolated.tex}, 2026.
+\bibitem{dual} B. Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2}{arXiv:2608.24035v2}, 2026.
+\bibitem{ford} K. Ford. \href{https://doi.org/10.1093/imrn/rnaf079}{\emph{Poisson approximation of prime divisors of shifted primes.}} Int. Math. Res. Not. \textbf{2025} (2025), no.~7, rnaf079.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{bt} H. L. Montgomery and R. C. Vaughan. \href{https://doi.org/10.1112/S0025579300004708}{\emph{The large sieve.}} Mathematika \textbf{20} (1973), 119--134.
+\bibitem{kernels} \emph{Quadratic kernels and isolated coefficients in the Erd\H{o}s--Straus equation.} Companion draft, \texttt{kernels.tex}, 2026.
+\bibitem{tr} \emph{Transfers between the two types of three-term Egyptian fractions.} Companion draft, \texttt{transfers.tex}, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

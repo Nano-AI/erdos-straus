@@ -1,6 +1,7 @@
 module
 
 public import ErdosStraus.TowerSupply
+public import ErdosStraus.PrimeRare
 public import ErdosStraus.ExactDensity
 
 /-!
@@ -14,42 +15,13 @@ namespace ErdosStraus.Tower
 open Finset Filter
 open scoped Topology
 
-private def Rare (P : ℕ → Prop) :=
-  Tendsto (fun H => proportion (Nat.primesLE H) P) atTop (𝓝 0)
-
-private theorem cover {P Q R : ℕ → Prop} (q : Rare Q) (r : Rare R)
-    (h : ∀ p, p.Prime → P p → Q p ∨ R p) : Rare P := by
-  unfold Rare at *
-  have lim := q.add r
-  rw [zero_add] at lim
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds lim
-    (fun _ => proportion_nonneg _ _) fun _ =>
-      proportion_cover fun p hp => h p (Nat.mem_primesLE.mp hp).2
-
-private theorem finite_union (F : Finset ℕ) (P : ℕ → ℕ → Prop)
-    (h : ∀ r ∈ F, Rare (P r)) : Rare (fun p => ∃ r ∈ F, P r p) := by
-  classical
-  induction F using Finset.induction_on with
-  | empty =>
-    unfold Rare
-    simpa only [notMem_empty,false_and,exists_false,proportion,filter_false,
-      card_empty,Nat.cast_zero,zero_div] using
-      (tendsto_const_nhds (x := (0 : ℝ)) (f := (atTop : Filter ℕ)))
-  | @insert a F _ ih =>
-    refine cover (h a (mem_insert_self _ _))
-      (ih (fun b hb => h b (mem_insert_of_mem hb))) ?_
-    rintro p _ ⟨r,mem,f⟩
-    rcases mem_insert.mp mem with rfl | m
-    · exact Or.inl f
-    · exact Or.inr ⟨r,m,f⟩
-
 private theorem rare_at {M L v : ℕ} (hl : 0 < L) (hv : L < v)
-    (d : ∀ m, 0 < m → m ≤ M → m ∣ L) (K : ℕ) : Rare (fun p => ¬Towers p M K) := by
+    (d : ∀ m, 0 < m → m ≤ M → m ∣ L) (K : ℕ) : PrimeRare (fun p => ¬Towers p M K) := by
   let F := (range (v*L)).filter (fun a => a.Coprime (v*L))
-  have u := finite_union F (fun a p => ¬Supply p L v K a)
+  have u := PrimeRare.finite_union F (fun a p => ¬Supply p L v K a)
     (fun a ha => missing_supply_rare hl (hl.trans hv) (mem_filter.mp ha).2 K)
-  have small : Rare (fun p => p ≤ v*L) := proportion_initial prime_sample_grows _
-  apply cover small u
+  have small : PrimeRare (fun p => p ≤ v*L) := proportion_initial prime_sample_grows _
+  apply PrimeRare.cover small u
   intro p hp bad
   by_cases t : p ≤ v*L
   · exact Or.inl t
