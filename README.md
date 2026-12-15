@@ -1,5 +1,13 @@
 # Exploring the Erdős–Straus conjecture
 
+**Status.** This repository is an AI-assisted exploration, written with OpenAI Codex and Anthropic Claude under human direction. It does not prove the conjecture.
+
+* **Machine-checked:** the Lean code in `ErdosStraus/`. It builds with `lake build`, contains no `sorry` and declares no axioms of its own.
+* **Not reviewed by a mathematician:** the PDFs in `output/pdf/`, their LaTeX in `article/` and the notes in `research/`. Any argument there that is not backed by a linked Lean theorem is a working draft and may contain errors.
+* **Novelty is not established.** Some results here may already be in the literature.
+
+Licensed under [Apache 2.0](LICENSE).
+
 For each integer `n ≥ 2`, can we find **three** positive integers `x, y, z` satisfying the following equation?
 
 ```
