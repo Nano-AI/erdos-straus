@@ -2,7 +2,7 @@
 
 The conjecture asks whether there is a solution for **each** integer n ≥ 2. If a prime divisor p of n has a solution, multiplying the three denominators by n/p gives a solution for n. So it would suffice to rule out a prime with zero solutions. The [two exact tests](products.md) make the remaining question precise.
 
-The five papers below are working drafts. The links to Lean identify the finite statements checked in this repository. The estimates as the variables grow are arguments on paper. They have had internal checks and have no claim of priority or external peer review.
+The papers below are working drafts. The links to Lean identify the finite statements checked in this repository. The estimates as the variables grow are arguments on paper. They have had internal checks and have no claim of priority or external peer review.
 
 ## Three different questions
 
@@ -27,7 +27,21 @@ Fix any J > 0. The proposed lower bound is D(p) ≥ c_J (log X)³ for all but a 
 
 A short product row supplies three denominators, including a multiple p·k with 4k congruent to 1 modulo p. No multiple from a Type II triple can have that residue. [MultipleClass.lean](../ErdosStraus/MultipleClass.lean) proves this for a general numerator. [WindowPacking.lean](../ErdosStraus/WindowPacking.lean) proves the full count of distinct denominators given size and uniqueness conditions on the selected rows. The proof of how many such rows occur uses prime distribution and moments outside Lean.
 
-[Akaka's indexed abstract](https://aixiv.online/abs/2609.03153) reports a cubic lower bound for strict Type II solutions, with a range of numerators. We have not independently verified that argument. Our draft treats numerator 4, both types together, and disjointness across the entire collection. Neither the exponent nor the resemblance of two statements establishes priority.
+[Akaka, v0.8, Theorem 2](https://zenodo.org/records/22905042/files/prime-abundance-preprint-v0.8.pdf#page=3) gives at least a constant times (log X)³/m strict Type II triples for m/p outside O(mX/(log X)⁴) primes in (X, 2X]. A single m between 4 and (log X)³ is fixed for the block. [Section 13 of our draft](../output/pdf/typical-primes.pdf#page=13) derives a spacing consequence from his parameters. The denominators remain pairwise distinct after removing all factors of p. The main result proposed in our draft treats numerator 4 and requires separation across both types together. We have not independently replayed Akaka's formal development.
+
+## What if we let the numerator vary?
+
+[Counts across numerators](../output/pdf/composite-upper.pdf) · [LaTeX](../article/composite-upper.tex)
+
+Write F₃(n) for the total number of sorted triples over all positive numerators with denominator n. The proposed elementary bound on the sum of F₃(n) through X is O_ε(X^(5/4+ε)). For a fixed numerator m in the range 1 to 3X, the bound gains an additional factor of m^(−3/4). The paper gives deterministic enumeration bounds and separately discusses a stronger geometric claim in the literature.
+
+One can also count each numerator once, however many triples it has. For each fixed 0 < η < 1, Section 7 restricts to m between n^(η/4000) and n^η with additional size and divisibility conditions on the triple. Even with these restrictions the proposed lower bound over odd n in (X/2, X] is a constant times X (log X)¹⁰ for coprime pairs (m,n), or X (log X)¹¹ allowing a common factor. A large count across numerators alone gives no guarantee for m = 4.
+
+## Can small character values predict the first success?
+
+[Character comparison](../output/pdf/characters.pdf) · [Source](../article/characters.tex) · [Examples](../test_shortcuts.py)
+
+The paper compares sets of primes with matching values of every Dirichlet character of bounded order whose modulus has prime factors at most 4B. Arbitrary powers of those primes are allowed. Some primes miss both tests through B, while others have counts of orders B log B and B in the two tests. Both groups have later solutions. The result limits predictions based on this restricted information. The examples check particular shortcuts.
 
 ## How big is the average over primes?
 

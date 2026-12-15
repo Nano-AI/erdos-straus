@@ -1,0 +1,369 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/cubic.tex
+% cp tmp/latex/cubic.pdf output/pdf/cubic.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={A prescribed cubic denominator in the Erdős--Straus equation},
+  pdfauthor={\ArticleAuthor},pdfsubject={Vieta descent, quadratic nonresidues and polynomial values}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else A prescribed cubic denominator\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Diophantine equations}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.105}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Np}{\mathcal P}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+A prescribed cubic denominator in the\\
+Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We prescribe one denominator as a cubic in the input prime and leave the two others free. Under a fixed lower bound on the least quadratic nonresidue, at most $O(\sqrt X)$ primes up to $X$ admit the prescription. Apart from $O_\eps(X^{1/3+\eps})$ exceptions they belong to finitely many explicit quadratic sequences. An integral Vieta descent excludes two classes uniformly in the leading coefficient. Two other slopes admit quadratic constructions compatible with every finite list of small quadratic residues.
+\end{quotation}
+
+\section{Which primes admit one fixed coordinate?}
+Fix integers $A,C>0$ and $B$ with $\gcd(A,B,C)=1$. Write $M=\max(A,\abs{B},C)$ and let $\ell(p)$ be the least positive quadratic nonresidue modulo the odd prime $p$. Consider
+\begin{equation}\label{eq:target}
+ \frac4p=\frac1x+\frac1y+\frac1z,\qquad
+ x=\frac{p(Ap^2+Bp+C)}{4C},\qquad x,y,z\in\Z_{>0}.
+\end{equation}
+No order or distinctness is required. Let $\Np(X)$ be the set of primes $p\le X$ with $p\equiv1\bmod4$ and $\ell(p)>M$ admitting~\eqref{eq:target}. Constants may depend on $A,B,C$.
+
+\begin{thm}\label{thm:count}
+For each fixed $r\ge2$, apart from $O_{r,\eps}(X^{1/(r+1)+\eps})$ primes, $\Np(X)$ lies in the union of the values at positive integers of a finite list of rational polynomials of degrees $2$ through $r$, specified in Section~\ref{sec:terminal}. In particular
+\[
+ \#\Np(X)\ll\sqrt X.
+\]
+Unless $B=Ah+C/h$ for some $h\mid C$ with $(h,C/h)=1$ and either $4\mid h$ or
+\[
+ h\equiv3\pmod4,\qquad \left(\frac Ah\right)=-1,
+\]
+we have $\#\Np(X)\ll_\eps X^\eps$. Here the symbol is the Jacobi symbol. In particular the smaller bound holds when $B^2-4AC$ is not a square.
+\end{thm}
+
+\begin{thm}\label{thm:small}
+Let $H\ge4$, $|B|,C\le H$ and $p\equiv1\bmod4$ with $\ell(p)>4H$. We impose no upper bound on $A$. If~\eqref{eq:target} holds and $C\mid4L$ for $L=4yz-p(y+z)$, then some $h\mid C$ satisfies
+\[
+ B=Ah+C/h,\qquad (4L/C)\mid p+h .
+\]
+In particular $C=1,2$ are impossible. For $C=4$ we must have $B=4A+1$ and $A\equiv7\bmod8$.
+\end{thm}
+
+Any fixed lower bound on $\ell(p)$ holds for infinitely many primes by Dirichlet's theorem and reciprocity. Take $p$ congruent to one modulo eight and every odd prime up to that bound. Both results concern just one value of $x$. An excluded prime may admit many other representations.
+
+The two bounds use the same quadratic equation. For Theorem~\ref{thm:count} we follow a fixed number of rational root replacements and count the surviving pairs. The divisibility assumption in Theorem~\ref{thm:small} instead gives an integral recurrence. A quadratic sign persists through every step and forces termination.
+
+\newpage
+\section{Removing the prescribed term}\label{sec:remove}
+Elsholtz and Tao~\cite[Proposition~1.9]{et} study residue classes admitting polynomial formulas for all three denominators. Here $y,z$ can vary arbitrarily with $p$. We use the Type~I equations~\cite[(2.1)--(2.2), Proposition~2.2]{et}, deriving the required form below. The sign argument is related to their square obstruction~\cite[Proposition~1.6 and \S4]{et}.
+
+For both theorems suppose that~\eqref{eq:target} holds with $p\equiv1\bmod4$ and $p>C$. We can write
+\begin{equation}\label{eq:v}
+ v=\frac{Ap+B}{C},\qquad T=\frac{pv+1}4,\qquad x=pT
+\end{equation}
+with $v,T$ positive integers. Indeed $C\mid p(Ap+B)$ and $(p,4C)=1$, so $v,T$ are integral. Positivity follows from $4T=pv+1$ and $T>0$. Thus $v\equiv3\bmod4$, $(v,T)=1$ and $(A,C)=(B,C)=1$. Parentheses on two integers denote their greatest common divisor.
+
+\sect{Two remaining terms}
+Subtracting $1/x$ gives $v/T=1/y+1/z$. Therefore
+\[
+ d=vy-T>0,\quad e=vz-T>0,\qquad de=T^2.
+\]
+Write $g=(d,e)$. Since the coprime integers $d/g,e/g$ have square product, there are positive coprime integers $a,b$ with
+\[
+ d=ga^2,\qquad e=gb^2,\qquad T=gab.
+\]
+Interchange $y,z$ so that $a\le b$. Since $v\mid ga(a+b)$ and $(v,ga)=1$, we have
+\begin{equation}\label{eq:ab}
+ a+b=jv,\qquad 4gab=pv+1,\qquad y=gaj,\qquad z=gbj
+\end{equation}
+for a positive integer $j$ coprime to both $a$ and $b$. Conversely these identities with~\eqref{eq:v} give a solution. Neither $y$ nor $z$ is divisible by $p$. Indeed $p\nmid gab$, and $p\mid j$ would make the three reciprocals sum to at most $3/p$.
+
+\sect{The quadratic sign}
+For an odd prime $q\mid T$, quadratic reciprocity and $pv\equiv-1\bmod4T$ give
+\[
+ \left(\frac qv\right)
+ =(-1)^{(q-1)/2}\left(\frac vq\right)
+ =\left(\frac pq\right)=\left(\frac qp\right)
+\]
+with the Jacobi symbol on the left. If $2\mid T$, then $v\equiv-p\bmod8$ gives the same identity for $q=2$. Since $d\mid T^2$ and $4d\equiv-1\bmod v$,
+\begin{equation}\label{eq:sign}
+ \left(\frac gp\right)=\left(\frac dp\right)=\left(\frac dv\right)=-1,\qquad
+ \left(\frac{ab}p\right)=-1,\qquad g\ge\ell(p).
+\end{equation}
+The second sign follows from $4gab\equiv1\bmod p$. In the notation of the companion draft~\cite[\S2]{coordinate}, the integer $L$ of Theorem~\ref{thm:small} satisfies
+\[
+ L=gj^2,\qquad Lv=y+z,\qquad 4yz=L(pv+1),\qquad
+ L\mid y^2,\qquad \left(\frac Lp\right)=-1 .
+\]
+These follow at once from~\eqref{eq:ab}. Sections~\ref{sec:terminal}--\ref{sec:restrictions} and~\ref{sec:grid}--\ref{sec:pell} use $\ell(p)>M$ for the count. Section~\ref{sec:integral} uses only the hypotheses stated there.
+
+\newpage
+\section{The polynomials at the end of a descent}\label{sec:terminal}
+Eliminating $p,v$ in~\eqref{eq:v}--\eqref{eq:ab} gives
+\begin{equation}\label{eq:conic}
+ C(a+b)^2-Bj(a+b)+Aj^2=4Agj^2 ab .
+\end{equation}
+Hold $g,j$ fixed. At a positive rational pair $u\le w$ on this conic replace the larger coordinate by the other root of the quadratic in $w$. With $K=4Agj^2/C$ the new coordinate is
+\begin{equation}\label{eq:jump}
+ w'=(K-2)u+Bj/C-w
+     =\frac{Cu^2-Bju+Aj^2}{Cw}.
+\end{equation}
+As long as $0<w'<u$, iterate on the pair $(w',u)$. We count the replacement producing zero as the final step. We will justify descent either to completion or to any fixed depth.
+
+\sect{A zero after $i$ steps}
+At a pair $(0,u)$ the number $R=Cu/j$ is a positive rational root of the monic polynomial
+\begin{equation}\label{eq:roots}
+ R^2-BR+AC=0 .
+\end{equation}
+It and the other root $S=AC/R$ are positive integers. To reverse the steps multiply each coordinate by $C/j$. Starting at zero gives
+\begin{equation}\label{eq:rec}
+ U_0=0,\qquad U_1=R,\qquad
+ U_{n+1}=(K-2)U_n+B-U_{n-1}.
+\end{equation}
+Thus $U_i=Ca/j$ and $U_{i+1}=Cb/j$. Since $C^{i-1}U_i$ is integral by induction and $(a,j)=1$, we have $j\mid C^i$. Moreover $U_i+U_{i+1}=Cv$, so
+\begin{equation}\label{eq:list}
+ p=\frac{U_i+U_{i+1}-B}{A}.
+\end{equation}
+For fixed $i,j,R$ this is a rational polynomial of degree $i$ in the positive integer $g$, since $U_{i+1}$ has leading term $R K^i$.
+
+\sect{Why the linear case disappears}
+If the first replacement gives zero, then $a=jR/C$ and $b=jv-a\equiv jS/C\bmod p$. Thus $ab\equiv j^2 A/C\bmod p$. Both $A$ and $C$ are positive and smaller than $\ell(p)$, contradicting~\eqref{eq:sign}.
+
+For Theorem~\ref{thm:count} use~\eqref{eq:list} for $2\le i\le r$, all positive divisors $j\mid C$ (as justified below) and both possible positive roots in~\eqref{eq:roots}. The list is a necessary condition when the descent ends in zero by step $r$. At depth two the formula simplifies to
+\begin{equation}\label{eq:quadratic}
+ Ap=RK^2-2RK+(K-1)S .
+\end{equation}
+Values in the list still have to satisfy the primality, integrality and positivity conditions.
+
+\newpage
+\section{Restrictions on a terminating descent}\label{sec:restrictions}
+Suppose the descent ends at step $i\ge2$. Define $V_n=U_n+U_{n+1}$, so $V_0=R$, $V_i=Cv$ and
+\begin{equation}\label{eq:sums}
+ V_n+V_{n-1}=K U_n+B\qquad(n\ge1).
+\end{equation}
+
+\sect{The denominator of $K$}
+In fact $j\mid C$. It suffices to show that the reduced denominator of $K$ is coprime to $j$, because~\eqref{eq:rec} then gives the same for $U_i=Ca/j$, and $(a,j)=1$. Suppose instead that $q\mid j$ is a prime with $\operatorname{ord}_q K=-m<0$, where $\operatorname{ord}_q$ is the exponent of $q$ in a rational number. Then $t=\operatorname{ord}_q C>m$, and the valuations of $R,S$ are $0,t$ in some order by $(B,C)=(A,C)=1$.
+
+By~\eqref{eq:rec}, $V_i=F_i(K)R+G_i(K)S$ for monic integral polynomials of degrees $i,i-1$. Indeed $U_1=R$, $U_2=(K-1)R+S$, and the highest powers in $U_{n+1}$ come from $K U_n$ for $n\ge2$. Thus the two terms in $V_i$ have valuations $-im+\operatorname{ord}_q R$ and $-(i-1)m+\operatorname{ord}_q S$. These are unequal with negative minimum, contradicting integrality of $V_i$.
+
+\sect{A congruence}
+Write $K$ in lowest terms with numerator $A L_0$, where
+\[
+ L_0=\frac{4gj^2}{(4gj^2,C)}.
+\]
+This uses $(A,C)=1$. All denominators in~\eqref{eq:rec} are invertible modulo $AL_0$. By~\eqref{eq:sums} the adjacent sums alternate between $R$ and $S$ modulo $AL_0$. Relabel the roots if necessary so that $Cv\equiv S\bmod AL_0$. Then $A\mid R$, since $Cv=Ap+B$ and $B=R+S$. Consequently
+\begin{equation}\label{eq:necessary}
+ R=Ah,\quad S=C/h,\quad (h,C/h)=1,\quad
+ B=Ah+C/h,\qquad p\equiv-h\pmod{L_0}
+\end{equation}
+for some $h\mid C$. Coprimality follows from $(B,C)=1$.
+
+\sect{The sign of $A$}
+If $C$ is odd then $4\mid L_0$, so $h\equiv3\bmod4$. If $C\equiv2\bmod4$ then $L_0$ is even and $h$ is odd. For even $C$ and odd $h$, multiply $Cv=A(p+h)+C/h$ by $h$. Since $hv-1$ is even and $(A,C)=1$, we get $4\mid p+h$, thus $h\equiv3\bmod4$. Now $4\mid hv-1$, so $8\mid p+h$. Here $p\equiv1\bmod8$ by $\ell(p)>M\ge2$, whence $h\equiv7\bmod8$. If $h$ is even then $4\mid h$ by coprimality and the cases just considered.
+
+For odd $h$, write $C/h=2^e m$ with $m$ odd. We have $p\equiv-h\bmod m$. By reciprocity and $m\le M<\ell(p)$ the Jacobi symbols satisfy
+\[
+ \left(\frac mh\right)=\left(\frac{-h}m\right)=\left(\frac pm\right)=1 .
+\]
+If $e>0$ also $(\frac2h)=1$. Reducing $Ap\equiv-C/h\bmod h$ and using $(\frac ph)=1$ now gives $(\frac Ah)=-1$.
+
+\newpage
+\section{When the recurrence coefficient is integral}\label{sec:integral}
+We prove Theorem~\ref{thm:small} under the more general conditions
+\begin{equation}\label{eq:explicit}
+ \ell=\ell(p)>C,\qquad sA\ell>4+2|B|+AC,\qquad s=\frac4{(4,C)} .
+\end{equation}
+Indeed $4AH\ge4+2H+AH$ for $H\ge4$. For $C=1,2,4$, $\ell>2M^2$ also implies~\eqref{eq:explicit}.
+
+\sect{Scaling}
+Write $d=(4,C)$, $c=C/d$ and $\lambda=L/c$. Then $\lambda$ is integral by $C\mid4L$ and $(s,c)=1$. With $Y=dy$, $Z=dz$ and $V=Ap+B$, the relations in Section~\ref{sec:remove} give
+\[
+ Y+Z=\lambda V,\qquad \lambda\mid Y^2,\qquad
+ F(Y,Z)=(Y+Z)^2-B\lambda(Y+Z)+AC\lambda^2-sA\lambda YZ=0.
+\]
+Here $sA\lambda=K$. Since $c\le C<\ell$, we have $(\frac{\lambda}p)=-1$ and $\lambda\ge\ell$. For $0\ne W\in\Z$ with $\lambda\mid W^2$,
+\[
+ W^2/\lambda\ge\ell,\qquad |W|\ge\ell .
+\]
+Otherwise the positive integer $W^2/\lambda<\ell$ would be a square modulo $p$, making $W^2$ a nonsquare.
+
+\sect{Descent}
+Suppose $0<Y\le Z$. The other root in the second variable is
+\[
+ W=sA\lambda Y+B\lambda-2Y-Z,\qquad W+Y=\lambda V',\quad V'=sAY+B-V .
+\]
+Thus $F(W,Y)=0$ and $\lambda\mid W^2$ since $W\equiv-Y\bmod\lambda$. If $W<0$, then $|Y+W|\le Y|W|/\ell$. Hence $F(Y,W)>0$ by $sA>|B|/\ell$, a contradiction. Also
+\[
+ \frac{F(Y,Y)}{\lambda Y^2}
+ =\frac4\lambda-\frac{2B}Y+\frac{AC\lambda}{Y^2}-sA
+ \le\frac{4+2|B|+AC}{\ell}-sA<0 .
+\]
+Since $F(Y,Y)=(Y-Z)(Y-W)$, we have $0\le W<Y$. Replacing $(Y,Z)$ by $(W,Y)$ preserves the displayed equations with $V'$ and strictly decreases the smaller coordinate until it is zero.
+
+\sect{The terminal congruence}
+At a terminal pair $(0,\lambda U)$, we have $U>0$ and $U(B-U)=AC$. Along the descent $V$ alternates modulo $sA$ between $Ap+B$ and $-Ap$. In fact this holds modulo $sA\lambda$. Both terminal coordinates are multiples of $\lambda$, and the root formula run backwards preserves this property. Thus $\lambda\mid Y$ at every step, proving the stronger alternation.
+
+One of $U,B-U$ is therefore $-Ap$ modulo $sA\lambda$. Write it as $Ah$. The product gives $h\mid C$ and $B=Ah+C/h$, with $s\lambda=4L/C$ dividing $p+h$. Also $j\mid C$ since $\lambda\mid dy,dz$ and $(y,z)=gj$. As $h,s$ are squares modulo $p$, $(p+h)/(s\lambda)$ is a nonresidue. Hence $p+h\ge s\lambda\ell$.
+
+\sect{Small $C$}
+For $C\mid4$ the recurrence is integral. For $C=1$ we get the contradiction $4\mid p+1$. For $C=2$ we need $h=1$, giving $2v=A(p+1)+2$, impossible modulo four since $A,v$ are odd. For $C=4$, $h=2$ would make $B$ even, and $h=1$ gives $4v=A(p+1)+4$, again impossible. Thus $h=4$, $B=4A+1$ and $j=1$ since $j\mid4$ and $gj^2\mid p+4$. As $p\equiv1\bmod8$ by $\ell>2$, reducing $4v=A(p+4)+1$ modulo eight gives $A\equiv7\bmod8$.
+
+\sect{Lean verification}
+In \texttt{ErdosStraus.Coordinate}, \texttt{Vieta.Params.descent} proves the integral descent. Under the hypotheses of Theorem~\ref{thm:small}, including $\ell>4H$, \texttt{Residual.terminal\_full} gives $\lambda\mid dy$, the factorization $B=Ah+C/h$ with $h\mid C$, and $s\lambda\mid p+h$ from the residual data of Section~\ref{sec:remove}. The theorem \texttt{no\_small\_slope} excludes $C=1,2$ given a representation with~\eqref{eq:v} and $p\nmid yz$. The weaker threshold~\eqref{eq:explicit}, the restriction for $C=4$ and the counting estimates are paper proofs.
+
+\newpage
+\section{A fixed number of steps for rational coefficients}\label{sec:grid}
+When $K$ is nonintegral, the denominators of successive coordinates can grow. For a fixed number of steps we can still work on a discrete grid. Throughout this section $r\ge2$ is fixed. In each estimate the implicit constants may also depend on $r$.
+
+\begin{lem}\label{lem:grid}
+For all sufficiently large $g+j$, every positive pair $u\le w$ satisfying~\eqref{eq:conic} on the grid $C^{-r}\Z$ satisfies
+\begin{equation}\label{eq:size}
+ w\gg g j^2 u .
+\end{equation}
+If the other root $w'$ also belongs to this grid then $0\le w'<u$.
+\end{lem}
+
+\begin{proof}
+First $uw$ tends uniformly to infinity with $g+j$. Otherwise $uw$ is bounded along a sequence with $g+j\to\infty$. Only finitely many positive grid pairs have bounded product, so fix one pair along a subsequence. Dividing~\eqref{eq:conic} by $j^2$ bounds $g$. For each possible $g$ the equation for $j$ is a nonzero polynomial, since the constant term is $C(u+w)^2>0$. This gives only finitely many $j$, a contradiction.
+
+By $2|B|jw\le w^2+B^2j^2$ we have
+\[
+ 4Agj^2uw\le (4C+1)w^2+(A+B^2)j^2 .
+\]
+The final term is eventually at most $2Agj^2uw$, proving~\eqref{eq:size}. A negative root has magnitude at most $|B|ju/(Cw)\ll1/(gj)$, eventually smaller than $C^{-r}$. If $w'\ge u$, apply~\eqref{eq:size} also to $(u,w')$. Then
+\[
+ (gj^2u)^2\ll ww'=u^2-(B/C)ju+(A/C)j^2\ll(u+j)^2.
+\]
+This is impossible for large $g+j$ since $(u+j)/(gj^2u)\le1/(gj^2)+C^r/(gj)$.
+\end{proof}
+
+\sect{The cost of surviving $r$ steps}
+After $i$ replacements starting from integers, each coordinate belongs to $C^{-i}\Z$ by~\eqref{eq:jump}. Thus Lemma~\ref{lem:grid} applies through step $r$. If no zero has occurred, there are $r+1$ successive positive pairs, including the original pair and the last one. Applying~\eqref{eq:size} to each and using $C^{-r}$ as a lower bound on the final coordinate gives
+\[
+ b\gg (gj^2)^{r+1}.
+\]
+For $p\le X$, we also have $b<jv\ll j X$. Consequently
+\[
+ g\ll X^{1/(r+1)}j^{-2+1/(r+1)} .
+\]
+The exponent of $j$ is below $-1$. Summing over $j$, and including the finitely many pairs with bounded $g+j$, leaves $O(X^{1/(r+1)})$ possible pairs $(g,j)$ outside the polynomial list.
+
+\sect{A special case}
+If $C\mid4gj^2$, the grid $C^{-2}\Z$ is preserved at every step. By Lemma~\ref{lem:grid} with $r=2$, all but finitely many such pairs $(g,j)$ therefore force termination. In particular when $C\mid4$ and no $h$ satisfies Theorem~\ref{thm:count}, only finitely many pairs occur. As the next section shows, each fixed pair contributes just $O(\log(2X))$ values.
+
+\newpage
+\section{How many solutions can one pair produce?}\label{sec:pell}
+Put $D=Agj^2-C>0$ by~\eqref{eq:sign}. In terms of $s=a+b$, $t=b-a$, equation~\eqref{eq:conic} reads
+\[
+ Ds^2+Bjs-Aj^2=Agj^2t^2 .
+\]
+Completing the square gives
+\begin{equation}\label{eq:pell}
+ (2Ds+Bj)^2-4Agj^2D t^2=j^2(B^2+4AD)>0.
+\end{equation}
+The variables and coefficients are bounded by fixed powers of $2X$, since $gab=T\ll X^2$ and $j\le a+b$. We give the uniform estimate needed for this varying quadratic equation.
+
+\begin{lem}\label{lem:pell}
+Let $d,N$ be positive integers at most $Y$, with $Y\ge2$. There are $O_\eps(Y^\eps)$ integer pairs of absolute values at most $Y$ satisfying $z^2-dw^2=N$.
+\end{lem}
+
+\begin{proof}
+If $d$ is square, factor the difference of squares. Otherwise absorb the square factor of $d$ into $w$. We may thus take $d>1$ squarefree, with $|w|\le Y^{3/2}$. Remove the common factor $h=(z,w)$, where $h^2\mid N$, and write
+\[
+ z_0^2-dw_0^2=N_0=N/h^2,\qquad (z_0,w_0)=1.
+\]
+There are at most $\tau(N)$ choices of $h$, where $\tau$ counts positive divisors. As $(w_0,N_0)=1$, the primitive pairs fall into the classes
+\[
+ z_0\equiv aw_0\pmod{N_0},\qquad a^2\equiv d\pmod{N_0}.
+\]
+There is just one class if $N_0=1$. There are at most $4\tau(N_0)$ classes in general. An odd prime power coprime to $d$ has at most two roots by simple lifting. At a prime dividing $d$, squarefreeness gives one root at exponent one and none higher. An odd unit has at most four square roots modulo a power of two, since two such roots are equal up to sign modulo the preceding power.
+
+Fix a class and change simultaneous signs to make $\alpha=z_0+w_0\sqrt d$ positive. The quotient of two such $\alpha$ belongs to $\Z[\sqrt d]$ and has norm one. Indeed rationalizing the denominator gives two numerators divisible by $N_0$ by the class congruences. A quotient greater than one is at least two, since its sum with its inverse is an even integer greater than two. Both $\alpha$ and its conjugate are bounded by $2Y^2$ in absolute value and their product is at least one. Thus the class gives $O(\log Y)$ possibilities. The bound $\tau(N)\ll_\eps N^\eps$ completes the proof. For fixed $N$ this gives $O_N(\log(2Y))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:count}]
+For fixed $g,j$, Lemma~\ref{lem:pell} bounds the number of pairs in~\eqref{eq:pell} by $O_\eps(X^\eps)$, after adjusting $\eps$. They recover $s,t$ and then $p$ by $s=jv$. Section~\ref{sec:grid} gives the claimed exceptional count. For $r=2$ each polynomial in~\eqref{eq:quadratic} gives $O(\sqrt X)$ values, and we may take $\eps<1/6$. If Section~\ref{sec:restrictions} excludes termination, we may take $r$ arbitrarily large.
+\end{proof}
+
+\newpage
+\section{Two quadratic constructions}\label{sec:examples}
+The polynomial list concerns input values. We now exhibit two families in which the cubic coordinate occurs and every fixed finite set of small quadratic-residue tests can be passed. For a positive integer parameter $t$ use either column below.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+ & First family & Second family\\
+\midrule
+$(A,B,C)$ & $(5,16,3)$ & $(7,29,4)$\\
+Restriction & $t\equiv2\bmod3$ & $t\equiv3\bmod4$\\
+$p$ & $80t^2+52t-3$ & $7t^2+26t-4$\\
+$g$ & $3t$ & $t$\\
+$a$ & $(20t+14)/3$ & $(7t+27)/4$\\
+$b$ & $(20t-2)a+5$ & $(7t-2)a+7$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+In both families $j=1$ and $K=4Ag/C$ is $20t$ or $7t$. The roots $R,S$ in~\eqref{eq:quadratic} are $1,AC$, in that order. Substitution gives $a+b=(Ap+B)/C$ and $4gab=p(a+b)+1$. Hence $(x,y,z)=(pgab,ga,gb)$ solves~\eqref{eq:target} at every indicated value, even when $p$ is composite.
+
+\sect{Local conditions}
+Fix $Y>10$. In the first family take $t$ odd, $t\equiv2\bmod3$ and $t\equiv1\bmod5$. In the second take $t\equiv3\bmod4$, $t\equiv2\bmod3$ and $t\equiv1\bmod7$. These ensure $p\equiv1\bmod8$ and nonzero square values at the stated odd primes. The discriminants are $16\cdot229$ and $4\cdot197$. At the odd prime dividing the discriminant the leading coefficient is a square, since $(80/229)=(5/229)=1$ and $(7/197)=(197/7)=1$ in Legendre notation. Avoid the double root there.
+
+At each remaining odd prime $q\le Y$ we have $q\ge5$. The sum of the quadratic character of the polynomial over $\mathbb F_q$ equals minus the character of the leading coefficient. Indeed, after completing the square use $\sum_s(\frac{s^2-c}{q})=-1$ for $c\ne0$, obtained by counting $(s-z)(s+z)=c$. At most two zeros leave at least $(q-3)/2$ nonzero square values counted with multiplicity. Combine the choices by the Chinese remainder theorem.
+
+\sect{What is conditional}
+After restriction to the resulting progression each quadratic remains irreducible over the rationals. There is no fixed prime divisor, since primes dividing the step have prescribed nonzero values and the others see every argument. By Bunyakovsky's conjecture~\cite[p.~11]{bh} each would take infinitely many prime values. At any such prime $p>Y$, reciprocity gives $\ell(p)>Y$. Thus the conjecture would preclude any uniform exclusion by a fixed bound on $\ell(p)$ for either of these cubic formulas.
+
+\begingroup\small
+\noindent\textcolor{muted}{This AI-assisted draft makes no claim of priority. Section~\ref{sec:integral} specifies the scope of the Lean verification.}
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{2pt}
+\bibitem{bh} S. L. Aletheia-Zomlefer, L. Fukshansky and S. R. Garcia. \emph{The Bateman--Horn conjecture: heuristics, history, and applications.} \href{https://arxiv.org/pdf/1807.08899v4\#page=11}{arXiv:1807.08899v4}.
+\bibitem{coordinate} \emph{Prescribing one denominator in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{coordinate.tex}.
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. Numbering from \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,505 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/descent.tex
+% cp tmp/latex/descent.pdf output/pdf/descent.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Denominators at prime powers in the Erdős--Straus equation},
+  pdfauthor={\ArticleAuthor},pdfsubject={Disjoint representations and the limits of rescaling}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Denominators at prime powers\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Diophantine equations}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.105}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\qr}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\ph}{\varphi}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Denominators at prime powers in the\\
+Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} Fix $n\ge2$. For almost all primes $p$ the divisor identity of Bello-Hern\'andez, Benito and Fern\'andez yields at least a constant times $(\log p)^3$ representations of $4/p^n$ by three unit fractions. All the denominators, even across representations, have different $p$-free parts. None is the $p$-free part of a denominator in any representation of $4/p^j$ for $1\le j<n$. We count a restricted family asymptotically by applying the Bombieri--Vinogradov theorem to an auxiliary prime and then to the input prime. Along a subsequence in every reduced progression the count grows faster than any fixed power of $\log p$, simultaneously for any finite set of positive exponents.
+\end{quotation}
+
+\section{Which denominators can descend?}
+A representation of $4/N$ is a triple of positive integers satisfying
+\[
+ \frac4N=\frac1x+\frac1y+\frac1z.
+\]
+Multiplying the three entries of a representation at $p$ by $p^{n-1}$ gives a representation at $p^n$. We ask whether the reverse procedure can keep even one entry, allowing any integral power of $p$ as a scaling factor. Write $w^\circ=w/p^{\nu_p(w)}$ for its $p$-free part. Two positive integers differ by a power of $p$ exactly when their $p$-free parts agree.
+
+We call a representation \emph{primitive relative to $p^n$} if $\gcd(x,y,z,p^n)=1$. Common factors prime to $p$ are allowed. All logarithms are natural.
+
+\begin{thm}\label{thm:main}
+Fix integers $n\ge2$ and $k\ge1$. For all but $O_{n,k}(X/(\log X)^{k+1})$ primes $X<p\le2X$ there is a family of $\gg_{n,k}(\log p)^3$ primitive representations at $p^n$ with the following properties.
+\begin{itemize}
+ \setlength{\itemsep}{1pt}
+ \item The three $p$-adic valuations are $0,n-1,n$, in increasing order.
+ \item Across the entire family the $p$-free parts of all entries are pairwise distinct.
+ \item For every $j$ with $1\le j<n$, none of these parts occurs as the $p$-free part of any entry in any representation at $p^j$.
+\end{itemize}
+\end{thm}
+
+The theorem concerns a specific method of descent from $p^n$. It leaves open both the existence question at an arbitrary prime and the possibility of other transformations. The result holds within each fixed reduced progression by the prime number theorem in arithmetic progressions.
+
+For an odd square, Elsholtz and Tao~\cite[Proposition~1.6]{et} and Bright and Loughran~\cite[Corollary~1.4]{bl} exclude two patterns in which each denominator is either a multiple of the input or coprime to it. Our middle valuation avoids this restriction. The companion drafts~\cite{powers,typical} study powers of a fixed base and disjoint triples at primes. We use standard estimates for primes in progressions.
+
+The denominator formula in~\eqref{eq:construction} specializes an identity of Bello-Hern\'andez, Benito and Fern\'andez~\cite{bbf}. Section~\ref{sec:construction} identifies the overlap with the prime-square results of Ashfaque~\cite{ash} and Gropp~\cite{gropp}. The questions addressed here are how many of the selected parameters work at a typical prime and whether any individual denominator can descend. For the latter, we convert integer divisibility at $p$ into polynomial divisibility and use Eisenstein's criterion.
+
+\newpage
+\section{An explicit family}\label{sec:construction}
+Work in one of the classes $p\equiv\sigma\bmod4$ with $\sigma=1$ or $3$. Write $B$ for the product of the distinct odd prime divisors of $n$, taking $B=1$ for an empty product. Put
+\[
+ Q=\begin{cases}4B&\text{if }4\mid n,\\ B&\text{otherwise},\end{cases}
+ \quad L=\log X,\quad R=X^{1/(64k)},\quad U=R^{1/8},\quad D=U^2 .
+\]
+A row consists of positive integers $r,u,t,H$ in the ranges
+\begin{align*}
+ r&\in\RR=\{R<r\le R^2:r\equiv-\sigma^n\bmod4,\ (r,B)=1\},\\
+ H&\in\HH=\{R^8<H\le R^{12}:H\text{ prime},\ H\equiv-1\bmod Q\},\\
+ u,t&\le U,\qquad (u,t)=1,\qquad (ut,2Br)=1 .
+\end{align*}
+Here and below $(u,t)$ denotes a gcd. Write $d=ut$ and $v=tH$. A row succeeds when
+\begin{equation}\label{eq:row}
+ p^n\equiv-r\pmod d,\qquad p v\equiv-u\pmod r,\qquad
+ p^n\equiv-r\pmod H .
+\end{equation}
+
+\begin{thm}\label{thm:count}
+Outside an exceptional set as in Theorem~\ref{thm:main}, the number $S(p)$ of successful rows satisfies
+\begin{equation}\label{eq:constant}
+ S(p)=\frac{\log(3/2)}{14\ph(Q)\zeta(3)}
+ \prod_{\ell\mid B}\frac{(1-1/\ell)^3}{1-1/\ell^3}\,
+ \log R\,(\log U)^2+O_{n,k}(L^2),
+\end{equation}
+where the product is over primes. Outside the same exceptional set the successful rows have distinct indices $r$, each with a prime divisor of exponent one.
+\end{thm}
+
+\sect{Construction}
+A successful row gives the triple
+\begin{equation}\label{eq:construction}
+ (a,p^{n-1}b,p^n c),\qquad
+ a=\frac{p^n+r}{4},\quad b=\frac ar\left(p+\frac uv\right),\quad
+ c=\frac ar\left(1+\frac{p v}u\right).
+\end{equation}
+Indeed $uv=dH$ divides $a$ and $r$ divides $p v+u$, proving integrality. Since $c/b=v/u$ we have $p/b+1/c=r/a$, as required. Reduction modulo $p$ gives
+\begin{equation}\label{eq:residues}
+ 4a\equiv r,\qquad 4b\equiv u/v,\qquad 4c\equiv1\pmod p .
+\end{equation}
+Thus $p\nmid abc$. The sizes are separated since $b/a>p/r$ and $c/b=v/u\ge R^8/U$. The three denominators are strictly increasing.
+
+\sect{Source of the identity}
+In~\cite[Proposition~2, (4)]{bbf} take $(N,a_0,b_0,\kappa)=(p^n,p^{n-1}u,v,r)$ and divide the three denominators by four. This gives~\eqref{eq:construction} exactly. Their Definition~1 selects the least admissible $\kappa\equiv3\bmod4$ and Theorem~5 gives completeness for $N\equiv1\bmod4$. We use the algebraic identity with $\kappa\equiv-N\bmod4$ and check integrality directly, with no minimality requirement.
+
+For $n=2$, $u=1$ and $p\equiv1\bmod4$, Remark~4 of~\cite{bbf} singles out $a_0=p$. Ashfaque~\cite[Theorem~2.2]{ash} gives the sufficient criterion for prime $r$. For general $r$ in this slice our rows lie in Gropp's unscaled branch~\cite[Theorem~2.1, Proposition~3.1 and Corollary~4.2]{gropp} with $b_0=v$, $r\mid pv+1$ and $r\equiv-p^2\bmod 4v$. Gropp also gives the valuation pattern~\cite[Corollary~5.1]{gropp}.
+
+\newpage
+\section{Separation and exclusion at smaller powers}\label{sec:prime}
+\sect{Separation between rows}
+We have $a\asymp p^n$, $b\asymp p^{n+1}/r$ and $c\gg p^{n+1}R^6/U$, giving disjoint ranges across rows. Distinct $r$ separate $a$ and $b$ since $4b=p^{n+1}/r+O(p^n)$ and the reciprocals are spaced by at least $R^{-4}$. Also $4c=p^{n+1}v/(ru)+O(p^n)$ since $v\le UR^{12}=o(p)$. The reduced fraction $v/(ru)$ determines $H$ as the unique prime factor of its numerator above $U$, hence $r$ by $H\mid p^n+r$ and $r<H$. Distinct $r$ thus separate these fractions by at least $1/(R^4 U^2)$, which separates $c$ since $R^4 U^2=o(p)$.
+
+For the rest of the descent proof take $k$ sufficiently large in terms of $n$. Suppose $\ell\mid r$ and $\ell^2\nmid r$ for some prime $\ell$. We exclude $a,b,c$ as $p$-free parts at every $p^j$ with $1\le j<n$.
+
+\sect{Small coefficients}
+Use $T$ as a polynomial variable and set $\rho=v/u$. Each candidate part is $Y=f(p)/4$ with
+\begin{equation}\label{eq:f}
+ f(T)=(T^n+r)G(T),\qquad
+ G(T)=1,\quad (T+1/\rho)/r,\quad (1+\rho T)/r
+\end{equation}
+for $a,b,c$, respectively. Write $w=\deg f=n+\deg G$. The polynomial $T^n+r$ is irreducible by Eisenstein's criterion at $\ell$. The coefficients of $G$ have odd denominators.
+
+Call a rational number \emph{small} if its numerator and denominator have absolute value bounded by $R^{O_n(1)}$. A polynomial is small if its degree is bounded in terms of $n$ and its coefficients are small. All constants in these exponents are independent of $k$. A bounded number (in terms of $n$) of rational operations preserves smallness, as does polynomial division with remainder for small polynomials. Precisely, for any fixed degree bound and fixed exponent in the height bound, each operation gives another such pair of bounds. We choose the lower bound on $k$ \emph{after} the finitely many bounds needed here, so that every resulting $R^{O_n(1)}$ is $o(p)$.
+
+\sect{Division at one integer}
+If small polynomials $F_1,F_2$ satisfy $F_2(p)\ne0$ and $F_1(p)/F_2(p)\in\Z$, then $F_2\mid F_1$ in $\mathbb Q[T]$. Indeed write $F_1=Q_0 F_2+E$ by polynomial division. The leading term of every nonzero small polynomial dominates at $p$, so $|E(p)/F_2(p)|\ll R^{O_n(1)}/p$. This is smaller than the reciprocal of a common denominator for the coefficients of $Q_0$. Thus $E(p)=0$, which forces $E=0$. We use this observation for polynomials that may vary with $p$.
+
+\begin{lem}\label{lem:poly}
+Let $1\le\alpha,\beta<n$ and suppose $q=q_0(p)$ for a small polynomial $q_0$ of degree less than $\alpha$, with $q$ a positive integer prime to $p$. Put
+\[
+ W(T)=f(T)-T^\beta,\qquad
+ F_0(T)=q_0(T)W(T)-T^{\alpha+\beta}.
+\]
+Then $F_0(p)$ cannot be a nonzero integer dividing both $(p^\alpha+q)^2$ and $f(p)^2$.
+\end{lem}
+\begin{proof}
+The divisibilities would hold as polynomial identities. Since $T^n+r$ is irreducible and $\deg(T^\alpha+q_0)=\alpha<n$, we obtain $F_0\mid G^2$. Thus $\deg F_0\le2\deg G<w$, forcing cancellation of the leading terms and $\deg q_0=\alpha+\beta-w$. In particular $\deg(q_0 G)=\alpha+\beta-n<\beta$. As $\beta<n$, the constant and degree-$\beta$ coefficients of $F_0$ are respectively $q_0(0)rG(0)$ and $-q_0(0)$. Since $q_0(0)\equiv q\not\equiv0\bmod p$, the two coefficients have opposite signs. No divisor of the square of any $G$ in~\eqref{eq:f} has this property.
+\end{proof}
+
+\newpage
+\section{An entry of lower valuation}
+Suppose the entry at $p^j$ is $p^iY$ with $0\le i<j$. The other entries have valuations $h<j$ and $j$. Indeed, their reciprocals sum to a number of valuation $-j$. If both entries were multiples of $p^j$, the sum of their reciprocals would be at most $2/p^j$, too small since $Y\gg p^n$. With at least one valuation below $j$ the other must equal $j$.
+
+Write the other entries as $p^h X_0$ and $p^j T_0$, with $p\nmid X_0 T_0$. Put $\alpha=j-h$, $\beta=j-i$, $m=\min(\alpha,\beta)$. Thus
+\[
+ 4=\frac{p^\alpha}{X_0}+\frac{p^\beta}{Y}+\frac1{T_0},\qquad
+ q=4X_0-p^\alpha>0,\qquad F=qY-p^\beta X_0 .
+\]
+We have $FT_0=X_0Y$ and $(F,pq)=1$. Multiplying $X_0Y$ by $q$ and by $p^\beta$ shows $F\mid X_0^2$ and $F\mid Y^2$. Thus
+\[
+ 4F=qW(p)-p^{\alpha+\beta}\quad\text{divides both}\quad
+ (4X_0)^2=(p^\alpha+q)^2\quad\text{and}\quad (4Y)^2=f(p)^2.
+\]
+Lemma~\ref{lem:poly} reduces the problem to showing that $q$ equals the value at $p$ of a small polynomial of degree less than $\alpha$.
+
+\sect{The quotient determining the remaining denominator}
+Put $V=(4T_0-1)/p^m$, a positive integer since $F(4T_0-1)=p^\alpha Y+p^\beta X_0$ and $p\nmid F$. From $VF=p^{\alpha-m}Y+p^{\beta-m}X_0$ and $4X_0=p^\alpha+q$ we obtain
+\begin{align}
+ q\big(VW(p)-p^{\beta-m}\big)
+   &=p^{\alpha+\beta}V+p^{\alpha-m}\big(f(p)+p^\beta\big),\label{eq:q}\\
+ q-\frac{p^{\alpha+\beta}}{W(p)}
+   &=\frac{p^{\alpha-m}f(p)^2}{W(p)(VW(p)-p^{\beta-m})}
+    \ll\frac{p^{\alpha-m}}V . \label{eq:approx}
+\end{align}
+The last estimate uses $f(p)\gg p^n$ and $\beta<n$.
+
+\sect{Polynomial approximation}
+If $p^{\alpha-m}/V\le R^{O_n(1)}$, take the polynomial part of $T^{\alpha+\beta}/W(T)$ at infinity. Its degree is less than $\alpha$. By~\eqref{eq:approx}, $q$ differs from its value by a number of size $R^{O_n(1)}$ with small denominator. Adding this small constant to the polynomial proves the required assertion. This covers $\alpha\le\beta$.
+
+For $\alpha>\beta$ put $e=\alpha-\beta>0$. Since $F=X_0W(p)-p^\alpha Y$, the equation for $VF$ implies $V W(p)\equiv1\bmod p^e$. Let $I(T)$ be the inverse of $W(T)$ modulo $T^e$ of degree $<e$. It is small by successive coefficient comparison since $W(0)\ne0$. Consequently $V\equiv I(p)\bmod p^e$ with denominators prime to $p$. Unless $V=I(p)$, clearing denominators gives $V\gg p^e/R^{O_n(1)}$, since $|I(p)|\le p^{e-1} R^{O_n(1)}$. This is the case just settled.
+
+Finally let $V=I(p)$. In~\eqref{eq:q} substitute $I(p)$ for $V$. Since $q$ is an integer, the small-coefficient argument gives exact polynomial division by $I(T)W(T)-1$. The quotient has degree at most
+\[
+ \max\{\alpha+\beta-w,\ \alpha-\beta-\deg I\}<\alpha .
+\]
+This finishes the case $i<j$.
+
+\newpage
+\section{An entry of equal or higher valuation}
+Consider an entry $p^iY$ with $i\ge j$. At least one other entry has valuation $h<j$, since three multiples of $p^j$ would give a sum at most $3/p^j$. If $i>j$, the remaining valuation must also be $i$ to allow cancellation at the largest valuation. If $i=j$ and $Y$ is $a$ or $b$, then $4-1/Y$ is a $p$-adic unit by~\eqref{eq:residues}, so again the remaining valuation is $i$.
+
+\sect{Two equal valuations}
+Write the entries as $p^hX_0,p^iY,p^iY_0$, let $\alpha=j-h$, $e=i-j$ and put $q=4X_0-p^\alpha$. We have
+\[
+ 4=\frac{p^\alpha}{X_0}+p^{-e}\left(\frac1Y+\frac1{Y_0}\right),
+ \qquad (q p^eY-X_0)D_0=X_0^2,\quad D_0=q p^eY_0-X_0>0.
+\]
+In particular $q>0$, $X_0\le p^\alpha/2$, and $q p^e D_0\ll p^{2\alpha-w}R^{O_n(1)}$ since $Y\gg p^w/R^{O_n(1)}$ and $\alpha<n$. Reducing the product modulo $p^\alpha$, cancelling $X_0$ and multiplying by four gives
+\[
+ 4D_0\big(p^e rG(p)-1\big)\equiv q\pmod{p^\alpha}.
+\]
+After clearing the odd denominator of $G$, the two sides have size at most $p^{2\alpha-n}R^{O_n(1)}=o(p^\alpha)$. Hence equality holds, impossible since the left side is even and the right side odd.
+
+\sect{The remaining case $i=j$, $Y=c$}
+Here $(4Y-1)/p=\rho+p^{n-1}G(p)$ by~\eqref{eq:f}, so $4-1/Y$ has valuation one. The two other valuations are both below $j$, and at least one equals $j-1$. Write the entries as $p^hX_0,p^{j-1}Y_0,p^jY$ with $\alpha=j-h$ and $q=4X_0-p^\alpha$. Then
+\[
+ 4=\frac{p^\alpha}{X_0}+\frac p{Y_0}+\frac1Y,\qquad
+ (qY-X_0)D_0=pX_0^2,\quad D_0=qY_0-pX_0>0.
+\]
+Since $Y_0\ge(p+1)/4$ gives $4-p/Y_0\ge4/(p+1)$, we have $X_0\ll p^{\alpha+1}$. If $q\ge p^\alpha$, then $X_0\le q/2$ and $D_0\ll pX_0/Y\ll r/\rho=o(1)$, impossible. Thus $q<p^\alpha$ and $qD_0\ll(r/\rho)p^{2\alpha-n}$, forcing $\alpha\ge2$.
+
+The factor $qY-X_0=X_0(4Y-1)-p^\alpha Y$ is divisible by $p$. Divide the product by $p$ and reduce modulo $p^{\alpha-1}$ to obtain $4D_0 v\equiv qu\bmod p^{\alpha-1}$, using $(4Y-1)/p\equiv\rho\bmod p^{n-1}$. Here $qu\ll (ru^2/v)p^{\alpha-1}=o(p^{\alpha-1})$. Parity rules out equality. Thus $4D_0 v\ge p^{\alpha-1}$ and the bound on $qD_0$ gives $q\ll ru\,p^{\alpha+1-n}\le ru$. In particular $q$ is small.
+
+Now $qY-X_0$ divides $pX_0^2$ and hence $pY^2$ by $X_0\equiv qY\bmod(qY-X_0)$ and $(qY-X_0,q)=1$. Thus $q(f(T)-1)-T^\alpha$ divides both $T(T^\alpha+q)^2$ and $Tf(T)^2$ by small-coefficient division. This forces it to divide $T G(T)^2$, impossible by $n+1>3$ since $n>\alpha\ge2$.
+
+\begin{proof}[Deduction of Theorem~\ref{thm:main} from Theorem~\ref{thm:count}]
+For given $n,k$ apply Theorem~\ref{thm:count} with $k$ enlarged if necessary to justify all small-coefficient estimates. This preserves the asserted upper bound on the number of exceptional primes. The count is $\gg_{n,k}L^3$, and we have proved the three required properties.
+\end{proof}
+
+\newpage
+\section{Two estimates for primes in progressions}\label{sec:bv}
+All implied constants may depend on $n,k$. For any fixed $C\ge0$ we will use
+\begin{equation}\label{eq:div}
+ \sum_{m\le Z}\frac{\tau(m)^C}{\ph(m)}\ll_C(\log(2Z))^{O_C(1)},
+\end{equation}
+where $\tau$ counts the positive divisors. Indeed the Euler product restricted to primes through $Z$ has local factors $1+O_C(1/\ell)$, so Mertens' bound suffices.
+
+Let $\PP$ be the primes $X<p\le2X$ congruent to $\sigma\bmod4$. For odd $q$ put
+\[
+ \Delta(q)=\max_{(a,q)=1}
+ \left|\frac{\#\{p\in\PP:p\equiv a\bmod q\}}{\#\PP}-\frac1{\ph(q)}\right|.
+\]
+For the auxiliary primes set $\Lambda=\log(3/2)$ and write
+\[
+ E(r)=\max_{(a,r)=1}
+ \left|\sum_{\substack{H\in\HH\\H\equiv a\bmod r}}\frac1{H-1}
+       -\frac{\Lambda}{\ph(Q)\ph(r)}\right|.
+\]
+For arbitrary fixed $A,C>0$ we have
+\begin{equation}\label{eq:bv}
+ \sum_{\substack{q\le X^{0.46}\\q\ {\rm odd}}}\tau(q)^C\Delta(q)
+ +\sum_{r\in\RR}E(r)\ll_{A,C}L^{-A}.
+\end{equation}
+
+To verify this, the maximal Bombieri--Vinogradov theorem~\cite[p.~3]{bv} bounds the sum of the maximal reduced-class errors in the von Mangoldt sums up to $Z$ by $O_J(Z(\log Z)^{-J})$ for any fixed $J$, for moduli at most $Z^{1/2-\eta}$ with fixed $\eta>0$. Prime powers of exponent at least two cost $O(Z^{1-\eta}\log^2 Z)$ in total. For $\Delta$ use moduli $4q$ and partial summation in $(X,2X]$. The prime number theorem at modulus four also gives the stated normalization, since the sum of $1/\ph(q)$ grows at most logarithmically by partial summation of $q/\ph(q)=\sum_{d\mid q}\mu^2(d)/\ph(d)$, with $\mu$ the M\"obius function. This proves the unweighted estimate. The trivial bound $\Delta(q)\ll L/\ph(q)$, Cauchy--Schwarz and~\eqref{eq:div} absorb any fixed power of $\tau$ by increasing $J$.
+
+For $E(r)$ use moduli $Qr$ with $(Q,r)=1$. These lie below $z^{1/3}$ at every $R^8\le z\le R^{12}$ for large $X$. Partial summation against $1/((z-1)\log z)$, summing the absolute errors inside the integral, gives $O_J(L^{-J})$ after increasing the initial saving. The main integral is $\Lambda+O(R^{-8})$.
+
+\sect{Finite probability space}
+Let $P$ be uniform among units modulo the least common multiple of the odd integers through $\lfloor X^{0.46}\rfloor$. Write $\EE$ for expectation here and $\EE_{\PP}$ for the uniform average on $\PP$. The Chinese remainder theorem gives independent uniform coordinates modulo the maximal prime powers for distinct primes in the modulus. We write $S(P)$ for the count using~\eqref{eq:row} with $P$ in place of $p$. The class $\sigma$ stays fixed.
+
+\newpage
+\section{Independent trials at the auxiliary primes}\label{sec:trials}
+Condition on all prime coordinates outside $\HH$, denoting this information by $\xi$. For $r\in\RR$ let
+\[
+ K_r=\sum_{\substack{u,t\le U\\(u,t)=1,\ (ut,2Br)=1}}
+ \ind_{ut\mid P^n+r},\qquad
+ \chi_r(P)=\qr P r
+\]
+with the Jacobi symbol. Both quantities depend only on $\xi$. For each $H$ at most one row succeeds. Indeed $P^n\equiv-r\bmod H$ fixes $r$ since $R^2<H$. The congruence $u/t\equiv-PH\bmod r$ then fixes the reduced fraction, as $U^2<r$. The contributions to $S(P)$ are therefore conditionally independent Bernoulli variables indexed by $H$.
+
+\sect{The sign of a root}
+For a summand of $K_r$ we require $H\equiv-u/(Pt)\bmod r$. By construction $\gcd(n,H-1)$ is one if $n$ is odd and two otherwise. For odd $n$ there is exactly one root of $P^n\equiv-r\bmod H$. For even $n$ we have $r\equiv3\bmod4$. Since $d=ut$ is odd, quadratic reciprocity gives
+\[
+ \qr d r=\qr{-r}d=\qr{P^n}d=1,\qquad
+ \qr{-r}H=\qr H r=-\chi_r(P).
+\]
+The symbol at modulus one is understood to equal one. Thus the number of roots in both cases is $1-\delta\chi_r(P)$, where $\delta=1$ for even $n$ and $0$ for odd $n$.
+
+Write $\lambda_r$ for the conditional expected number of successes with index $r$, and $\lambda=\sum_r\lambda_r$. Consequently
+\begin{equation}\label{eq:lambda}
+ \lambda_r=\frac{\Lambda K_r}{\ph(Q)\ph(r)}
+                 (1-\delta\chi_r(P))+O(K_r E(r)).
+\end{equation}
+
+\sect{Control of the error}
+For every fixed positive integer $j\le2k$,
+\begin{equation}\label{eq:K}
+ \EE K_r^j\ll L^{O_{n,k}(1)}
+\end{equation}
+uniformly in $r$. Group the $j$ choices by the least common multiple $m$ of their $d$'s. Then $m\le D^j$, $(m,2nr)=1$, and there are at most $\tau(m)^{2j}$ choices. The probability of $m\mid P^n+r$ is at most $n^{\omega(m)}/\ph(m)$ by simple root lifting at each prime dividing $m$. Here $\omega$ counts distinct prime factors. Now use~\eqref{eq:div}. By the triangle inequality for the $L^{2k}$ norm and~\eqref{eq:bv},
+\begin{equation}\label{eq:small}
+ \left\|\sum_r K_r E(r)\right\|_{2k}\ll_A L^{-A}
+ \qquad(A>0).
+\end{equation}
+
+\sect{Repeated indices}
+Let $J$ count ordered pairs of distinct successful rows with equal $r$. Conditional independence for distinct $H$ gives
+\begin{equation}\label{eq:collision}
+ \EE J\le\sum_r\EE\lambda_r^2\ll L^{O_{n,k}(1)}
+ \sum_r\big(\ph(r)^{-2}+E(r)^2\big)\ll_A L^{-A},
+\end{equation}
+since $\ph(r)=r^{1-o(1)}$ and~\eqref{eq:bv} holds for every fixed saving.
+
+\sect{Squarefull indices}
+Let $J_*$ count successes with $r$ squarefull, meaning every prime factor has exponent at least two. There are $O(\sqrt Z)$ such integers through $Z$ by writing them as $i^2j^3$ and summing over $j$. Hence their sum of $1/\ph(r)$ in $\RR$ is $O(R^{-1/2+o(1)})$ by dyadic summation. Equations~\eqref{eq:lambda}--\eqref{eq:small} give $\EE J_*\ll_A L^{-A}$.
+
+\newpage
+\section{Evaluation of the conditional mean}
+Define
+\[
+ W=\sum_{r\in\RR}\frac{K_r}{\ph(r)},\qquad
+ Z=\sum_{r\in\RR}\frac{K_r\chi_r(P)}{\ph(r)},\qquad
+ C(d)=\prod_{\ell\nmid 2Bd}\left(1+\frac1{\ell(\ell-1)}\right).
+\]
+The unsigned sum is almost deterministic. For fixed coprime $u,t\le U$ with $(ut,2B)=1$, combine $r\equiv-P^n\bmod d$ and $r\equiv-\sigma^n\bmod4$ into a reduced class $a_d\bmod4d$. The condition $(d,r)=1$ is automatic. Uniformly in $a_d$,
+\begin{equation}\label{eq:ap}
+ \sum_{\substack{R<r\le R^2\\r\equiv a_d\bmod 4d\\(r,B)=1}}
+ \frac1{\ph(r)}
+ =\frac{\log R}{4d}\frac{\ph(B)}B C(d)+O_n(L/R).
+\end{equation}
+Indeed expand $r/\ph(r)=\sum_{h\mid r}\mu^2(h)/\ph(h)$ with $(h,2Bd)=1$. For each such $h$, enforce $(r,B)=1$ by inclusion and exclusion over $f\mid B$. Summing $1/r$ with $hf\mid r$ in the given class yields $(\log R)/(4dhf)+O(1/R)$ by partial summation. The errors sum as stated since $\sum_{h\le Y}1/\ph(h)\ll\log(2Y)$, and the tail of $\sum 1/(h\ph(h))$ past $R^2$ is $O(L/R^2)$.
+
+Set
+\begin{equation}\label{eq:center}
+ W_0=\frac{\log R}{4}\frac{\ph(B)}B
+ \sum_{\substack{u,t\le U\\(u,t)=1,\ (ut,2B)=1}}\frac{C(ut)}{ut},
+ \qquad M=\frac{\Lambda W_0}{\ph(Q)} .
+\end{equation}
+Equation~\eqref{eq:ap} gives $W=W_0+O_n(DL/R)$ and $W\ll L^3$. We claim that $M$ equals the main term in~\eqref{eq:constant} up to $O_n(L^2)$.
+
+\sect{Local factors}
+Divide the summand's numerator, including the two coprimality restrictions, by $C(1)$. This gives a multiplicative function $f(u,t)$ of two variables. Write $f(u,t)=\sum_{i\mid u,j\mid t}g(i,j)$. For $\ell\nmid 2B$ the local generating series of $g$ is
+\[
+ (1-x)(1-y)+w_\ell\{x(1-y)+y(1-x)\},
+ \qquad w_\ell=\left(1+\frac1{\ell(\ell-1)}\right)^{-1}.
+\]
+Indeed only one positive exponent is allowed, with weight $w_\ell$. For $\ell\mid2B$ the series is $(1-x)(1-y)$. In particular $\sum_{i,j}|g(i,j)|(ij)^{-3/4}<\infty$ since $w_\ell-1=O(\ell^{-2})$. Expanding the divisor sums and using the harmonic sum estimate gives
+\[
+ \sum_{u,t\le U}\frac{f(u,t)}{ut}
+ =(\log U)^2\sum_{i,j}\frac{g(i,j)}{ij}+O_n(\log U).
+\]
+The absolute convergence just proved absorbs the tails and the factors $\log(2ij)$ from the two harmonic sums. At $x=y=1/\ell$, including $C(1)\ph(B)/B$, each local factor is $1-\ell^{-3}$ for $\ell\nmid2B$, $(1-1/\ell)^3$ for $\ell\mid B$, and $1/4$ at two. This proves the claim since $\frac14\prod_{\ell>2}(1-\ell^{-3})=2/(7\zeta(3))$.
+
+\newpage
+\section{Character cancellation and concentration}\label{sec:concentration}
+We first bound the signed part of~\eqref{eq:lambda} in the finite probability space. Write $\operatorname{sf}(m)$ for the product of primes with odd exponent in $m$.
+
+\begin{lem}\label{lem:signed}
+We have $\EE Z^2\ll R^{-1/4+o(1)}$ as $X\to\infty$.
+\end{lem}
+\begin{proof}
+Expand $K_r K_{r'}$ with $d=ut$ and $d'=u't'$. A term has mean zero unless
+\[
+ \operatorname{sf}(rr')\mid dd'.
+\]
+Indeed any prime dividing the left side but absent on the right has a free coordinate. Averaging the nontrivial quadratic character in that coordinate gives zero, independently of the two divisibility conditions.
+
+Take dyadic intervals $r\asymp Y$, $r'\asymp Y'$ within the range of $\RR$. The surviving pairs satisfy $rr'=m z^2$ with $m\le D^2$. The number of pairs is at most
+\[
+ R^{o(1)}\sum_{m\le D^2}\sqrt{YY'/m}
+ \ll R^{o(1)} D\sqrt{YY'}
+\]
+by the divisor bound on the number of factorizations of $m z^2$. Each pair contributes at most $D^2 R^{o(1)}/(YY')$, by $K_r\le U^2=D$. Since $Y,Y'\gg R$, summation over the intervals gives $R^{o(1)}D^3/R=R^{-1/4+o(1)}$.
+\end{proof}
+
+As $|Z|\le W\ll L^3$, the lemma implies $\|Z\|_{2k}\ll_A L^{-A}$ for every fixed $A$. Combining~\eqref{eq:lambda},~\eqref{eq:small} and~\eqref{eq:center}, we obtain
+\begin{equation}\label{eq:close}
+ \|\lambda-M\|_{2k}\ll_A L^{-A}.
+\end{equation}
+The estimate also holds for odd $n$, when the character term is absent.
+
+\begin{prop}\label{prop:moment}
+In the finite probability space,
+\[
+ \EE\big(S(P)-M\big)^{2k}\ll_{n,k}L^{3k}.
+\]
+\end{prop}
+\begin{proof}
+Condition on $\xi$ and subtract the conditional mean of each Bernoulli variable. In the expanded $2k$th moment any index occurring just once gives zero. For a Bernoulli variable of mean $\theta$ every absolute centered moment of order at least two is bounded by its variance and hence by $\theta$. Grouping the remaining terms by their at most $k$ distinct indices gives
+\[
+ \EE\big((S(P)-\lambda)^{2k}\mid\xi\big)
+ \ll_k \sum_{j=1}^k\lambda^j .
+\]
+By~\eqref{eq:close} and $M\ll L^3$, the expectation on the right is $O_{n,k}(L^{3k})$. Another application of~\eqref{eq:close} and the triangle inequality proves the result.
+\end{proof}
+
+\newpage
+\section{Transfer to primes}\label{sec:transfer}
+The quantities $S,J,J_*$ are functions of the row indicators in~\eqref{eq:row}. For $0\le j\le2k$ and any fixed $A>0$ we claim
+\begin{equation}\label{eq:transfer}
+ \left|\EE_{\PP} S(p)^j-\EE S(P)^j\right|
+ +\left|\EE_{\PP}(J+J_*)(p)-\EE(J+J_*)(P)\right|\ll_{A,n,k} L^{-A}.
+\end{equation}
+Indeed any product of at most $2k$ indicators uses the odd modulus $q$ given by the least common multiple of its row moduli $rdH$. We have
+\[
+ q\le (R^2 D R^{12})^{2k}=X^{57/128}<X^{0.46}.
+\]
+For a fixed $q$, each of $r,u,t,H$ divides $q$. The number of ordered lists of $j$ rows is therefore at most $\tau(q)^{4j}$. This bound includes the restricted lists of lengths one and two used in $J_*$ and $J$.
+
+Each row selects one reduced class modulo $r$ and at most $n^{\omega(dH)}$ classes modulo $dH$ by simple root lifting. For multiple rows the congruences may conflict. Each consistent choice selects a single reduced class modulo the least common multiple. Thus the number of classes per list is at most $n^{2k\omega(q)}$, bounded by a fixed power of $\tau(q)$. For every such class the probability in the finite space is $1/\ph(q)$, and its probability for primes differs by at most $\Delta(q)$. The weighted estimate~\eqref{eq:bv} proves~\eqref{eq:transfer}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:count}]
+Expand the centered moment with deterministic center $M\ll L^3$. Using~\eqref{eq:transfer} with a sufficiently large fixed $A$, Proposition~\ref{prop:moment} gives
+\[
+ \EE_{\PP}(S(p)-M)^{2k}\ll_{n,k}L^{3k}.
+\]
+By Markov’s inequality the proportion with $\abs{S(p)-M}>L^2$ is $O_{n,k}(L^{-k})$. By~\eqref{eq:collision}, the estimate for $J_*$ and~\eqref{eq:transfer}, a proportion $O_{A,n,k}(L^{-A})$ have a repeated or squarefull $r$. Substituting the evaluation of $M$ and combining the two odd classes proves the assertion.
+\end{proof}
+
+\sect{Comparison with scaling}
+Akaka's estimate~\cite[Theorems~1--2]{akaka} for strict Type~II triples at primes already leads to a cubic lower bound at every power by scaling. In fact one keeps disjoint $p$-free parts. We spell out the extra spacing argument, also given for varying numerators in~\cite[\S13]{typical}. It concerns Akaka's particular parameters and does not follow from counting distinct triples alone.
+
+For $X<p\le2X$ put $B_0=2^{\lfloor(\log X)/(100\log 2)\rfloor}$. In~\cite[Lemma~3, (5)--(7), (23)]{akaka}, take $m=4$, $1\le a_0<b_0\le B_0$ coprime, subject to the cutoff there, and $B_0^4<u_0\le B_0^6$. Put
+\[
+ M_0=3a_0b_0u_0,\quad s=3a_0^2u_0,\quad q=4M_0-1 .
+\]
+For $q\mid p+4s$ the triple is $x=(pM_0+s)/q$, $y=pM_0$, $z=pb_0x/a_0$. By~\cite[Lemma~4, (25) and \S5]{akaka} there are $\gg(\log X)^3$ such parameters outside $O(X/(\log X)^4)$ primes. Since $0<4s<q\le12B_0^8<\sqrt p$, the intervals $(p/q,p/q+1)$ are disjoint. Their element $4x-p=(p+4s)/q$ determines $q,s$, as does $M_0$ by the congruence. These recover the reduced ratio $s/M_0=a_0/b_0$ and then $u_0$.
+
+Also $4x/p=1+O(B_0^{-4})$, so $4z/p^2=b_0/a_0+O(B_0^{-3})$ recovers the ratio by spacing $B_0^{-2}$, hence recovers $x$. The parts $M_0,x,z/p$ are prime to $p$ and have disjoint ranges since $4M_0/p=o(1)$ and $4z/p^2>b_0/a_0\ge1+1/B_0$. Scaling by $p^{n-1}$ preserves every part. All these parts occur at $p$. Theorem~\ref{thm:main} gives a different family whose parts occur at no lower power.
+
+\newpage
+\section{Several exponents at the same primes}\label{sec:progression}
+We adapt the construction for squares in~\cite[Theorem~13]{powers}, which gives a sharper constant for that exponent in its progression. For a related use of many small prime factors in a modulus see Elsholtz and Planitzer~\cite[proof of Theorem~4]{ep}.
+
+\begin{thm}\label{thm:prog}
+Fix $n_0\ge2$ and a reduced residue class $a_*\bmod M_*$. There are infinitely many primes $p\equiv a_*\bmod M_*$ for which, simultaneously for $1\le n\le n_0$, $4/p^n$ has at least
+\[
+ \exp\!\left(c\frac{\log p}{\log\log p}\right)
+\]
+representations for some fixed $c>0$. At $n=1$ the valuations are $0,1,1$. At $n\ge2$ all three properties of Theorem~\ref{thm:main} hold. The $p$-free parts are pairwise distinct within and across all families.
+\end{thm}
+
+\begin{proof}
+Lift $a_*$ to a reduced class $\sigma_*\bmod 8M_*$. Choose distinct primes $s_1,s_2>8M_*$ with $s_1\equiv-\sigma_*\bmod8$, $s_2\equiv-1\bmod8$. Let $P_t$ be the product of the first $t$ primes $\ell_i\equiv1\bmod8$ larger than both. Take the least prime $p$ satisfying
+\[
+ p\equiv\sigma_*\bmod 8M_*,\qquad 2p+1\equiv0\bmod s_1s_2P_t .
+\]
+These conditions give a reduced class. By the prime number theorem modulo eight, $\log P_t\sim t\log t$. Since $2p+1\ge s_1s_2P_t$, Linnik's theorem~\cite[Theorem~1.1]{xy} gives $\log p\asymp t\log t$.
+
+Fix $\eta>0$ sufficiently small in terms of $n_0$. For each $s\in\{s_1,s_2\}$ take all indices
+\[
+ r=s\prod_{i\in I}\ell_i,\qquad I\subseteq\{1,\ldots,\lfloor\eta t/2\rfloor\}.
+\]
+They divide $2p+1$, are squarefree and satisfy $r\le p^\eta$ for large $t$ by the same prime number estimate. Since $t\asymp\log p/\log\log p$, their number for either $s$ meets the required bound.
+
+At $n=1$ take $s=s_2$, so $J=(r+1)/4$ is even. Put $x=J(2p+1)/(2r)$. Then $(x,pJ,2px)$ represents $4/p$ since $(2p+1)/(2x)+1/J=4$. The parts $J,x,2x$ have disjoint ranges since $J\ll p^\eta$ and $p/4<x<p/3$ for large $p$. Each varies strictly monotonically with $r$.
+
+At $n\ge2$ take $s=s_1$ for odd $n$ and $s=s_2$ for even $n$. Then $r\equiv-p^n\bmod8$. Formula~\eqref{eq:construction} with $u=1,v=2$ gives
+\begin{equation}\label{eq:subsequence}
+ a=(p^n+r)/4,\qquad b=a(2p+1)/(2r),\qquad c=2b .
+\end{equation}
+Indeed $2\mid a$, and~\eqref{eq:residues} shows $p\nmid abc$. For fixed $n$, $a$ increases with $r$ and $b,c$ decrease, with $b,c$ larger than the entire range of $a$. A coincidence $b(r)=2b(r')$ would give $(r'-2r)p^n=rr'$, impossible modulo $p$. Thus all $3\cdot2^{\lfloor\eta t/2\rfloor}$ parts are distinct.
+
+To exclude all lower exponents, use Sections~3--5 with $R=p^\eta$ and $\rho=2$. Choose $\eta$ small enough for the finitely many polynomial estimates for $n\le n_0$. Section~4 is unchanged. In the case of two equal valuations in Section~5 the coefficients of $rG$ may now have denominator two, but $4D_0(p^e rG(p)-1)$ is still an even integer. The same parity argument applies.
+
+\newpage
+\sect{The case $i=j$, $Y=c$}
+Reuse the notation of Section~5. Thus $1\le\alpha<n$, $q=4X_0-p^\alpha$, $D_0=qY_0-pX_0>0$ and
+\[
+ Y=\frac{(p^n+r)(1+2p)}{4r},\qquad
+ (qY-X_0)D_0=p X_0^2,\qquad X_0\ll p^{\alpha+1}.
+\]
+If $q\ge p^\alpha$ then $X_0\le q/2$ gives $D_0\ll rp^{\alpha+1-n}$. Therefore $\alpha=n-1$, $D_0\ll r$ and $q\gg Y/p\gg p^n/r$. Put $h=4Y_0-p>0$. Then $qh=p^n+4D_0$, so $h\ll r$. Substitute $q=(p^n+4D_0)/h$ and $X_0=(q+p^{n-1})/4$ in the displayed product. It now holds as a polynomial identity by the leading-term argument of Section~3. Comparing coefficients of degree $2n+1$ gives $D_0/(2rh)=1/(16h^2)$, or $r=8hD_0$, impossible.
+
+If $q<p^\alpha$ then $qD_0\ll r p^{2\alpha-n}$ and $8D_0\equiv q\bmod p^{\alpha-1}$ as in Section~5, with the congruence trivial if $\alpha=1$. Parity forces $\max(q,D_0)\ge p^{\alpha-1}/8$, so $\min(q,D_0)\ll r$ and $\max(q,D_0)\ll rp^{\alpha-1}$. Thus $q=q_0(p)$ for an integral polynomial of degree $<\alpha$ with coefficients $O(r)$. Take the constant $q$ when it is small, otherwise write $q=8D_0+d p^{\alpha-1}$ with $|d|\ll r$ and $D_0\ll r$.
+
+As before $q_0(f-1)-T^\alpha$ divides both $T(T^\alpha+q_0)^2$ and $Tf^2$. The monic integral polynomial $T^\alpha+q_0$ cannot have root $-1/2$, and is coprime to $T^n+r$ by Eisenstein. The two dividends therefore have greatest common divisor $T$ up to a scalar. This is impossible since $q_0(f-1)-T^\alpha$ has degree at least $n+1$.
+\end{proof}
+
+\begingroup\small\setlength{\parskip}{0pt}
+\noindent\textcolor{muted}{This AI-assisted working draft gives paper proofs. The estimates have not been formalized in Lean and require independent review. No claim of priority is made.}
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{1pt}
+\bibitem{akaka} B. Akaka. \href{https://zenodo.org/records/22905042/files/prime-abundance-preprint-v0.8.pdf}{\emph{Uniform cubic lower bounds for strict three-unit-fraction representations at primes.}} v0.8, 22 September 2026. \href{https://doi.org/10.5281/zenodo.22905042}{doi:10.5281/zenodo.22905042}.
+\bibitem{ash} J. M. Ashfaque. \href{https://www.researchgate.net/publication/410767440_On_the_Prime_Square_Obstruction_in_the_Erdos-Straus_Conjecture_A_Divisor-Parametric_Reduction_for_p_1_mod_4}{\emph{On the prime square obstruction in the Erd\H{o}s--Straus conjecture: a divisor-parametric reduction for $p\equiv1\bmod4$.}} Preprint, 24 July 2026.
+\bibitem{bbf} M. Bello-Hern\'andez, M. Benito and E. Fern\'andez. \href{https://arxiv.org/pdf/2606.10922v1\#page=2}{\emph{A divisor parametrization for the Erd\H{o}s--Straus conjecture.}} arXiv:2606.10922v1 (2026).
+\bibitem{bl} M. Bright and D. Loughran. \emph{Brauer--Manin obstruction for Erd\H{o}s--Straus surfaces.} Bull. Lond. Math. Soc. \textbf{52} (2020), 746--761. \href{https://doi.org/10.1112/blms.12374}{DOI 10.1112/blms.12374}.
+\bibitem{ep} C. Elsholtz and S. Planitzer. \href{https://arxiv.org/pdf/1805.02945\#page=18}{\emph{The number of solutions of the Erd\H{o}s--Straus equation and sums of $k$ unit fractions.}} Proc. Roy. Soc. Edinburgh Sect. A \textbf{150} (2020), 1401--1427.
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. Numbering from \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{gropp} Gropp. \href{https://doi.org/10.5281/zenodo.22103439}{\emph{Exact two-branch classification in a prime-square divisor-parametric slice.}} Zenodo preprint, 27 August 2026. DOI 10.5281/zenodo.22103439.
+\bibitem{powers} \emph{Three unit fractions over powers of a fixed base.} Companion working draft, \texttt{powers.tex}.
+\bibitem{typical} \emph{Disjoint Erd\H{o}s--Straus solutions for almost all primes.} Companion working draft, \texttt{typical-primes.tex}.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{xy} T. Xylouris. \href{https://doi.org/10.4064/aa150-1-4}{\emph{On the least prime in an arithmetic progression and estimates for the zeros of Dirichlet $L$-functions.}} Acta Arith. \textbf{150} (2011), 65--91.
+\end{thebibliography}
+\endgroup
+\end{document}

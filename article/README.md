@@ -1,5 +1,15 @@
 # Erdős–Straus papers and verification guide
 
+## Powers, denominator formulas and exchanges
+
+| Paper | Source | Scope |
+| --- | --- | --- |
+| [Powers of a fixed base](../output/pdf/powers.pdf) | [LaTeX](powers.tex) | [Lean](../Certificates/Powers.lean) covers counts for every multiple and simultaneous choices for pure powers. [Guide](../research/powers.md) |
+| [Prime powers and lower exponents](../output/pdf/descent.pdf) | [LaTeX](descent.tex) | Paper estimates and exclusions against all lower exponents for fixed n |
+| [One coordinate of a solution](../output/pdf/coordinate.pdf) | [LaTeX](coordinate.tex) | [Lean](../Certificates/Coordinate.lean) checks the quadratic reduction, square obstruction and examples. [Guide](../research/coordinates.md) |
+| [Cubic terms and descent](../output/pdf/cubic.pdf) | [LaTeX](cubic.tex) | [Lean](../ErdosStraus/CoordinatePolynomial.lean) covers three bounded coefficients through height 11 under the stated residue and size hypotheses. See Section 5 for the scope of the descent. |
+| [Exchanging two denominators](../output/pdf/exchanges.pdf) | [LaTeX](exchanges.tex) | [Lean](../Certificates/Exchange.lean) checks the closed component and isolated target. The general path and counting theorems are paper arguments. [Guide](../research/exchanges.md) |
+
 ## Delayed Type II solutions and disjoint pairs
 
 [Six-page PDF](../output/pdf/paired-primes.pdf) · [LaTeX source](paired-primes.tex) · [Lean theorem](../ErdosStraus/PairedTheorem.lean)
@@ -39,12 +49,18 @@ The second part compares different first denominators. [A descent](../ErdosStrau
 | [Type I mean over primes](../output/pdf/type-I-mean.pdf) | [LaTeX](type-I-mean.tex) | [Parametrization, integral matrices and finite fields](../Certificates/PrimeMean.lean) |
 | [Limits of global congruence weights](../output/pdf/obstruction.pdf) | [LaTeX](obstruction.tex) | [Finite resampling, extrapolation and uniform marginals](../Certificates/Obstruction.lean) |
 | [Seven allocations of prime factors](../output/pdf/allocations.pdf) | [LaTeX](allocations.tex) | [Construction, order and unique recovery](../Certificates/Composite.lean) |
+| [Counts across all numerators](../output/pdf/composite-upper.pdf) | [LaTeX](composite-upper.tex) | Paper bounds on total counts, distinct numerators and enumeration |
+| [Character values and early solutions](../output/pdf/characters.pdf) | [LaTeX](characters.tex) | [Numerical examples](../test_shortcuts.py) and paper proofs |
 
 ## Pointwise counts
 
 [The square-root theorem](../output/pdf/differences.pdf) · [Source](differences.tex) · [Proof guide](../research/pointwise.md) · [Lean checks](../Certificates/Pointwise.lean)
 
 The three-term estimates for individual fractions and across all numerators are checked as integer-power inequalities in Lean. The expected listing algorithm and longer sums are paper proofs. An [alternative proof by modular inverses](../output/pdf/pointwise.pdf) ([source](pointwise.tex)) gives a weaker exponent of 7/12. See the proof guide for Hu's stronger reported geometric bound and the precise verification boundary.
+
+[Deterministic listing](../output/pdf/listing.pdf) · [Source](listing.tex) · [Conditional appendix](listing-conditional.tex) · [Lean checks](../Certificates/Listing.lean)
+
+The Lean checks cover the first row of solutions and the recovery of a least prime factor. The bit bounds, lattice algorithm and conditional appendix are paper arguments.
 
 ## Rebuild
 
@@ -64,10 +80,15 @@ lake env lean Certificates/PrimeMean.lean
 lake env lean Certificates/Obstruction.lean
 lake env lean Certificates/Composite.lean
 lake env lean Certificates/Pointwise.lean
+lake env lean Certificates/Listing.lean
+lake env lean Certificates/Coordinate.lean
+lake env lean Certificates/Exchange.lean
+lake env lean Certificates/Powers.lean
 python3 -B -m unittest -v
 mkdir -p tmp/latex output/pdf
 for paper in paired-primes divisor-cycles interval-sieve joint-depth \
-             short-windows typical-primes type-I-mean obstruction allocations differences pointwise; do
+             short-windows typical-primes type-I-mean obstruction allocations differences pointwise \
+             listing characters composite-upper powers descent coordinate cubic exchanges; do
   latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
     -outdir=tmp/latex "article/$paper.tex" || exit 1
   cp "tmp/latex/$paper.pdf" output/pdf/

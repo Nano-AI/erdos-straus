@@ -1,0 +1,696 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Pair exchanges for triples of unit fractions},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, exchange graph, sieve theory},pdfsubject={Three exchanges and isolated representations of reciprocal primes}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Pair exchanges for triples of unit fractions\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else The Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\newcommand{\EE}{\mathcal E}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.095}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Pair exchanges for triples of unit fractions\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We join two representations of $1/p$ by three unit fractions when they share a denominator. A vertex with all denominators divisible by four gives a solution of the Erd\H{o}s--Straus equation. For primes $p\bmod120\in\{1,49\}$, we characterize exactly when three exchanges from a representation scaled from $1$ reach such a vertex. For $p=29\,743\,561$, the whole component of these starting vertices misses every target. We explain this obstruction by a pattern of eight primes. For almost all primes, a companion estimate yields $\gg(\log p)^3$ isolated targets of each type.
+\end{quotation}
+
+\section{The graph and two distance questions}
+Fix a prime $p$. The vertices of $G_p$ are the multisets of positive integers $\{a,b,c\}$ satisfying
+\[
+ \frac1a+\frac1b+\frac1c=\frac1p .
+\]
+Two distinct vertices are adjacent when one can keep one entry and replace the other two while preserving their reciprocal sum. Equivalently they have a common entry. We allow repeated entries. A \emph{target} is a vertex with all three entries divisible by four. Dividing each entry by four identifies the targets with the unordered solutions of $4/p=1/x+1/y+1/z$. This scaling is used in~\cite{bbf} and in the count over all numerators in~\cite[(1.3)]{hu}.
+
+Take as roots the three vertices
+\[
+ p(2,3,6),\qquad p(2,4,4),\qquad p(3,3,3).
+\]
+These are exactly the vertices with all entries divisible by $p$. After dividing by $p$, the least denominator is $2$ or $3$, and direct substitution gives the list. Write $\rho(p)$ for the least distance from a root to a target, with value $\infty$ if there is no such path.
+
+\begin{thm}\label{thm:three}
+Let $p\equiv1$ or $49\pmod{120}$ be prime. Then $\rho(p)\ge3$, with equality precisely when
+\[
+ XZ=\frac{p+3}{4}\cdot\frac{3p+1}{4}
+ \quad\text{has a prime divisor congruent to }2\pmod3 .
+\]
+\end{thm}
+The hypothesis includes all six classes $1,121,169,289,361,529$ modulo $840$ in the usual reduction of the Erd\H{o}s--Straus problem. The tests come from fixing $X$ or $pZ$ in the equation for $4/p$. In \S7 we show that $\rho(29\,743\,561)=\infty$ despite an explicit solution at this prime.
+
+\begin{thm}\label{thm:many}
+Fix $J>0$. For all but a proportion $O_J((\log x)^{-J})$ of the primes $x/2<p\le x$, the graph $G_p$ has $\gg_J(\log x)^3$ isolated targets with exactly one entry divisible by $p$ and $\gg_J(\log x)^3$ with exactly two.
+\end{thm}
+An isolated target cannot be reached from any other vertex. We give a short-interval version and specify the analytic input in \S\S10--15. Existence for every prime remains open.
+
+\newpage
+\section{The first exchange}
+The main arithmetic input for the distance calculation is the two-term divisor identity. We give its precise form to fix conventions on repeated entries.
+
+\begin{lem}\label{lem:pair}
+Let $L,N$ be coprime positive integers. The unordered solutions of $1/r+1/s=L/N$ correspond bijectively to the unordered factor pairs
+\[
+ UV=N^2,\qquad U,V>0,\qquad U\equiv V\equiv-N\pmod L.
+\]
+Either congruence implies the other.
+\end{lem}
+\begin{proof}
+Set $U=Lr-N$ and $V=Ls-N$. Both are positive since each reciprocal is strictly less than $L/N$. Multiplication gives the identity, and $r=(U+N)/L$, $s=(V+N)/L$ give the inverse. Since $N$ is a unit modulo $L$, the product forces the second congruence from the first.
+\end{proof}
+
+In particular $G_p$ is finite. In a vertex ordered as $a\le b\le c$, we have $1/a<1/p\le3/a$, hence $p<a\le3p$. Each such $a$ leaves a fixed positive fraction $(a-p)/(pa)$ with only finitely many pairs by Lemma~\ref{lem:pair}. For the rest of the distance calculation suppose that $p$ satisfies Theorem~\ref{thm:three}. Then $p\ge241$, and for $p\equiv49\pmod{120}$ we have $p\ge409$.
+
+\sect{Keeping an entry of a root}
+Hold $Cp$ fixed for $C\in\{2,3,4,6\}$. The residual fraction is $(C-1)/(Cp)$. Write the two factors in Lemma~\ref{lem:pair} as
+\[
+ Dp^j,\quad Ep^{2-j},\qquad DE=C^2,\quad j=0\ \text{or}\ 1,
+\]
+interchanging them if necessary. When $j=1$ both remaining denominators are multiples of $p$, giving a root again. When $j=0$ the condition is $D\equiv-p\pmod{C-1}$. All vertices at distance one therefore have the form
+\begin{equation}\label{eq:one}
+ (Cp,A,pT),\qquad A=\frac{Cp+D}{C-1},\qquad T=\frac{C+Ep}{C-1}.
+\end{equation}
+Both $A$ and $T$ are prime to $p$. The complete parameter list follows by taking the divisors of $C^2$ in the indicated class.
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Admissible values of $D$}\\
+\cmidrule(lr){2-3}
+$C$ & $p\equiv1\pmod{120}$ & $p\equiv49\pmod{120}$\\
+\midrule
+2 & $1,2,4$ & $1,2,4$\\
+3 & $1,3,9$ & $1,3,9$\\
+4 & $2,8$ & $2,8$\\
+6 & $4,9$ & $1,6,36$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A further exchange holding $Cp$ fixed stays within distance one. To find all possible entries at distance two it remains to keep $A$ or $pT$. Both calculations have the same form. After removing two powers of $p$, the factors lie in specified classes modulo an integer $H$ of order $p$. Their product then restricts them to a short list.
+
+\newpage
+\section{Keeping the entry coprime to the prime}
+Hold $A$ fixed in~\eqref{eq:one}. The residual fraction $H/(pA)$ is reduced, with
+\[
+ H=A-p=\frac{p+D}{C-1}\ge49,\qquad A=CH-D .
+\]
+The factors in Lemma~\ref{lem:pair} have the form $p^j h,p^{2-j}l$ with $hl=A^2$ and $j=0$ or $1$.
+
+\sect{One power of $p$ in each factor}
+Here $h,l\equiv D\pmod H$. If one equals $D$, the vertex is unchanged, since $p(D+A)/H=Cp$. Otherwise $h=D+iH$, $l=D+mH$ with $1\le i\le m$, as $D<H$. The product gives
+\begin{equation}\label{eq:j1}
+ (C^2-im)H=D(i+m+2C),\qquad im<C^2 .
+\end{equation}
+
+\sect{Both powers in one factor}
+Here $h=iH-D^2$, $l=mH-1$ with $i,m\ge1$, since $A\equiv p\equiv-D\pmod H$. Expanding $hl=A^2$ gives
+\[
+ (im-C^2)H=i+D^2m-2CD,\qquad
+ (im-C^2)h=(i-CD)^2.
+\]
+If $i=CD$, then $m=C/D$ and $h=DA$, $l=A/D$. Conversely these factors work whenever $D\mid C$, giving
+\begin{equation}\label{eq:a}
+ (A,Cp+D,p(Cp+D)/D).
+\end{equation}
+Otherwise $h$ divides the positive integer $(i-CD)^2$. As $l\ge H-1$,
+\[
+ i=\frac{h+D^2}{H}\le\frac{C^2H}{H-1}+\frac{D^2}{H}<64 .
+\]
+
+\sect{Finite exceptions}
+For clarity, the following loops reproduce the whole remaining check. Run them for each $C$ and every positive $D\mid C^2$. In either loop put $p=(C-1)H-D$. Keep only integral $H\ge49$ with $p\ge241$, $p\bmod120\in\{1,49\}$ and $h\mid(p+H)^2$.
+\begin{center}\small
+\begin{tabular}{@{}clcc@{}}
+\toprule
+$j$ & Range & $H$ & $h$\\
+\midrule
+1 & $1\le i\le m,\ im<C^2$ & $D(i+m+2C)/(C^2-im)$ & $D+iH$\\
+0 & $1\le i\le64,\ i\ne CD,\ h\mid(i-CD)^2$ & $(h+D^2)/i$ & as chosen\\
+\bottomrule
+\end{tabular}
+\end{center}
+All surviving rows have $(j,C,D)=(0,6,36)$. The triples $(p,H,h)$ are
+\[
+ (289,65,4),\quad (1009,209,1421),\quad (1849,377,212),\quad (2689,545,9604).
+\]
+The first and third values of $p$ are squares. The two primes yield, respectively,
+\[
+ (1218,5887,5\,091\,414),\qquad (3234,15\,974,14\,464\,131).
+\]
+Neither vertex contains a multiple of four.
+
+\newpage
+\section{Keeping the larger multiple of the prime}
+Now fix $pT$ in~\eqref{eq:one}. The residual fraction is $H/(pT)$ with
+\[
+ H=T-1=\frac{1+Ep}{C-1}>48E.
+\]
+This time $hl=T^2$. If each factor has one power of $p$, then $h,l\equiv-1\pmod H$. The smaller factor is at most $T=H+1$, so it must equal $H-1$. But $H-1$ cannot divide $(H+1)^2$ since it exceeds $4$.
+
+For the factors $h,p^2l$, the congruence $Ep\equiv-1\pmod H$ gives
+\[
+ Eh=1+iH,\qquad l=E+mH,\qquad i,m\ge0.
+\]
+If $m=0$, the denominator from $p^2l=p^2E$ is $Cp$ and we recover the original vertex. If $i=0$, then $E=h=1$ and we obtain
+\begin{equation}\label{eq:t1}
+ (pT,p+C-1,pT(p+C-1))\qquad (E=1).
+\end{equation}
+For $i,m>0$ we have
+\[
+ (im-E)H=2E-Ei-m,\qquad im\le E(1+1/H)^2<E+1.
+\]
+Thus $i,m\le E$, so $|2E-Ei-m|\le E^2+3E<H$, since $E\le36$. It follows that $im=E$ and $Ei+m=2E$, forcing $i=1,m=E$. This requires $E\mid T$, equivalently $E\mid C$ because $(E,C-1)=1$. The resulting vertex is
+\begin{equation}\label{eq:t2}
+ (pT,p+C/E,p(C+Ep))\qquad (E\mid C).
+\end{equation}
+
+\sect{Entries divisible by four}
+Write
+\[
+ B=\frac{p+1}2,\quad C_0=\frac{p+2}3,\quad D_0=\frac{2p+1}3,\quad
+ X=\frac{p+3}4,\quad Z=\frac{3p+1}4 .
+\]
+Only for $p\equiv49\pmod{120}$ put $V=3(p+1)/10$ and $W=3(p+1)/2$. The next table divides each entry divisible by four by four and suppresses repetitions. Apart from $4p$ at a root, it lists every nonempty result. Substitute the parameter list of \S2 in the four formulas, using $p\bmod120$ to test divisibility.
+\begin{center}\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$(C,D)$ & \eqref{eq:one} & \eqref{eq:a} & \eqref{eq:t1} & \eqref{eq:t2}\\
+\midrule
+$(2,2)$ & $B,pB$ & $B$ & --- & $pB$\\
+$(3,1)$ & --- & $Z,pZ$ & --- & ---\\
+$(3,9)$ & --- & --- & --- & $X,pX$\\
+$(4,2)$ & $p,pD_0$ & --- & --- & ---\\
+$(4,8)$ & $p,C_0$ & --- & --- & ---\\
+$(6,6)$ & $V,pV$ & $V,W$ & --- & $pV,pW$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each contributing triple at least one entry fails divisibility by four. This proves $\rho(p)\ge3$. A target can now be reached in three moves exactly when a solution for $4/p$ contains a denominator in this table. The shared entry in $G_p$ is four times that denominator.
+
+\newpage
+\section{A third exchange at a denominator prime to \texorpdfstring{$p$}{p}}
+Fix a denominator $a$ of a putative representation of $4/p$, where $(a,p)=1$. Write $q=4a-p>0$. The residual fraction $q/(pa)$ is reduced. By Lemma~\ref{lem:pair}, it has a two-term representation if and only if one of the following holds.
+\begin{align}
+ hl=a^2,\qquad h\equiv l\equiv-a\pmod q &\quad\text{for some }h,l>0,\label{eq:opp}\\
+ 4l\equiv-1\pmod q &\quad\text{for some }0<l\mid a^2.\label{eq:prod}
+\end{align}
+Indeed the first case comes from the factors $ph,pl$. In the second case the factors are $a^2/l,p^2l$, and $pl\equiv-a\pmod q$ reduces to~\eqref{eq:prod} because $p\equiv4a\pmod q$.
+
+For $a=X$ we have $q=3$ and $X\equiv1\pmod3$. Thus either test amounts to having a divisor of $X^2$ congruent to $2$ modulo $3$, equivalently a prime factor of $X$ in that class.
+
+\sect{Eliminating the other five possibilities}
+For $a=B,C_0,Z,V,W$ we have
+\[
+ 2ra=\lambda q-\sigma,\qquad q\ge83 ,
+\]
+with the following small coefficients. Only the last two columns require $p\equiv49\pmod{120}$.
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$a$ & $B$ & $C_0$ & $Z$ & $V$ & $W$\\
+\midrule
+$q$ & $p+2$ & $(p+8)/3$ & $2p+1$ & $(p+6)/5$ & $5p+6$\\
+$(r,\lambda,\sigma)$ & $(1,1,1)$ & $(1,2,4)$ & $(4,3,1)$ & $(1,3,3)$ & $(5,3,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In~\eqref{eq:opp} take $h\le a$ and put $i=(h+a)/q$. Then $1\le i\le2a/q<3$. Since $h\mid a^2$ and $(h,q)=1$, the identity $a=iq-h$ gives $h\mid i^2$. In particular $h\le4$. Hence
+\[
+ 2rh=(2ri-\lambda)q+\sigma
+\]
+forces $2ri=\lambda$. Only $a=C_0$ permits this, and it gives $i=1,h=2$, contrary to $h\mid i^2$.
+
+In~\eqref{eq:prod} write $4l+1=vq$. As $q\equiv3\pmod4$, we have $v\equiv3\pmod4$ and $v\ge3$. Put $L=a^2/l$. Then
+\[
+ (vq-1)r^2 L=(\lambda q-\sigma)^2,\qquad
+ r^2L=iq-\sigma^2,\quad 1\le i\le\frac{9q}{3q-1}+\frac{16}{q}<4 .
+\]
+Eliminating the quadratic terms gives
+\[
+ (iv-\lambda^2)(iq-\sigma^2)=(i-\lambda\sigma)^2 .
+\]
+The second factor is at least $q-16>64$ and the square is at most $64$. Therefore $i=\lambda\sigma$ and $iv=\lambda^2$. Only $a=Z$ allows both with $v\ge3$. It gives $i=v=3$ and $16L=3q-1=8Z$, impossible since $Z$ is odd.
+
+\newpage
+\section{A third exchange at a multiple of \texorpdfstring{$p$}{p}}
+A denominator $p$ in a representation of $4/p$ leaves $3/p$. Lemma~\ref{lem:pair} rules this out since every divisor of $p^2$ is $1$ modulo $3$. A denominator $pZ$ leaves $3/Z$. As $Z\equiv1\pmod3$, the same lemma permits this exactly when $Z$ has a prime factor congruent to $2$ modulo $3$.
+
+For $pt$ with $t=B,D_0,X,V,W$ the residual fraction $(4t-1)/(pt)$ is reduced. The two factors of $p$ in Lemma~\ref{lem:pair} cannot split evenly. That would require two factors of $t^2$ congruent to $-t$ modulo $4t-1$, each greater than $t$. Thus one remaining denominator is $ps$ and the other is $w$ with $(w,p)=1$. Clearing denominators gives
+\[
+ w\bigl((4t-1)s-t\bigr)=pst,\qquad (4t-1)s\equiv t\pmod p .
+\]
+Also $4w-p$ is positive and congruent to $3$ modulo $4$, whence
+\[
+ \frac1s+\frac1t=4-\frac pw\ge\frac{12}{p+3}.
+\]
+Since $t>(p+3)/6$, we must have $s\le(p+3)/6$. The congruence is incompatible with this bound or with the equation for $w$ in every case.
+\begin{center}\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+$t$ & Congruence modulo $p$ & Consequence\\
+\midrule
+$B$ & $s\equiv(p+1)/2$ & The least positive residue is too large.\\
+$X$ & $s\equiv(5p+3)/8$ & The least positive residue is too large.\\
+$D_0$ & $s\equiv1$ & $s=1$ gives $w=t/2$ with $t$ odd.\\
+$V$ & $2s\equiv3$ & $2s=3$ is impossible.\\
+$W$ & $10s\equiv3$ & Neither $3$ nor $p+3$ is divisible by $10$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows use $p\equiv49\pmod{120}$. Only $X$ and $pZ$ remain from the table in \S4, each with the claimed prime factor condition. This proves Theorem~\ref{thm:three}.
+
+\sect{A fourth move can be necessary}
+For $p=2521$ we have $X=631$ prime and $Z=1891=31\cdot61$. All three primes are $1$ modulo $3$. The following path, in which consecutive rows share the entry in bold, shows that $\rho(2521)=4$.
+\begin{center}
+\begin{tabular}{@{}crrr@{}}
+\toprule
+Move & \multicolumn{3}{c}{Denominators for $1/2521$}\\
+\midrule
+0 & $5042$ & $7563$ & $15\,126$\\
+1 & $\mathbf{5042}$ & $5044$ & $12\,715\,924$\\
+2 & $2522$ & $\mathbf{12\,715\,924}$ & $12\,715\,924$\\
+3 & $\mathbf{2522}$ & $6\,602\,596$ & $171\,599\,428$\\
+4 & $2992$ & $16\,016$ & $\mathbf{171\,599\,428}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The example refutes a uniform three-move bound. It gives no conclusion about whether a larger fixed bound suffices.
+
+\newpage
+\section{A component with no target}
+Although a fourth move suffices for $2521$, continuing the search without a distance bound can still fail. We give a finite counterexample to reachability and then explain its structure.
+
+\begin{thm}\label{thm:closed}
+Let $p_0=29\,743\,561$, a prime congruent to $1$ modulo $840$. Its roots lie in a common component of $65$ vertices and $326$ edges, with no target. The following solution gives an isolated target elsewhere in $G_{p_0}$.
+\begin{equation}\label{eq:witness}
+ \frac4{p_0}=\frac1{7\,759\,190}+\frac1{178\,461\,366}+
+             \frac1{346\,178\,911\,613\,385}.
+\end{equation}
+\end{thm}
+\begin{proof}
+The equality follows by cross multiplication. The roots are connected since the first shares an entry with both others. For the finite check take the roots as layer zero. For each entry $a$ of the current layer, reduce $(a-p_0)/(p_0a)$ to $L/N$. For every $U\mid N^2$ with $U\le N$ and $U\equiv-N\pmod L$, form the sorted triple
+\begin{equation}\label{eq:expand}
+ \left(a,\frac{U+N}{L},\frac{N^2/U+N}{L}\right).
+\end{equation}
+The next layer is the set of all such triples with previously visited vertices removed. Once an entry has been processed it may be skipped, since Lemma~\ref{lem:pair} then supplies its entire clique. The counts are
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Distance & 0 & 1 & 2 & 3 & 4 & 5\\
+\midrule
+Vertices & 3 & 10 & 12 & 32 & 8 & 0\\
+Entries first seen & 4 & 20 & 14 & 52 & 14 & 0\\
+Targets & 0 & 0 & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, every one of the $104$ entries has been processed. Writing $n_a$ for the number of vertices containing $a$, the counts give $\sum_a n_a=188$ and $\sum_a\binom{n_a}2=326$. Distinct triples sharing two entries would also share the remaining one, so the latter sum counts each edge once.
+
+The following command runs the check from the repository root.
+\par\smallskip\noindent{\small\verb|python3 -B -m research.exchanges --closure|}\par
+\smallskip\noindent
+It checks $38$ primes, including $p_0$, by trial division up to their square roots. The largest prime in the list is $4\,173\,016\,276\,907$. Every $N$ must factor completely over this list. Doubling the exponents enumerates the divisors needed for~\eqref{eq:expand}. Applying the same check to each entry of four times the triple in~\eqref{eq:witness} gives only that vertex.
+\end{proof}
+
+\sect{The pattern behind the example}
+Write $p=2520n+1$ and suppose that all eight distinct forms in the following list are prime, counting $(p+1)/2$ just once.
+\begin{equation}\label{eq:forms}
+ p,\qquad \frac{p+i}{i+1},\qquad\frac{ip+1}{i+1}
+ \qquad(i=1,2,3,5).
+\end{equation}
+Both $29\,743\,561$ and $148\,057\,561$ meet this condition. The next result explains this choice of factors.
+
+\newpage
+\section{Why the completion search reduces to polynomials}
+\begin{thm}\label{thm:pattern}
+For all sufficiently large $p$ satisfying~\eqref{eq:forms}, the component of the roots is isomorphic to the one in Theorem~\ref{thm:closed}, with no target.
+\end{thm}
+
+We work in $\mathbb Q[p]$ and evaluate at the indicated prime values. A fixed rational function that is integral at arbitrarily large integers must be a polynomial. Indeed, after division the polynomial part has bounded coefficient denominator, while the proper fraction tends to zero. This observation also applies to any finite list of possible rational functions, after discarding finitely many specializations.
+
+For an entry $A$ write $L/N$ for the reduction of $(A-p)/(pA)$. For the polynomial entries below it suffices to cancel the monic gcd in $\mathbb Q[p]$. At large prime specializations the only possible common prime is $p$, since any common divisor of $A-p$ and $pA$ divides $p^2$. The order of vanishing of $A-p$ at $0$ determines exactly whether to cancel $1,p$ or $p^2$, as its first nonzero rational coefficient is a unit at large primes.
+
+\sect{Constant $L$}
+For $L=i$ in the calculation we have $i\in\{1,2,3,5\}$ and $N=(i+1)p$, $p(p+i)$ or $ip+1$. The hypotheses~\eqref{eq:forms} give a complete factorization in each case. Thus each divisor of $N^2$ comes from a fixed finite list of polynomials.
+
+\sect{Nonconstant $L$}
+We show that at least one factor of every completing pair $UV=N^2$ comes from a fixed finite list of rational functions. Then its complement and both denominators in~\eqref{eq:expand} do too, so all four must be polynomials for large specializations. A useful elementary rule is that $0<y=O(L)$ and $y\equiv f(p)\pmod L$ imply finitely many polynomial choices for $y$ when $f$ has fixed rational coefficients and takes integral values here. Divide $f$ by $L$, clear the fixed coefficient denominators and use the bounded quotient after reduction. The same rule works with a fixed nonzero integer multiplying $y$.
+
+\smallskip\noindent\lead{Case 1. $p\nmid A$, with $A$ linear or quadratic.}
+Here $L=A-p\asymp A$, $N=pA$. With one power of $p$ in each factor, the smaller residual factor divides $A^2$, is at most $A$, and is congruent to $-A$ modulo $L$. Otherwise write the factors as $h,p^2l$. Since $l\equiv-1\pmod L$, $h\le A^2/(L-1)=O(L)$, and $h\equiv-p^2\pmod L$. The rule applies in both cases.
+
+\smallskip\noindent\lead{Case 2. $A=pT$, $p\nmid T-1$, with $T$ linear or quadratic.}
+Now $L=T-1$ and $N=pT$. As in \S4 the powers of $p$ cannot split evenly. For the factors $h,p^2l$, set
+\[
+ h=jL-p,\quad pl=iL-1,\qquad (ij-p)L=j+ip+2p ,
+\]
+where $i,j>0$ and the identity follows from $hl=T^2$. For linear $T$, the smaller of $h,l$ is $O(L)$. If it is $l$, use $pl\equiv-1\pmod L$ and write $p=\alpha L+\beta$ with fixed rationals $\alpha,\beta$ and $\beta\ne0$. Clearing denominators reduces this to the same rule. For $h$ use its displayed congruence directly.
+
+\newpage
+\noindent For quadratic $T$, $h\ge L-p$ and $l\ge(L-1)/p$, so $i,j=O(p)$. Consequently $ij-p=O(1)$ and $ij-p\ge1$. The displayed identity then gives $i\gg p$ and hence $j=O(1)$, as required.
+
+\smallskip\noindent\lead{Case 3. $A=pT$, $p\mid T-1$, with $T$ quadratic or cubic.}
+Here $L=(T-1)/p$ and $N=T$. For cubic $T$, write $U=iL-1\le V=jL-1$. Then
+\[
+ (ij-p^2)L=i+j+2p .
+\]
+We have $i=O(p)$ and $j=O(p^2)$ since $U\le T$ and $U\ge L-1$. Thus $1\le ij-p^2=O(1)$, forcing $j\gg p^2$ and $i=O(1)$.
+
+For the eight quadratic $T$ in this case we check that $T=FJ$, where $F=(p+i)/(i+1)$ is one of the prescribed primes and $J$ is integral and linear. Take $U\le T$. If $F\mid U$, then $y=U/F\le J$ and $Fy\equiv-1\pmod L$. Since $F$ is linear and $(F,L)=1$, the same argument as in Case~2 applies. Otherwise $U\mid J^2$, so $y=J^2/U=O(L)$ as $U\ge L-1$. Use $y\equiv-J^2\pmod L$ to recover $U$ from finitely many rational functions.
+
+\section{The finite polynomial calculation}
+Starting with the three polynomial roots, apply~\eqref{eq:expand} once at each new entry. For nonconstant $L$, enumerate every monic divisor $D$ of $N^2$ in $\mathbb Q[p]$. Any admissible polynomial factor $U$ must be $cD$, where the positive rational $c$ is uniquely determined, if it exists, by
+\[
+ c(D\bmod L)=-(N\bmod L).
+\]
+Both remainders are nonzero since $(N,L)=1$. Check $V=N^2/U$ and take only $U\le V$ in eventual order. For constant $L$ use the finite lists in \S8. Retain the triple only when both new entries are integers.
+
+There are $312$ candidate pairs. All candidate entry coefficients have common denominator $720$, so the eight substitutions $p=1+2520j$, $0\le j<8$, cover the progression modulo $4\cdot720$. The integer tests agree across the substitutions and no retained triple is a target. The counts below also check that every entry falls under \S8.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+$(\deg A,\deg L,\deg N)$ & 101 & 102 & 112 & 201 & 212 & 223 & 312 & 323 & 423\\
+\midrule
+Entries & 4 & 4 & 15 & 4 & 20 & 29 & 8 & 10 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+The check uses exact rational polynomials and can be reproduced with
+\par\smallskip\noindent{\small\verb|uv run --with sympy python -B -m research.exchanges --symbolic|}\par
+\smallskip\noindent
+It stabilizes after $65$ vertices. Each of the $104$ distinct polynomial entries specializes to a distinct integer greater than $p_0$ at $p_0$. Hence the polynomial component embeds there and equals the component of Theorem~\ref{thm:closed}. Distinct polynomials can coincide at only finitely many arguments. The completeness proof in \S8 therefore gives the same component for all sufficiently large primes in~\eqref{eq:forms}, proving Theorem~\ref{thm:pattern}.
+
+\newpage
+\sect{Conditional infinitude}
+All eight linear forms in $n$ have constant term one, so no prime divides their product for every $n$. Dickson's conjecture~\cite{dickson} would therefore give infinitely many examples. We can even add $p\equiv7\pmod{23}$. The fixed residues of the eight forms are nonzero modulo $23$, and at every other prime we can still take $n$ congruent to zero locally. In that subprogression there is an explicit solution
+\[
+ \frac4p=\frac1{(6p+4)/23}+\frac1{6p}+\frac1{p(9p+6)/23}.
+\]
+Theorem~\ref{thm:closed} requires no conjecture about primes. It rules out proving existence by always starting at a root and exchanging one pair at a time.
+
+\section{Isolated targets and the two families}
+A target is isolated precisely when each of its entries has a unique completion in $G_p$. Call a target Type~I or Type~II according as one or two entries are divisible by $p$. For odd $p$ these are the only possibilities, by clearing denominators and observing that the smallest denominator for $4/p$ is at most $3p/4$.
+
+\begin{thm}\label{thm:strong}
+There are absolute constants $\delta,\kappa>0$ with the following property. Fix $J>0$. For
+\[
+ I=(x-h,x],\qquad x^{1-\delta}\le h\le x/2,
+\]
+choose a prime uniformly in $I$. With probability $1-O_J((\log x)^{-J})$, there are $\gg_J(\log x)^3$ isolated targets of each type. The same assertion holds for the conditional sample below.
+\end{thm}
+
+\sect{Conditional sample}
+For $210\le B$ with $\log B\le\kappa(\log x)^{1/4}$, impose $p\equiv1\pmod{840}$ and the failure, at every integer $1\le s\le B$, of both tests
+\begin{align*}
+ &p\equiv-w\pmod{4s} &&\text{for some }D\mid s,\quad w\mid4sD+1,\\
+ &p\equiv-4e\pmod{4s-1} &&\text{for some }e\mid s^2 .
+\end{align*}
+All divisor variables are positive. This is the event $F_B$ in~\cite[\S2]{typ}. The estimate for either sample relies on the transfer argument of that companion draft. The local isolation criteria in \S\S11--14 are independent of the distribution results for primes.
+
+\sect{Parameters}
+Take $\gamma=1/200$. Let $U$ grow with $x$, with $U^{20}<x/2$. In the proof of Theorem~\ref{thm:strong} it will be a sufficiently small fixed power of $x$ depending on $J$. In both families use
+\[
+ \mathcal R=\{r\text{ prime}\mid U^{5/4}<r\le U^{3/2}\}.
+\]
+We scale the families of~\cite[\S3]{typ} by four and place one extra restriction on product rows. The split construction uses the independent family of~\cite[Lemma~4.2]{mur}. Isolation concerns all possible completions, including those outside the two families.
+
+\sect{Reachable and isolated targets at one prime}
+At $p=3361$, $X=841=29^2$ gives $\rho(p)=3$. Yet $(3536,67\,912,7\,760\,575\,888)$ is isolated. Keeping each entry in order, Lemma~\ref{lem:pair} gives the singleton sets $\{104\},\{104\},\{120\,224\}$ for the factor $U\le N$.
+
+\newpage
+\section{Every split in the selected range is isolated}
+Take coprime $a,b$ with $U^{\gamma/2}<a,b\le U^\gamma$, and $r\in\mathcal R$. Let $u\le U^{\gamma/10}$ be odd and $t$ a positive integer satisfying
+\[
+ R=ru=4abt-1,\qquad C=R+1,\qquad D=4a^2t,\qquad E=4b^2t.
+\]
+Here $DE=C^2$, $D\mid C^2$ and $E\mid C^2$, but neither $D$ nor $E$ divides $C$, since $a,b>1$. A successful split requires $p\equiv-ab^{-1}\pmod R$. Since $D\equiv a/b\pmod R$, formula~\eqref{eq:one} now gives
+\begin{equation}\label{eq:split}
+ (A,Cp,pT),\qquad A=\frac{Cp+D}{C-1},\qquad T=\frac{C+Ep}{C-1}.
+\end{equation}
+The entries are integral, since $-pE\equiv1\pmod R$, and all divisible by four since $4\mid C,D,E$ and $R$ is odd. This is a Type~II target. Its entries are distinct, as $A<2p$, $C>2$ and $T>C$ for large $U$.
+
+\begin{prop}\label{prop:split}
+Every vertex~\eqref{eq:split} is isolated for all sufficiently large $U$.
+\end{prop}
+\begin{proof}
+The computations of \S\S3--4 use only $DE=C^2$ and the displayed formulas, up to the inequalities depending on size. Here $C<U^2$, $D,E\le C^2$ and $p>C^{10}$. We check the three possible fixed entries in turn.
+
+\smallskip\noindent\lead{Fix $A$.}
+Now $H=(p+D)/(C-1)>C^9$. In the case $j=1$, equation~\eqref{eq:j1} is impossible, as its positive left side is at least $H$ and its right side is $O(C^4)$. In the case $j=0$ we have $i\le C^2H/(H-1)+D^2/H\le 2C^2$. Therefore
+\[
+ h=iH-D^2\ge H-C^4>(i-CD)^2
+\]
+for large $C$. The divisor identity of \S3 forces $i=CD$ and then $D\mid C$, impossible. Only the original pair remains.
+
+\smallskip\noindent\lead{Fix $pT$.}
+Now $H=(1+Ep)/(C-1)>C^9$. As in \S4, splitting the powers of $p$ evenly is impossible. In the other case $i=0$ would give $E=1$, while $i,m>0$ gives $im\le E(1+1/H)^2<E+1$. Thus $|2E-Ei-m|\le E^2+3E<H$ and~\eqref{eq:t2} would require $E\mid C$. Only $m=0$ remains, giving the original pair.
+
+\smallskip\noindent\lead{Fix $Cp$.}
+For $R/(Cp)$, splitting the powers of $p$ evenly would require a divisor of $C^2$ at most $C$ congruent to $-1$ modulo $C-1$. The only candidate $C-2$ would have to divide $4$. Otherwise the factors are $h,p^2l$ with $hl=C^2$ and $h\equiv a/b\pmod R$. Thus
+\[
+ bh=a+iR,\qquad al=b+jR,\qquad (ij-ab)R=2ab-aj-bi.
+\]
+Both $i,j$ are positive by coprimality and $1<a,b<R$. We have $ij\le ab(1+1/R)^2<ab+1$ and $2ab+aj+bi\le ab(2+a+b)<R$. Hence $ij=ab$ and $aj+bi=2ab$, forcing $i=a,j=b$. This gives $h=D,l=E$ as required.
+\end{proof}
+
+\newpage
+\section{Product rows and the middle entry}
+Take $r\in\mathcal R$, $1\le a,b\le U^{\gamma/2}$ and $b$ squarefree. Use a factorization
+\begin{equation}\label{eq:prodrow}
+ M=rab,\qquad g=a^2b,\qquad K=4rg,\qquad wv=K+1,\qquad U^{5\gamma}<w\le U^{6\gamma}.
+\end{equation}
+A successful row satisfies $p\equiv-w\pmod{4M}$. Write
+\[
+ n=\frac{p+w}{4M},\qquad m=vn-a,\qquad A=p+w=4Mn,\qquad T=vp+1=4Mm .
+\]
+We retain only rows with
+\begin{equation}\label{eq:retained}
+ a\nmid n,\qquad\text{equivalently}\qquad p\not\equiv-w\pmod{4a^2b}.
+\end{equation}
+The equivalence uses $(a,r)=1$. Also $a\nmid m$, since $(a,v)=1$. The vertex is
+\begin{equation}\label{eq:product}
+ (A,B,pT),\qquad B=AT/K=4rbnm.
+\end{equation}
+Indeed $wT=pK+A$, so $wB=pA+A^2/K$, and direct substitution gives the required reciprocal sum. All three entries are multiples of four. Since $w,K<p$ and $T\equiv1\pmod p$, this is a Type~I target. The sizes satisfy
+\[
+ A\asymp p,\qquad B\asymp p^2/w,\qquad pT\asymp vp^2 .
+\]
+Thus $A<B<pT$ for large $U$. A successful row is recovered from its vertex. The first and last entries give $w$ and $v$, so $rg$ is known. The factor $r$ is the unique prime exceeding $U^{5/4}$ and $g=a^2b$ has a unique squarefree part $b$.
+
+\begin{lem}\label{lem:middle}
+For large $U$, the entry $B$ in~\eqref{eq:product} has a unique completion in $G_p$, even without~\eqref{eq:retained}.
+\end{lem}
+\begin{proof}
+Put $H=B-p$. For the fraction $H/(pB)$, if the powers of $p$ split evenly, the smaller remaining factor $h\mid B^2$ is at most $B$ and satisfies $h\equiv-p\pmod H$. As $H>2p$, this forces $h=B-2p$, which would divide $4p^2$. Since $(B,p)=1$ and $h>4$, this is impossible.
+
+Otherwise the factors are $h,p^2l$ with $hl=B^2$ and $l\equiv-1\pmod H$. Thus
+\[
+ h\equiv-p^2\equiv h_0\pmod H,\qquad h_0=A^2/K=wH-p^2 .
+\]
+We have $h_0/p\to\infty$ and $h_0/H\to0$ uniformly, by $p>U^{20}$, $K<U^2$ and $K/w\to\infty$. But
+\[
+ h\le\frac{B^2}{H-1}=H+2p+1+\frac{(p+1)^2}{H-1}=H+O(p).
+\]
+Hence $h=h_0$, giving the unique pair.
+\end{proof}
+
+\newpage
+\section{The two remaining entries of a product row}
+Fix a row~\eqref{eq:prodrow}. The entry $A$ leaves $w/(pA)$. From the two placements of the factors of $p$ in Lemma~\ref{lem:pair}, and $p\equiv A\pmod w$, we have exactly the following tests for a completion of $A$.
+\begin{align}
+ h\mid A^2,\qquad h&\equiv-1\pmod w, \label{eq:k}\\
+ h\mid A^2,\qquad h&\equiv-A\pmod w. \label{eq:even}
+\end{align}
+In~\eqref{eq:k} the full factor is $p^2h$ and the known pair gives $h=K$. In~\eqref{eq:even} the full factor is $ph$. For the entry $pT$ the residual is $v/T$, so the test is
+\begin{equation}\label{eq:last}
+ h\mid T^2,\qquad h\equiv-1\pmod v.
+\end{equation}
+The known pair gives $h=K$ or $T^2/K$, since $vA-T=K$. We will bound the number of primes permitting any other completion.
+
+\sect{Grouping factors}
+Use $(q,N)=(w,n)$ in~\eqref{eq:k}--\eqref{eq:even} and $(q,N)=(v,m)$ in~\eqref{eq:last}. In both settings $(N,q)=1$ and $q$ is odd. Every divisor under consideration can be written
+\begin{equation}\label{eq:group}
+ h=s L D^2=sN D/E,\qquad N=LDE,\qquad
+ s=s_0r^j,\quad s_0\mid(4ab)^2,\quad 0\le j\le2 .
+\end{equation}
+Indeed first assign a factor of $h$ to $(4M)^2$ and the remainder to $N^2$, splitting the valuations as needed. For a prime of exponent $f$ in $N$, if its exponent in the remainder is $f+e$ with $-f\le e\le f$, assign $|e|$ copies to $D$ for $e>0$ or $E$ for $e<0$, and the rest of the $f$ copies to $L$. This works even if $(4M,N)>1$. Complementation exchanges $D,E$ and replaces $s$ by $(4M)^2/s$.
+
+Modulo either $q$ we have $4gr\equiv-1$ and $4M\equiv-a^{-1}$. Consequently~\eqref{eq:k} takes the first form below, and~\eqref{eq:even} takes the second. For~\eqref{eq:last} both hold, as $m\equiv-a\pmod v$.
+\begin{align}
+ (-1)^j s_0 LD^2&\equiv-(4g)^j\pmod q, \label{eq:form1}\\
+ (-1)^j a s_0 D&\equiv(4g)^j E\pmod q .\label{eq:form2}
+\end{align}
+
+\sect{Small factors force equality}
+Put $\eta=1/20$. If $L,D<q^\eta$ in~\eqref{eq:form1}, or $D,E<q^\eta$ in~\eqref{eq:form2}, the congruence holds as an integer equality. Indeed $q>U^{5\gamma}$, $s_0\le16U^{2\gamma}$, $a\le U^{\gamma/2}$ and $(4g)^j\le16U^{3\gamma}$, so the sum of the two absolute values is $o(q)$ in either case. In~\eqref{eq:form1} this forces $j=1$ and $h=K$. In~\eqref{eq:form2} it forces $j=0$ or $2$, giving respectively $h=N/a$ or $h=K^2N/a$. The latter has complementary divisor $N/a$ in $(4MN)^2$. Both are impossible by~\eqref{eq:retained}.
+
+\newpage
+\section{Bounding the exceptional product rows}
+\begin{prop}\label{prop:exception}
+Let $x^{19/20}\le h\le x/2$ and $U^{20}<x/2$, with $U$ a fixed positive power of $x$. Except for $O(h U^{-c})$ primes in $I$, every successful product row satisfying~\eqref{eq:retained} is isolated. Here $c>0$ is absolute, and the threshold for $x$ may depend on that power.
+\end{prop}
+\begin{proof}
+Here $h$ denotes the interval length. Fix a row and a choice of $s$ in~\eqref{eq:group}. We count integers in place of primes whenever a completion supplies the congruences and coprimalities above. Put $Y=x/(4M)$ for $N=n$ and $Y=vx/(4M)$ for $N=m$. In either case $N\asymp Y$ lies in an interval of length $Yh/x$ and determines $p$. Once two factors $F,G$ among $L,D,E$ are fixed, the third lies in an interval of length
+\[
+ \frac{hY}{xFG}.
+\]
+If the third factor is the largest, this length is $\gg (h/x)Y^{1/3}\gg x^{1/4}$ on any nonempty range, since $M<U^2<x^{1/10}$. In particular it exceeds $q$ for large $x$. A restriction of the largest factor to one residue class modulo $q$ saves a factor $q$ up to an absolute constant.
+
+Two elementary estimates will also be used. For any unit $c'$ modulo odd $q$, the congruence $z^j\equiv c'\pmod q$ with $j\in\{\pm1,\pm2\}$ gives at most $2^{\omega(q)}$ unit classes, by the Chinese remainder theorem and the bound of two roots for unit squares modulo an odd prime power. Here $\omega$ counts distinct prime factors. In any one class,
+\[
+ \sum_{\substack{q^\eta\le z\le 2x\\z\equiv c'\ (q)}}\frac1z
+ \ll q^{-\eta}+q^{-1}\log x
+\]
+by summing the progression after its first term.
+
+\smallskip\noindent\lead{At $A$.}
+Each congruence~\eqref{eq:form1} or~\eqref{eq:form2} involves two of $L,D,E$. At least one of those two is $\ge w^\eta$ for any extra completion. If the largest factor is involved, fixing the other two restricts it to at most $2^{\omega(w)}$ classes. Otherwise sum first over the largest factor with no congruence, then use the reciprocal estimate for an involved factor $\ge w^\eta$ with the other fixed. In both cases the bound is
+\[
+ \ll \frac hM\,2^{\omega(w)}(\log x)^2 w^{-\eta}.
+\]
+
+\smallskip\noindent\lead{At $pT$.}
+At least two factors are $\ge v^\eta$. Otherwise two are small, and \S13 applies directly or after complementing if $L,E$ are small. Order the three as $F\le G\le H$. Since $FGH\equiv-a\pmod v$, fixing $F$ determines $GH$ modulo $v$. Equation~\eqref{eq:form2} fixes $D/E$ there. The exponents of $L,D,E$ in $D/E$ are distinct, so eliminating $H$ restricts $G$ to at most $2^{\omega(v)}$ classes. Now $H$ occupies a single class. Its count saves $v$, cancelling the extra $v$ in $Y$. Summing as above gives the same bound with $v$ in place of $w$.
+
+\newpage
+\noindent There are $U^{o(1)}$ choices for $s$, and $2^{\omega(q)}=U^{o(1)}$ by the divisor bound. Both moduli exceed $U^{5\gamma}$. To sum over the rows, observe that
+\[
+ \sum_{\text{rows}}\frac1M
+ \le \sum_{a,b\le U^{\gamma/2}}\frac1{ab}
+     \sum_{r\in\mathcal R}\frac{\tau(4ra^2b+1)}r
+ \le U^{o(1)},
+\]
+where $\tau$ counts divisors. Lemma~\ref{lem:middle} deals with the remaining entry. This proves the proposition, for instance with $c=\gamma/10$.
+\end{proof}
+
+\section{How many rows remain?}
+We use the moment argument of~\cite[\S\S5--11]{typ}. We spell out the modification needed for~\eqref{eq:retained}. For fixed $J$ take an integer $k$ with $3k\ge J$, put $U=x^{\alpha/k}$ for sufficiently small absolute $\alpha>0$, and set $L=\log U$. Choose $\delta\le1/20$ small enough for the companion estimates.
+
+First sample a uniform unit modulo $\operatorname{lcm}(1,\ldots,\lfloor4U^2\rfloor)$. Condition on all prime-power coordinates outside $\mathcal R$, denoted by $z$. The coordinates at different $r\in\mathcal R$ then vary independently. Use the original split count and the retained product count. Each is a sum of independent Bernoulli variables, one per $r$, conditional on $z$. Indeed, at a given $r$ the product test determines $w<r$ from the residue, then $g<w$ from $4rg\equiv-1\pmod w$. In the split case the residue determines $a/b$ by cross multiplication and coprimality, then $u<4ab$ from $ru\equiv-1\pmod{4ab}$. The exterior conditions for retained product rows are
+\[
+ w\equiv-z\pmod{4ab},\qquad w\not\equiv-z\pmod{4a^2b}.
+\]
+
+\sect{Conditional means}
+By~\cite[\S\S6--8]{typ}, before this deletion both conditional means are $\asymp L^3$ uniformly in $z$. Each compatible product row has weight $1/(r-1)$. Summing these weights over $r$ for the deleted rows gives, with $\Lambda=\log(6/5)$,
+\[
+ \Lambda\sum_{\substack{a,b\le U^{\gamma/2}\\ b\ \mathrm{squarefree}}}
+ \ \sum_{\substack{U^{5\gamma}<w\le U^{6\gamma}\\ w\equiv-z\ (4a^2b)}}
+ \frac1{\varphi(w)}+o(1) .
+\]
+Here $\varphi$ is Euler's totient. This uses the maximal Bombieri--Vinogradov estimate~\cite[p.~3]{bv} in the weighted form of~\cite[Lemma~5]{typ}. The absolute error estimate there still applies, as the multiplicity at each modulus $w$ only decreases.
+
+For $Q=4a^2b$, the inner sum is $O(L/Q+LU^{-5\gamma})$. Indeed expand $w/\varphi(w)=\sum_{d\mid w}\mu(d)^2/\varphi(d)$, where $\mu$ is the M\"obius function. Each $d$ coprime to $Q$ leaves one class modulo $Qd$, of harmonic weight $O(L/(Qd)+U^{-5\gamma})$. The bound follows from $\sum_d1/(d\varphi(d))<\infty$ and $\sum_{d\le y}1/\varphi(d)\ll\log(2y)$. Thus the deleted weight is $O(L^2)$ and both conditional means remain $\asymp L^3$.
+
+\newpage
+\sect{Transfer to primes}
+Let $Z$ be either count minus its conditional mean. By independence, the centered moment bound of~\cite[Lemma~6]{typ} gives
+\[
+ \sup_z\mathbb E_z Z^{2k}\le(CkL^3)^k .
+\]
+Every term of $Z$ is a function of one residue modulo at most $4U^2$, including the deleted product indicator, whose full modulus is $4ra^2b$. Consequently $Z^{2k}$ has multiplicative Fourier support on characters of conductor at most $(4U^2)^{2k}\le x^{\delta/2}$, by taking $\alpha$ sufficiently small. The nonnegative-statistic transfer of~\cite[Lemma~8]{typ} applies to $Z^{2k}$ for either sample in Theorem~\ref{thm:strong}. In particular
+\[
+ \mathbb E_{\rm primes} Z^{2k}\ll(CkL^3)^k .
+\]
+That lemma compares the prime average with a uniform upper bound on the conditional moments. It includes the possible exceptional real character in the prime estimate.
+
+Both counts are therefore $\gg L^3$ except with probability $O_k(L^{-3k})$ by Markov's inequality. Distinct successful split rows give distinct targets, since in~\eqref{eq:split} the smaller multiple of $p$ determines $C$ and hence $r,u$. The value of $A$ then determines $D$, and $D/C=a/b$ is reduced. Product rows were recovered in \S12.
+
+The sample sizes are $\gg h\exp(-O((\log x)^{3/4}))/\log x$ by the prime comparison and lower bound in~\cite[\S10]{typ}. Thus the exceptional set of Proposition~\ref{prop:exception} has relative size $O_J((\log x)^{-J})$ in either sample, as $U$ is a fixed power of $x$. Applying Proposition~\ref{prop:split} and the product estimate proves Theorem~\ref{thm:strong}, and hence Theorem~\ref{thm:many}.
+
+\section{Consequences for the graph}
+\sect{Cubic exponent}
+Let $I_i(p)$ count isolated targets of type $i$. Then
+\[
+ I_i(p)=(\log p)^{3+o(1)}\qquad (i=\mathrm{I},\mathrm{II})
+\]
+in relative density among primes. Indeed Theorem~\ref{thm:many} gives the lower bounds. For the upper bounds, $I_i(p)$ is at most the full number of solutions of its type. By Elsholtz and Tao~\cite[Theorem~1.1]{et}, the sum of these full counts over primes up to $x$ is $\ll x(\log x)^2$ for Type~II and $\ll x(\log x)^2\log\log x$ for Type~I. For either type, Markov's inequality bounds the proportion with $I_i(p)>(\log p)^{3+\eps}$ in $(x/2,x]$ by $O_\eps(\log\log x/(\log x)^\eps)$. Sum over dyadic intervals down to $\sqrt{x}$ and discard smaller primes.
+
+\sect{Reachability}
+In every fixed reduced progression contained in the classes $1,49$ modulo $120$, almost all primes have both $\rho(p)=3$ and $\gg(\log p)^3$ isolated targets of each type. To see the first assertion, take any finite set of primes $\ell\equiv2\pmod3$ coprime to $6$ and the progression modulus. The relative density avoiding $p\equiv-3\pmod\ell$ at each is $\prod_\ell(1-1/(\ell-1))$ by the prime number theorem in progressions. This tends to zero as the set increases, by divergence of the reciprocal sum. Now use Theorems~\ref{thm:three} and~\ref{thm:many}.
+
+\newpage
+\sect{Isolated targets after earlier failures}
+In the conditional sample of Theorem~\ref{thm:strong}, suppose also $B\to\infty$. Set
+\[
+ 1<T\le B,\qquad \lambda=(\log B)^2\log T\ge1 .
+\]
+After decreasing $\delta,\kappa$ if necessary, there is an absolute $c>0$ such that except with probability $O(e^{-c\lambda})$ there are at least $c\lambda$ isolated Type~II targets from split indices $B<s\le BT$. Indeed, the proof of~\cite[Theorem~1]{windows} supplies this many distinct successful split rows with $C=4s$, $R=C-1$, $D=4a^2t$, $E=4b^2t$ as in~\eqref{eq:split}, and coprime $a,b\in[B^{\gamma'/2},B^{\gamma'}]$ for a fixed $0<\gamma'<1/100$. Its prime range has $p>B^{20}$ for large $x$. Since $C\le4B^2$, the two quantities $H$ in the proof of Proposition~\ref{prop:split} exceed $C^8$ for large $B$. This suffices for both bounds there, and $ab(2+a+b)<R$ still holds. Thus each target is isolated.
+
+\sect{Finite distance checks}
+For comparison, the table gives the number of vertices at each exact distance from the roots, stopping at the first layer containing a target. The final column counts targets there.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$p$ & 0 & 1 & 2 & 3 & 4 & 5 & Targets\\
+\midrule
+$2521$ & 3 & 10 & 12 & 86 & 68 & --- & 4\\
+$29\,401$ & 3 & 10 & 12 & 146 & 147 & 128 & 11\\
+$51\,586\,428\,721$ & 3 & 10 & 12 & 209 & 425 & --- & 55\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use~\eqref{eq:expand} with $p$ in place of $p_0$ and take all roots at distance zero. Each step expands every newly encountered entry. Stop only after completing a layer that contains a target. The command below checks these counts, the finite exceptions of \S3 and the example in \S10.
+\par\smallskip\noindent{\small\verb|uv run --with sympy python -B -m research.exchanges --table|}\par
+
+\sect{Scope}
+In \texttt{ErdosStraus.Exchange.Example}, Lean verifies the $65$ reachable vertices, absence of a reachable target and the solution~\eqref{eq:witness} in \texttt{obstruction}. The theorem \texttt{isolated} checks its isolation. The layer and edge counts use the separate Python calculation. The three-move criterion, polynomial argument and asymptotic estimates are paper proofs. This AI-assisted draft makes no priority claim.
+
+\begingroup\footnotesize
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{1.6pt}\setlength{\parskip}{0pt}
+\bibitem{bbf} M. Bello-Hern\'andez, M. Benito and E. Fern\'andez. \href{https://arxiv.org/pdf/2606.10922}{\emph{A divisor parametrization for the Erd\H{o}s--Straus conjecture.}} arXiv:2606.10922 (2026).
+\bibitem{hu} X.~Hu. \href{https://hexagonmath.org/pdf/2612.02171\#page=2}{\emph{Counting Egyptian fractions over all numerators via a truncated Vojta inequality.}} Hexagon 2612.02171v1 (2026), (1.3).
+\bibitem{dickson} L.~E. Dickson. \emph{A new extension of Dirichlet's theorem on prime numbers.} Messenger of Mathematics (1904), 155--161.
+\bibitem{et} C. Elsholtz and T. Tao. \href{https://arxiv.org/pdf/1107.1010v6}{\emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.}} J. Aust. Math. Soc. \textbf{94} (2013), 50--105.
+\bibitem{mur} T. Murakami. \href{https://hexagonmath.org/pdf/2612.01937}{\emph{The sharp factor two in rare Bernoulli product approximation and Erd\H{o}s--Straus witness avoidance.}} Hexagon 2612.01937v1 (2026), draft v0.7.1.
+\bibitem{windows} \emph{Disjoint Erd\H{o}s--Straus solutions just beyond a failed search.} \texttt{article/short-windows.tex}, \S\S3--9.
+\bibitem{typ} \emph{Disjoint Erd\H{o}s--Straus solutions for almost all primes.} \texttt{article/typical-primes.tex}, \S\S3--11.
+\bibitem{bv} R.~C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\end{thebibliography}
+\endgroup
+\end{document}

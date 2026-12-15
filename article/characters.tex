@@ -1,0 +1,405 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/characters.tex
+% cp tmp/latex/characters.pdf output/pdf/characters.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Character values and the first Erdős--Straus solutions},
+  pdfauthor={\ArticleAuthor},pdfsubject={Prime pairs with the same character values and different counts of early solutions}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Character values and the first solutions\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Analytic number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.105}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\G}{\widehat{\Z}^{\,\times}}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\kap}{\kappa}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Pa}{\mathcal P}
+\newcommand{\A}{\mathcal A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\eps}{\varepsilon}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Character values and the first solutions\\
+of the Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} For two searches for representations of $4/p$ by three unit fractions, we compare primes agreeing on all Dirichlet characters of bounded order supported on the primes in the search. Arbitrarily high prime powers are allowed. At a logarithmic cutoff $B$, some of these primes have no solution in either search. Others have $\asymp B\log B$ and $\asymp B$ solutions respectively, both sharp in order. We construct both sets in the same short interval and ensure that all their primes have many solutions beyond the cutoff.
+\end{quotation}
+
+\section{What the characters can detect}
+For a prime $p\equiv1\pmod{840}$ consider the equation
+\[
+ \frac4p=\frac1x+\frac1y+\frac1z,\qquad 0<x<y<z,\qquad x,y,z\in\Z .
+\]
+Type~I has one denominator divisible by $p$ and Type~II has two. We count triples through an index $s\le B$ defined in Section~\ref{sec:counts}. For $p>4B^2+1$ the two counts $N_{\I}(p,B),N_{\II}(p,B)$ are exactly the numbers of positive integer tuples $(s,D,w)$ and $(s,e)$ satisfying
+\begin{align}
+ D\mid s,\quad s/D\ \text{squarefree},\quad w\mid4sD+1,\quad
+     p&\equiv-w\pmod{4s},\label{eq:I}\\
+ e\mid s^2,\qquad p&\equiv-4e\pmod{4s-1}.\label{eq:II}
+\end{align}
+Write $P^+(m)$ for the largest prime factor, with $P^+(1)=1$. The order of a character is its order on the unit group.
+
+\begin{thm}\label{thm:prime}
+Fix an integer $K\ge2$ and $0<\eta<1$. There exist $b,\delta>0$ such that for every sufficiently large $X$, with $B=\lfloor b\log X\rfloor$, there are two sets $\Pa_0,\Pa_1$ of primes $1\bmod840$ in $(X-X^{1-\delta},X]$, each of size at least $X^{1-\eta}$. For every $p\in\Pa_0$ and $p'\in\Pa_1$ we have
+\begin{equation}\label{eq:char}
+ \chi(p)=\chi(p')\quad
+ \text{for every $\chi\bmod m$ with $P^+(m)\le4B$ and $\ord\chi\le K$}.
+\end{equation}
+Nevertheless
+\[
+ N_{\I}(p,B)=N_{\II}(p,B)=0,\quad
+ N_{\I}(p',B)\asymp B\log B,\quad N_{\II}(p',B)\asymp B .
+\]
+Every prime in either set has $\gg B/\log B$ solutions of each type with $B<s\le5B$, and at least $\exp(c_0 B/\log B)$ of each type with $s>B$ for some $c_0>0$.
+\end{thm}
+
+\sect{A consequence}
+Even knowing every quadratic character value at all these moduli cannot decide whether either count is positive. For the first set there is no early hit, although its later hits already certify existence. The proof first chooses compatible residues with a large multiplicative order at each large prime. This allows us to keep character values fixed while changing the exact residues that control the two searches.
+
+\newpage
+\section{Counting triples and testing classes}\label{sec:counts}
+The index is attached to a triple. In Type~I put $k=z/p$, $d=xk/y$ and take $s$ least with $d\mid s^2$. In Type~II put $s=y/p$. We recall the bijections in~\cite[\S\S3--4]{interval}. For Type~I the inverse formulas for~\eqref{eq:I} are
+\[
+ d=sD,\qquad x=(p+w)/4,\qquad k=(x+pd)/w,\qquad
+ y=xk/d,\qquad z=pk .
+\]
+Indeed $w<p$ and $d\mid x^2$ as $s\mid x$. The factorization $d=D^2(s/D)$ with $s/D$ squarefree recovers the least $s$. For Type~II, putting $R=4s-1$ and $f=s^2/e$, the formulas for~\eqref{eq:II} are
+\[
+ x=(ps+e)/R,\qquad y=ps,\qquad z=p(pf+s)/R .
+\]
+Here $pf+s>Rs$ is automatic. Both order checks use $p>4B^2+1$.
+
+\sect{Sharp upper scales}
+For a fixed $s,D$ one of $w,(4sD+1)/w$ is at most $2s$. Its residue modulo $4s$ is $-p$ or $-p^{-1}$, respectively. Hence at most two $w$ occur. For Type~II one of $e,f$ is at most $s$ and its residue is specified by $p$ or $p^{-1}$ since $16ef\equiv1\bmod R$. With $\tau$ the divisor function, this gives
+\begin{equation}\label{eq:upper}
+ N_{\I}(p,B)\le 2\sum_{s\le B}\tau(s)\ll B\log(2B),\qquad
+ N_{\II}(p,B)\le 2B .
+\end{equation}
+
+\sect{Congruences without multiplicity}
+For any unit input define a hit at modulus $R$ by membership in $\W_R$, where
+\begin{align*}
+ \W_{4s} &=\{-w\bmod4s:D\mid s,\ w\mid4sD+1,\ w\equiv3\pmod4\},\\
+ \W_{4s-1}&=\{-4e\bmod(4s-1):e\mid s^2\}.
+\end{align*}
+Other sets are empty. Put $H_R=|\W_R|$, so $H_1=0$. These sets are closed under inversion by the complementary factors above. Dropping squarefreeness in $\W_{4s}$ preserves detection through $B$. Indeed if $d=sD$ and $s_0$ is least with $d\mid s_0^2$, then $s_0\mid s$, $s_0\mid d$ and $s_0^2/d$ is squarefree. Replace $s,D$ by $s_0,d/s_0$.
+
+Inversion also preserves multiplicities with the squarefree condition retained. For two primes $p,p'>4B^2+1$ with $pp'\equiv1\bmod R$ on all tested moduli, replacing $w$ by $(4sD+1)/w$ and $e$ by $s^2/e$ gives bijections of the two lists. We will preserve less information about the residues while forcing the counts to differ.
+
+\begin{lem}\label{lem:sq}
+No $\W_R$ contains a square unit.
+\end{lem}
+\begin{proof}
+For $R=4s-1$ every prime $q\mid s$ has Jacobi symbol $(q/R)=1$, by reciprocity for odd $q$ and $R\equiv7\bmod8$ for $q=2$. Thus $(-4e/R)=-1$. If $-w$ is square modulo $4s$, every odd prime $q\mid s$ satisfies $(q/w)=(-w/q)=1$ since $w\equiv3\bmod4$. When $2\mid s$ we also have $w\equiv7\bmod8$. This gives $(sD/w)=1$, contradicting $4sD\equiv-1\bmod w$.
+\end{proof}
+
+\newpage
+\section{A stronger statement for powers and local characters}\label{sec:refine}
+Fix integers $J\ge1$, $K\ge2$, any real $c>0$ and $A>0$. For a large prime $\ell$ put
+\[
+ Y_\ell=\max\left\{K,\exp\left(A\frac{\log\log\ell}{\log\log\log\ell}\right)\right\}.
+\]
+A character modulo $m$ factors uniquely into local characters $\chi_\ell$ at $\ell^{v_\ell(m)}$. At primes $\ell$ above a fixed threshold $L$ we will allow every local order with prime factors at most $Y_\ell$. For $R\ge2$, write $R=\ell^a u$, $\ell=P^+(R)$, $\ell\nmid u$, and set
+\begin{equation}\label{eq:T}
+ T_R=\max\left\{J+\lfloor(\log R)^c\rfloor,\
+ \left\lfloor\frac{\varphi(\ell^a)}
+ {u(1+H_R)\tau(\varphi(\ell^a))\log^3(2R)}\right\rfloor\right\}.
+\end{equation}
+Here $\varphi$ denotes Euler's totient. Powers of negative exponent are taken in the unit group of the modulus under consideration.
+
+\begin{thm}\label{thm:strong}
+The sets in Theorem~\ref{thm:prime} can be chosen so that the following three assertions hold, for some $L=L(J,K,c,A)$.
+\begin{enumerate}
+\item Equality~\eqref{eq:char} holds for every modulus supported on primes $\ell\le4B$ whenever
+\[
+ \ell^{v_\ell(\ord\chi_\ell)}\le4B\quad(\ell\le L),\qquad
+ P^+(\ord\chi_\ell)\le Y_\ell\quad(\ell>L).
+\]
+\item If $p\in\Pa_0$ then $p^j\bmod R\notin\W_R$ for every $2\le R\le4B$ and $1\le |j|\le T_R$.
+\item Let $r=\ell^a\le B$, where $\ell>L$, $\ell\equiv11\bmod12$ and $a$ is odd. For each $p\in\Pa_0$ some odd $1\le j\le\varphi(r)$ gives hits at both $r$ and $4r$. Even the first positive exponent hitting either one is at least $r^{1-o(1)}$ as $r\to\infty$.
+\end{enumerate}
+\end{thm}
+
+\sect{Meaning of the powers}
+For $j\ne1$ these are congruence tests on a unit. They do not count the triples of a composite input. The two moduli in part~3 have indices $(r+1)/4$ and $r$, respectively. The exponent may depend on $p$ and $r$. Even powers miss automatically by Lemma~\ref{lem:sq}. The growth of $T_R$ for general $R$ applies to odd powers as well. The constant $c$ is fixed before choosing the prime sets. For example, $c=10$ gives avoidance through at least $(\log R)^{10}$ at every tested modulus.
+
+\sect{The limiting version}
+A profinite unit $\alpha\in\G=\prod_\ell\Z_\ell^\times$ is a compatible choice of unit residues at all prime powers. We construct $\alpha,\beta\equiv1\bmod840$ agreeing on the characters in part~1 with no cutoff on the support and no restrictions at $\ell\le L$. Parts~2 and~3 hold for $\alpha$ without the upper cutoffs on $R,r$. The counts of tuples~\eqref{eq:I}--\eqref{eq:II} for $\beta$ have the orders in~\eqref{eq:upper} for every large $B$. Thus every fixed nonzero power of $\alpha$ hits only finitely many moduli, and $\alpha$ itself hits none. No ordinary prime is a unit at its own prime coordinate.
+
+\newpage
+\section{Choosing large local sets}\label{sec:local}
+Fix $\nu,\eps>0$ sufficiently small and $1<\sigma<2$, $t>1$ sufficiently close to one that
+\begin{equation}\label{eq:gap}
+ \nu t+2c(\sigma t-1+2\eps)<1 .
+\end{equation}
+This is possible for each fixed $c$. The exponent $\sigma$ will be used for a moment of the number of residues removed at a modulus. The parameter $\nu$ controls how much we can restrict the local choices in advance.
+Enlarge $L$ throughout as needed. For $\ell>L$, let $d_\ell$ be the largest divisor of $\ell-1$ with prime factors at most $Y_\ell$, where $Y_\ell<\ell$. Call $\ell$ exceptional if
+$d_\ell>(\log\ell)^{\nu/2}$. Write $\B$ for the set of exceptional primes.
+
+\begin{lem}\label{lem:bad}
+The series $\sum_{\ell\in\B}1/\ell$ converges.
+\end{lem}
+\begin{proof}
+In $Z<\ell\le2Z$ take $V=(\log Z)^{\nu/2}$ and $Y=Y_{2Z}$, using eventual monotonicity. For an exceptional prime, multiplying the prime factors of $d_\ell$ one at a time until crossing $V$ gives $d\mid\ell-1$ with $V<d\le VY\le\sqrt Z$. The Brun--Titchmarsh inequality~\cite[(1.2)]{bt} gives
+\[
+ \sum_{\substack{Z<\ell\le2Z\\\ell\in\B}}\frac1\ell
+ \ll\frac1{\log Z}\sum_{\substack{d>V\\ P^+(d)\le Y}}\frac1{\varphi(d)}.
+\]
+For fixed $H>0$ put $\lambda=H/\log Y\le1/2$ for large $Z$. The last sum is at most
+\[
+ V^{-\lambda}\prod_{q\le Y}\left(1+\frac{q^\lambda}{(q-1)(1-q^{-1+\lambda})}\right)
+ \ll_H V^{-\lambda}\log Y ,
+\]
+where products indexed by $q$ are over primes. The logarithm of the product differs from $\sum_{q\le Y}1/q$ by $O_H(1)$, since $q^\lambda\le e^H$, $q^\lambda-1\ll_H\log q/\log Y$ and $\sum_{q\le Y}(\log q)/q\ll\log Y$. Now $V^{-\lambda}=(\log\log Z)^{-H\nu/(2A)+o(1)}$. Take $H\nu>8A$ and sum over dyadic $Z$.
+\end{proof}
+
+\sect{Local choices for $\alpha$}
+At $\ell>L$ fix a generator $g$ of the units modulo $\ell^2$, of order $m=\ell(\ell-1)$. At nonexceptional primes write $-3=g^b$ and allow all $g^a$ with
+\begin{equation}\label{eq:coset}
+ a\equiv b\pmod{d_\ell},\qquad (a,m/d_\ell)=1 .
+\end{equation}
+At exceptional primes allow all generators. Since $(d_\ell,m/d_\ell)=1$, the proportion allowed in~\eqref{eq:coset} is $d_\ell^{-1}\varphi(m/d_\ell)/(m/d_\ell)$. In both cases it is $\gg(\log\ell)^{-\nu/2}/\log\log\ell$ by Mertens' estimate. In particular the reciprocal is $O((\log\ell)^\nu)$.
+
+Any allowed residue at $\ell^2$ generates a group containing $-3$ modulo every $\ell^h$. Indeed its order modulo $\ell$ is $(\ell-1)/(b,d_\ell)$ in~\eqref{eq:coset}, and $\ell-1$ in the exceptional case. Its order gains a factor $\ell$ at the second power, hence at every successive power by the binomial theorem. Its group therefore contains the full kernel of reduction to $\ell$ and contains $-3$ there.
+
+\newpage
+\section{The cost of excluding powers}\label{sec:cost}
+Put $J_R=J+\lfloor(\log R)^c\rfloor$ and let $\A_R$ be the set of units $w\bmod R$ with $w^j\in\W_R$ for some $1\le j\le J_R$. Set $F_R=|\A_R|$, with $F_1=0$. For $\kap_j(R)$ the size of the kernel of the $j$th power map on units, we have
+\begin{equation}\label{eq:F}
+ F_R\le H_R\sum_{j\le J_R}\kap_j(R),\qquad
+ \kap_j(q^a)\le 2(j,q-1)(j,q^{a-1}).
+\end{equation}
+The prime-power bound follows from cyclicity for odd $q$ and the product of at most two cyclic factors at $2$, one of order at most two. The kernel size is multiplicative in $R$. To allow for the local choices set $\mathcal D(n)=\prod_{q\mid n} C(\log(2q))^\nu$ for a fixed $C\ge1$. This weight is submultiplicative.
+
+\begin{lem}\label{lem:cost}
+For fixed nonnegative integer $i$, as $y\to\infty$,
+\[
+ \sum_{P^+(R)\le y}\frac{\mathcal D(R)\tau(R)^i(1+F_R^\sigma)}R\le y^{o(1)} .
+\]
+\end{lem}
+\begin{proof}
+We recall the harmonic moments of~\cite[Lemma~4]{joint}. For fixed integers $k\ge1$,
+\begin{equation}\label{eq:harmonic}
+ \sum_{R\le Z}\frac{H_R^k}R\ll_k(\log(2Z))^{O_k(1)} .
+\end{equation}
+Euler products give the same estimate with $\tau(R)$ in place of $H_R$. This handles $H_{4s-1}\le\tau(s)^2$. For $H_{4s}^k\le\tau(s)^{k-1}\sum_{ab=s}\tau(4ab^2+1)^k$ separate $\tau(s)^{k-1}$ by Cauchy--Schwarz on pairs with weight $1/(ab)$. In each dyadic box fix the shorter variable and let the other range over $V\le v<2V$. For $n=4ab^2+1\ll V^3$ and $V\ge2$ use
+\[
+ \tau(n)^{2k}\ll_k\sum_{d\mid n,\ d\le V}\tau(d)^{O_k(1)} .
+\]
+Indeed set aside the bounded number of prime factors exceeding $V$, with multiplicities. Pack the rest successively into products at most $V$, starting a new one only when necessary. Adjacent products multiply to more than $V$, so their number is bounded. Apply submultiplicativity and use the largest divisor count of a product, allowing $d=1$. The condition $d\mid n$ puts $v$ in at most $2^{\omega(d)}$ classes by the linear or quadratic congruence at each prime power, where $\omega$ counts distinct prime factors. Primes dividing twice the fixed variable give no roots. Thus the sum over $v$ is $\ll_k V(\log(2V))^{O_k(1)}$. Summing the boxes proves~\eqref{eq:harmonic}.
+
+For fixed $k$, splitting into ranges of $\log R$ gives
+\begin{equation}\label{eq:smoothH}
+ \sum_{P^+(R)\le y}\frac{1+H_R^k}R\ll_k (\log y)^{O_k(1)} .
+\end{equation}
+Indeed put $L_y=\log y$ and $\theta=1/L_y$. Over $P^+(R)\le y$ and $\log R>h L_y^2$ the reciprocal sum is at most $e^{-h L_y}\prod_{q\le y}(1-q^{-1+\theta})^{-1}\ll e^{-h L_y}\log y$ as in Lemma~\ref{lem:bad}. On $h L_y^2<\log R\le(h+1)L_y^2$ use Cauchy--Schwarz with~\eqref{eq:harmonic} at $2k$, then sum over integers $h\ge0$ and include $R=1$.
+
+\newpage
+By~\eqref{eq:F}, H\"older with $t$ from~\eqref{eq:gap} and~\eqref{eq:smoothH} at any integer $k\ge\sigma t/(t-1)$, it suffices to prove
+\begin{equation}\label{eq:weight}
+ \sum_{\substack{R\ge2\\P^+(R)\le y}}
+ \frac{\mathcal D(R)^t\tau(R)^{it}}R
+ \left(\sum_{j\le J_R}\kap_j(R)\right)^{\sigma t}\le y^{o(1)} .
+\end{equation}
+The term with $1$ in place of $F_R^\sigma$ is covered as $\kap_1(R)=1$. In the same ranges of $\log R$ set $U=\lceil C_J(h+1)^c L_y^{2c}\rceil$ with $C_J$ large enough that $J_R\le U$. Using H\"older on $j$ and then Rankin's inequality, the $h$th range contributes at most
+\[
+ e^{-hL_y} U^{\sigma t-1}\sum_{j\le U}
+ \prod_{q\le y}
+ \left(1+\mathcal D(q)^t\sum_{a\ge1}
+        \frac{(a+1)^{it}\kap_j(q^a)^{\sigma t}}{q^{a(1-\theta)}}\right).
+\]
+
+\sect{The kernel on average}
+By~\eqref{eq:F}, $\kap_j(q^a)\le2j$. Set $z=v_q(j)$ and use this bound for the exponent $\sigma t-1$. For the remaining factor the sum over $a$ satisfies
+\[
+ \sum_{a\ge1}\frac{(a+1)^{it}\kap_j(q^a)}{q^{a(1-\theta)}}
+ \ll\frac{(j,q-1)}q (z+2)^{it+1} j^\theta .
+\]
+Indeed for $a\le z+1$ use $(j,q^{a-1})=q^{a-1}$ and $q^{a\theta}\le e j^\theta$. The tail after $z+1$ decays geometrically apart from the polynomial weight. Furthermore,
+\[
+ \sum_{q\le y}\frac{(j,q-1)}q
+ =\sum_{d\mid j}\varphi(d)\sum_{\substack{q\le y\\q\equiv1\bmod d}}\frac1q
+ \ll\tau(j)\log(2L_y).
+\]
+Apply Brun--Titchmarsh to $2^m d<q\le2^{m+1}d$ for $m\ge0$, obtaining $O(1/((m+1)\varphi(d)))$ per block.
+
+Since $\tau(j)(\log(2j))^{it+1}\ll_\eps j^\eps$ and $\theta\le\eps$ for large $y$, the logarithm of each product is
+\[
+ \ll L_y^{\nu t} U^{\sigma t-1+2\eps}\log(2L_y)
+ =o((h+1)L_y)
+\]
+uniformly in $h$, by~\eqref{eq:gap}. The $h=0$ contribution is $y^{o(1)}$, and the tail is summable with the factor $e^{-hL_y}$. This proves~\eqref{eq:weight}.
+\end{proof}
+
+\sect{Longer lists at a large prime power}
+For $R=\ell^a u$ as in~\eqref{eq:T}, $\ell>L$, also exclude the projections modulo $\ell^a$ of all $j$th roots of $\W_R$ for $1\le j\le T_R'$ where $T_R'$ is the second entry of the maximum in~\eqref{eq:T}. A target has at most $(j,m)$ roots for $m=\varphi(\ell^a)$. Since $\sum_{j\le T}(j,m)\le T\tau(m)$ by expanding the gcd over divisors, the total fraction of the $\ell$-adic units excluded is at most
+\begin{equation}\label{eq:local}
+ \sum_{a\ge1,\,u\ge1}\frac1{u\log^3(2\ell^a u)}
+ \ll \frac1{(\log\ell)^2} .
+\end{equation}
+The bound follows by integration in $u$ and summation of $a^{-2}$. This step ignores all constraints on the other coordinates. By~\eqref{eq:gap} the loss is smaller than half the available proportion in Section~\ref{sec:local}, for large enough $L$.
+
+\newpage
+\section{A compatible choice for every modulus}\label{sec:process}
+Work first with all $R\le Z$, using enough digits at primes $\ell\le Z$ to impose the tests and the local conditions modulo $\ell^2$ and $840$, with $Z\ge L$. Choose independent uniform square units at $\ell\le L$, conditional on $1\bmod840$. By Lemma~\ref{lem:sq} this avoids every power test supported there. For $\ell>L$ in increasing order, let $z$ denote the earlier coordinates. Form
+\[
+ X_\ell(z)=\sum_{\substack{\ell^a u\le Z,\ a\ge1\\ P^+(u)<\ell}}
+ \frac{\#\{w\in\A_{\ell^a u}:w\equiv z\bmod u\}}{\varphi(\ell^a)} .
+\]
+Discard this prefix if $X_\ell>1/\log\ell$. Otherwise choose uniformly in the local set of Section~\ref{sec:local}, after the exclusions~\eqref{eq:local} for $R\le Z$ and those counted by $X_\ell$. Each choice has density at most $C(\log(2\ell))^\nu$ relative to uniform units. The same bound holds at small primes, since squares have index at most four and conditioning costs at most $\varphi(840)$. Fix $C$ independent of $L,Z$.
+
+Write $\E_*$ for integration over surviving prefixes, leaving lost mass out. Any one earlier class modulo $d$ has mass at most $\mathcal D(d)/\varphi(d)$ by multiplying the density bounds at the specified prime powers, projected to the required depths. Split $X_\ell=X_\ell^++X_\ell^-$ according as $F_R>\sqrt\ell$ or $F_R\le\sqrt\ell$. For the first part the class bound gives
+\[
+ \E_*X_\ell^+\le
+ \ell^{-(\sigma-1)/2}\sum_{P^+(R)=\ell}\frac{\mathcal D(R)\tau(R)F_R^\sigma}R
+\]
+since $R/\varphi(R)\le\tau(R)$. Two compatible terms of the second part specify one class modulo the least common multiple of their two $u$'s. Grouping by that modulus and enlarging the sum gives, with $F_R^-=F_R\ind_{F_R\le\sqrt\ell}$,
+\[
+ \E_*(X_\ell^-)^2\le\sum_{P^+(d)<\ell}\frac{\mathcal D(d)}{\varphi(d)}
+ \left(\sum_{u\mid d,\,a\ge1}\frac{F^-_{\ell^a u}}{\varphi(\ell^a)}\right)^2 .
+\]
+The weights $1/\varphi(\ell^a)$ over $u\mid d$, $a\ge1$ sum to $\tau(d)\ell/(\ell-1)^2$. Use Cauchy--Schwarz and $(F_R^-)^2\le\sqrt\ell\,F_R^\sigma$, write $d=uv$ and apply submultiplicativity. This gives
+\[
+ \E_*(X_\ell^-)^2\ll\ell^{-1/2}
+ \left(\sum_{P^+(v)<\ell}\frac{\mathcal D(v)\tau(v)^2}{v}\right)
+ \left(\sum_{P^+(R)=\ell}\frac{\mathcal D(R)\tau(R)^2 F_R^\sigma}{R}\right).
+\]
+On $y<\ell\le2y$ each $R$ in the last sum occurs for only one $\ell$. By Markov's inequality at $1/(2\log\ell)$ for each part and Lemma~\ref{lem:cost}, the mass lost in this block is at most $y^{-(\sigma-1)/2+o(1)}+y^{-1/2+o(1)}$. Summing dyadically gives total loss below $1/2$ for $L$ large, uniformly in $Z$. This adapts the construction of~\cite[\S\S5--6]{joint}.
+
+Every finite system is now feasible. The restrictions are closed in the compact product $\G$, so a single $\alpha$ satisfies all of them. Inversion symmetry gives the negative powers too. Define $\beta_\ell=\alpha_\ell$ for $\ell\le L$ or $\ell\in\B$, and $\beta_\ell=-3$ elsewhere. At each remaining prime a character of $Y_\ell$-smooth order has order dividing $d_\ell$ and factors modulo $\ell$. Equation~\eqref{eq:coset} therefore gives agreement.
+
+\newpage
+\section{From one residue to many triples}\label{sec:many}
+Suppose $r\equiv11\pmod{12}$ and a unit input $z$ satisfies $z\equiv1\bmod4$, $z\equiv-3\bmod r$. Then $4r\mid z+3$ in the sense of congruences. Two choices of parameters give
+\begin{align}
+ &s=r,\quad w=3,\quad D\mid r,\quad D\equiv1\pmod3,\quad r/D\ \text{squarefree},\label{eq:pair1}\\
+ &s=(r+1)/4,\qquad e=3s .\label{eq:pair2}
+\end{align}
+Indeed $3\mid4rD+1$, while $3\mid s$ in~\eqref{eq:pair2} and $4e\equiv3\bmod r$. The respective moduli are $4r$ and $r$.
+
+\sect{An eventual hit for powers}
+Take $r=\ell^a$ as in Theorem~\ref{thm:strong}(3). The local order condition gives $1\le j\le\varphi(r)$ with $\alpha^j\equiv-3\bmod r$. It is odd since $(-3/\ell)=-1$ by reciprocity. Use $D=\ell^{a-1}$ in~\eqref{eq:pair1}. On the other hand $H_R\ll_\eps R^\eps$ for every $\eps>0$ by the divisor bound applied to $s^2$ and to the $\tau(s)$ numbers $4sD+1$. Thus both $T_r$ and $T_{4r}$ are at least $r^{1-o(1)}$ by~\eqref{eq:T}. This proves the asserted lower bound for the first exponent.
+
+\sect{Many hits for $\beta$}
+We give the counting details because a positive density of successful indices alone does not imply the Type~I lower bound. Set $W=12\prod_{3<q\le L}q$ and choose $b_0\bmod W$ equal to $11\bmod12$ and $1$ at all other prime factors. Call $n$ admissible if it is squarefree, avoids $\B$, and satisfies $\sum_{q\mid n}1/q<1/10$. For each reduced class modulo $W$, at least $Y/(2W)$ integers up to $Y$ in that class are admissible for all sufficiently large $Y$.
+
+Indeed primes $q\le L$ are already absent. The cost of removing squares is at most
+\[
+ \frac{Y}{W}\sum_{q>L}q^{-2}+O(\sqrt Y).
+\]
+The sum of the reciprocal-prime totals over the class is at most $(Y/W)\sum_{q>L}q^{-2}+O(\log Y)$. For $\B$ up to $\sqrt Y$ the removal costs at most $(Y/W)\sum_{q\in\B}1/q+O(\sqrt Y)$. Larger exceptional primes cost $o(Y)$ by Lemma~\ref{lem:bad}, with $W$ fixed. Choose $L$ large, then use Markov's inequality.
+
+Taking squarefree $r\le B$ in the class $b_0$ by this count gives $\gg B$ distinct tuples~\eqref{eq:pair2} for $\beta$. For~\eqref{eq:pair1} take admissible $D\le B^{1/4}$ in $1\bmod W$ and admissible $h\le B/D$ in $b_0\bmod W$. Requiring $(D,h)=1$ costs at most $B/(10DW)+O(\omega(D))$ choices of $h$, leaving $\gg B/(DW)$ uniformly. Then $r=Dh$ is squarefree, and $\beta\equiv-3\bmod r$. The pairs $(D,h)$ give distinct tuples since $s=r$ recovers $h$ given $D$. Partial summation gives $\sum_D 1/D\gg_W\log B$, proving the lower bound $\gg B\log B$.
+
+\newpage
+\section{Primes in the same short interval}\label{sec:primes}
+We recall a quantitative form of the prime number theorem for a single reduced progression with a sufficiently small power of $X$ as modulus.
+
+\begin{lem}\label{lem:pnt}
+For any $0<\eta<1$ there is $\delta>0$, which may be taken smaller than $1/4$, such that every reduced class modulo $M\le X^\delta$ contains at least $X^{1-\eta}$ primes in $I=(X-X^{1-\delta},X]$ for all large $X$.
+\end{lem}
+\begin{proof}
+Put $P=X^\delta$, $H=\#(I\cap\Z)$. Use Gallagher's estimate~\cite{gallagher} in the form of Montgomery and Vaughan~\cite[Lemmas~4.1, 4.3]{mv}. If the possible exceptional primitive quadratic character $\chi_*$ of conductor at most $P$ exists, let $\rho$ be its exceptional zero and set
+\[
+ \Delta=\min\{1,(1-\rho)\log P\},\qquad J_I=\sum_{n\in I\cap\Z} n^{\rho-1}.
+\]
+Otherwise put $\Delta=1$, $J_I=0$. Their (4.1) gives $\Delta\gg P^{-1/2}/\log P$. Their (4.2), including the last assertion of Lemma~4.3, gives
+\[
+ \sum_{q\le P}\ \sideset{}{^*}\sum_{\chi\bmod q}
+ \left|\sum_{\substack{p\in I\\p\ \mathrm{prime}}}\chi(p)\log p
+       -\ind_{\chi=\ind}H+\ind_{\chi=\chi_*}J_I\right|
+ \ll\Delta(H+X/P)e^{-c_3/\delta}.
+\]
+Here the star restricts to primitive characters, $\ind$ is the character of conductor one and the exceptional term is absent when appropriate. In this estimate use outer parameter $X$, endpoint $\lfloor X\rfloor$, length $H$ and $\exp(\sqrt{\log X})\le P\le X^{c_4}$ with $\delta\le c_4$. Characters modulo $M$ induce distinct primitive characters, with the same values on primes in $I$ as $M<X/2$.
+
+For any reduced $a\bmod M$, character orthogonality gives
+\[
+ \varphi(M)\sum_{\substack{p\in I\ \mathrm{prime}\\p\equiv a\bmod M}}\log p
+ \ge H-J_I-O(\Delta H e^{-c_3/\delta}).
+\]
+Since $n\ge P$ on $I$, we have $H-J_I\ge\Delta H/2$ by $1-e^{-u}\ge\tfrac12\min(1,u)$ for $u\ge0$. Choose $\delta$ sufficiently small to absorb the error and to have $5\delta/2<\eta$. The prime count is $\gg X^{1-5\delta/2}/(\log X)^2$, as required.
+\end{proof}
+
+\sect{The two progressions}
+Fix this $\delta$ and put $B=\lfloor b\log X\rfloor$. Set
+\[
+ M_0=\lcm(1,\ldots,4B)^3,\qquad
+ Q=\prod_{\substack{4B<q\le5B\\q\equiv11\bmod12}}q,\qquad M=M_0Q .
+\]
+The prime number theorem gives $\log M\ll B$, hence $M\le X^\delta$ for sufficiently small fixed $b>0$. In the first progression take $\alpha\bmod M_0$ and in the second take $\beta\bmod M_0$. In both prescribe $-3\bmod Q$. These classes are reduced, so Lemma~\ref{lem:pnt} supplies the two sets of primes.
+
+\newpage
+\sect{All prime-power depths}
+The reductions modulo $M_0$ preserve every test at $R\le4B$ and the local conditions at $\ell^2$ for $\ell\le4B$. At $\ell>L$ each allowed character factors modulo $\ell$ because $Y_\ell<\ell$. At $\ell\le L$ put $h=\lfloor\log(4B)/\log\ell\rfloor$. We have $p/p'\equiv1\bmod\ell^{3h}$. The group $1+\ell^2\Z_\ell$ has only $\ell$-power finite quotients, so every character in Theorem~\ref{thm:strong}(1) on this group has order dividing $\ell^h$. Its kernel contains $1+\ell^{h+2}\Z_\ell$, the $\ell^h$th powers of $1+\ell^2\Z_\ell$ by the binomial theorem and successive lifting, also for $\ell=2$. Since $3h\ge h+2$, equality holds even if the modulus contains arbitrarily high powers. This proves part~1. Parts~2 and~3 follow by reduction and Section~\ref{sec:many}.
+
+\sect{Later solutions}
+Write $t=\omega(Q)\sim B/(4\log B)$ by the prime number theorem in progressions. Every product $r$ of an odd number of the primes in $Q$ is $11\bmod12$. It gives~\eqref{eq:pair1} with $D=1$ and~\eqref{eq:pair2} for both progressions. Both indices exceed $B$ and are at most $Q$. Since $4Q^2+1<X/2$, the tuples count distinct sorted triples for distinct $r$ within each type. There are $2^{t-1}$ products, and the $t$ individual primes give indices at most $5B$. This completes both theorems.
+
+\sect{Scope and prior work}
+The square obstruction is classical. See Elsholtz and Tao~\cite[Proposition~1.6]{et} on odd squares and Murakami~\cite[Lemma~4.5]{mur} for the split classes. Dahan~\cite[Theorem~9.7(a), Proposition~A.21]{dahan} studies logarithmic delays for Type~II and the vanishing of divisor sums twisted by small-order odd characters at auxiliary prime moduli. Murakami~\cite[\S\S6--7]{mur} compares character-sum bounds for sets of residues and studies profinite twists. Here agreement is pointwise on the input primes. Any rule using only the character values in~\eqref{eq:char} and the common cutoff must give the same output on both sets. Exact residues, characters outside this family and searches using larger indices remain available. The argument proves no universal existence theorem. The construction and estimates in this AI-assisted working draft are paper proofs and make no priority claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{interval} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/interval-sieve.pdf}{\emph{A quasi-linear interval sieve for the Erd\H{o}s--Straus equation.}} Companion draft, 2026.
+\bibitem{bt} P. Xi and J. Zheng. \emph{On the Brun--Titchmarsh theorem. I.} \href{https://arxiv.org/pdf/2404.01003}{arXiv:2404.01003}.
+\bibitem{joint} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/joint-depth.pdf}{\emph{Simultaneous delays for two Erd\H{o}s--Straus searches.}} Companion draft, 2026.
+\bibitem{gallagher} P. X. Gallagher. \href{https://doi.org/10.1007/BF01403187}{\emph{A large sieve density estimate near $\sigma=1$.}} Invent. Math. \textbf{11} (1970), 329--339.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan. \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa27/aa27126.pdf\#page=3}{\emph{The exceptional set in Goldbach's problem.}} Acta Arith. \textbf{27} (1975), 353--370, especially pp.~356--357.
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{mur} T. Murakami. \emph{The sharp factor two in rare Bernoulli product approximation and Erd\H{o}s--Straus witness avoidance.} \href{https://hexagonmath.org/pdf/2612.01937}{Hexagon 2612.01937v1}, draft v0.7.1, 2026.
+\bibitem{dahan} B. Dahan. \emph{Composite witness sieves, Kneser--Plancherel containers, and the exponent $5/7$ for the Erd\H{o}s--Straus conjecture.} \href{https://arxiv.org/pdf/2611.08717v1}{arXiv:2611.08717v1}, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

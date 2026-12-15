@@ -1,0 +1,397 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Deterministic enumeration of unit fraction representations},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, divisor bounds, greatest common divisors},pdfsubject={Deterministic enumeration by lattice reduction and batch factorization}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Deterministic enumeration of unit fractions\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Algorithms in number theory\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Computational number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\newcommand{\EE}{\mathcal E}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.095}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Deterministic enumeration of\\
+unit fraction representations\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} Given the prime factorization of $n$, we list all representations of $m/n$ by three unit fractions deterministically in $O_\eps(n^\eps\sqrt{n/m})$ bit operations. A lattice calculation finds divisors in specified progressions. For two remaining lists we need only the prime factors up to a common threshold. Without supplied factors, the same time bound for all numerators is equivalent to deterministic integer factorization in subpower time. For four or more terms, sharing the work across different first denominators removes the need for supplied factors.
+\end{quotation}
+
+\section{Results}
+For fixed $k\ge3$ and positive integers $m,n$ with $m\le kn$, we list, without duplication, the tuples of positive integers satisfying
+\begin{equation}\label{eq:problem}
+ \frac mn=\sum_{i=1}^k\frac1{x_i},\qquad x_1\le\cdots\le x_k.
+\end{equation}
+Repetitions among the denominators are allowed. We count deterministic bit operations with binary input and output. All bounds hold for every $\eps>0$.
+
+\begin{thm}\label{thm:three}
+If the prime factorization of $n$ is given, the time for $k=3$ is
+\begin{equation}\label{eq:given}
+ O_\eps\bigl(n^\eps\sqrt{n/m}\bigr).
+\end{equation}
+Otherwise one may add the cost of a single factorization of $n$. In particular the classical deterministic bound of Harvey and Hittmeir~\cite[Theorem~1.1]{hh} gives
+\begin{equation}\label{eq:classic}
+ O_\eps\bigl(n^\eps(\sqrt{n/m}+n^{1/5})\bigr).
+\end{equation}
+\end{thm}
+
+Thus~\eqref{eq:given} holds without supplied factors for $m\le n^{3/5}$, including $m=4$ for all sufficiently large $n$. For general $m$ we give the converse reduction in Section~\ref{sec:converse}.
+
+\begin{thm}\label{thm:many}
+Put $Q=n^2/m$. Without supplied factors, the time for $k=4$ and $(m,n)=1$ is
+\[
+ O_\eps\left(n^\eps\left(\sqrt Q+Q^{2/3}/m\right)\right).
+\]
+For every fixed $k\ge5$ it is $O_{k,\eps}\bigl(n^\eps Q^{(4/3)2^{k-5}}\bigr)$ with no coprimality assumption.
+\end{thm}
+
+Elsholtz and Planitzer~\cite[Corollary~2]{ep} give an expected-time algorithm for three fractions. We use the parametrization of~\cite{ep} and the difference argument of~\cite{diff}. Our task is to avoid separate unrestricted factorizations at each step of that search.
+
+\newpage
+\section{Divisors in an arithmetic progression}\label{sec:lll}
+We use the lattice method of Coppersmith, Howgrave-Graham and Nagaraj~\cite{chn} and Bernstein~\cite[\S\S5--6]{bern}. We include the details to specify the cost when the modulus is small and when it shares factors with the input. Write $\lg=\log_2$.
+
+\begin{lem}\label{lem:lll}
+Let $N,S$ be positive integers and $0\le r<S$ with $(r,S)=1$. All positive divisors $D$ of $N$ congruent to $r\bmod S$ can be listed deterministically in time
+\[
+ \left(1+\frac{N^{1/4}}S\right)(\log(2NS))^{O(1)}.
+\]
+\end{lem}
+\begin{proof}
+Every such $D$ is coprime to $S$. Replace $N$ by $N/(N,S^{\lceil\lg N\rceil})$ to discard all prime powers supported on $S$. The list is unchanged and the new $N$ is coprime to $S$. Handle $N\le2$ directly. Below $N$ denotes the new integer.
+
+Put $b=\lceil\lg N\rceil$. In each range $T\le D<2T$, $T=2^t\le N$, divide the progression into consecutive blocks of at most $H+1$ terms, where
+\[
+ H=\left\lfloor\frac{T}{32N^{1/4}}\right\rfloor.
+\]
+There are $O(1+N^{1/4}/S)$ blocks per range, since the number of terms is at most $1+T/S$. Test singleton blocks directly. Otherwise write $D=A+Sx$ with $A$ the first term of the block and $0\le x\le H$. Put $c\equiv AS^{-1}\bmod N$, $0\le c<N$. Then $D\mid N$ implies $D\mid x+c$.
+
+Use the lattice of coefficient vectors of the following polynomials in $U$,
+\[
+ N^{\max(t-i,0)}(HU+c)^i,\qquad 0\le i<b .
+\]
+Since $t\le b$, the triangular basis has determinant $N^{t(t+1)/2}H^{b(b-1)/2}$. LLL reduction~\cite[(1.9), (1.26)]{lll} gives a nonzero lattice polynomial $G(HU)$ with $G\in\Z[U]$. Taking the scalar product of its coefficient vector with the powers of $x/H$ gives
+\[
+ |G(x)|\le\sqrt b\,2^{(b-1)/4}N^{t(t+1)/(2b)}H^{(b-1)/2}.
+\]
+As $\lg H\le t-b/4-4$, the logarithm to base two of this bound minus $t^2$ is at most
+\[
+ -\tfrac12(t-b/2)^2+b/8-7(b-1)/4+\tfrac12\lg b<0
+ \qquad(b\ge2).
+\]
+Yet $D^t\mid G(x)$ for every hit, by the basis construction, and $D^t\ge2^{t^2}$. Thus every hit gives an integer root of $G$. Recover those roots by rational polynomial factorization~\cite[\S3]{lll} and check the range and divisibility. The dimension is $b$ and all coefficients have bit length polynomial in $b$. Both LLL steps take polynomial time, proving the claim after summing the ranges.
+\end{proof}
+
+\newpage
+\section{Three fractions and the small products}\label{sec:small}
+Reduce $m/n$ first, updating the supplied prime powers by gcds. This preserves $n/m$ and can only decrease $n$. Write $\EE(n)$ for a factor bounded by $O_\eps(n^\eps)$ for each $\eps>0$, possibly different at each occurrence. Any fixed product of logarithms and divisor counts of positive integers bounded by a fixed power of $2n$ has this size.
+
+\sect{Patterns}
+For a solution set $n_i=(n,x_i)$, $P_i=n/n_i$, $t_i=x_i/n_i$. We enumerate at most $\tau(n)^3$ patterns $(n_1,n_2,n_3)$ from the supplied factors, where $\tau$ counts divisors. Then $(P_i,t_i)=1$ and $m=\sum P_i/t_i$. Also $(P_1,P_2,P_3)=1$ since $n$ divides the least common multiple of the $x_i$. Discard other patterns.
+
+The largest valuation of the $t_i$ at each prime occurs at least twice, by clearing the last sum with the least common multiple of the $t_i$ and reducing modulo that prime. Removing $d=(t_1,t_2,t_3)$ and taking pairwise gcds therefore gives
+\[
+ t_1=acd,\qquad t_2=bcd,\qquad t_3=abd,\qquad
+ (a,b)=(a,c)=(b,c)=1 .
+\]
+The equation and ordering yield
+\begin{align}
+ mabcd&=P_1b+P_2a+P_3c,\label{eq:master}\\
+ P_1b&\ge P_2a\ge P_3c,\qquad P_1<macd\le3P_1.\label{eq:order}
+\end{align}
+
+\sect{Three divisor searches}
+Use either of the integer cutoffs
+\begin{equation}\label{eq:R}
+ R_1=1+\left\lfloor\sqrt{32n/m}\right\rfloor,\qquad
+ R_2=\left\lceil3(1+n^{2/3}/m)\right\rceil .
+\end{equation}
+Write $R$ for the chosen one. Enumerate each ordered pair whose product $h$ in the table is at most $R$. Apply Lemma~\ref{lem:lll} with $S=mh$ to recover each divisor $D$ in the specified class. The last column gives its value on a solution.
+\begin{center}
+\begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+$h$ & $N$ & $D\bmod S$ & $D$\\
+\midrule
+$ac$ & $P_2a+P_3c$ & $-P_1$ & $macd-P_1$\\
+$bc$ & $P_1b+P_3c$ & $-P_2$ & $mbcd-P_2$\\
+$cd$ & $P_1P_2+mP_3c^2d$ & $-P_1$ & $macd-P_1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The complementary factors are respectively $b$, $a$ and $mbcd-P_2$ by~\eqref{eq:master}. Both displayed differences are positive. Each row determines the missing parameters by division. Skip nonunit classes, since $(m,n)=1$ and $(t_i,P_i)=1$. Here and throughout, reject nonpositive or inexact divisions, form $x_i=n_it_i$ and check~\eqref{eq:problem} including the ordering. Remove duplicates by sorting.
+
+\sect{A shared factor in the first row}
+For $4/73$ fix $(n_1,n_2,n_3)=(1,1,73)$ and $(a,c)=(3,1)$. The first row asks for $D\mid220$ with $D\equiv11\bmod12$. Lemma~\ref{lem:lll} strips the factor $4$ from $220$ and finds $D=11$ among the divisors of $55$. Recover the complementary factor using the original integer, so $b=220/11=20$ and $d=(73+11)/12=7$. The resulting triple is $(21,140,30\,660)$.
+
+\newpage
+\sect{Cost of the three searches}
+There are $O(R\log(2R))$ ordered pairs for each row, generated by nested loops. Since $N\le n^2+mnR^2+2nR$, all three rows have $N\ll n^2$ for $R_1$ and $N\ll n^{7/3}$ for $R_2$. Indeed $mR_1^2\ll n$ and $mR_2^2\ll m+n^{4/3}/m\ll n^{4/3}$. If $N_*$ bounds all $N$ in the table, the total time per pattern is at most
+\[
+ \EE(n)\sum_{h\le R}\tau(h)\left(1+\frac{N_*^{1/4}}{mh}\right)
+ \ll\EE(n)\bigl(R+N_*^{1/4}/m\bigr)\ll\EE(n)R .
+\]
+The last step uses $\sqrt n/m\le\sqrt{n/m}$ for $R_1$ and $n^{7/12}/m\le n^{2/3}/m$ for $R_2$.
+
+\section{Two lists of small indices}\label{sec:rows}
+It remains to treat $ac,bc,cd>R$. Put
+\[
+ u=(P_2,P_3),\quad q=(P_1,P_2),\quad v=P_2/(uq).
+\]
+Then $(u,P_1)=(q,P_3)=(u,q)=1$, so $v$ is integral. Also $uv\mid n_1$ since $P_1P_2/q\mid n$. Define $z,y$ by
+\begin{equation}\label{eq:indices}
+ macd=P_1+uz,\qquad mabd=P_3+qy .
+\end{equation}
+Since $u,q\mid P_2$ and $(P_2,bcd)=1$, we have $(u,b)=(q,c)=1$. Thus $z,y$ are positive integers by~\eqref{eq:master}, which gives
+\[
+ ubz=P_2a+P_3c\le2P_2a,\qquad
+ qcy=P_1b+P_2a\le2P_1b.
+\]
+In particular
+\begin{equation}\label{eq:small}
+ bz\le2qva,\qquad yzc\le4P_1va\le4na,\qquad
+ a,d\le3P_1/(mR).
+\end{equation}
+The last inequalities use $cd,ac>R$ and~\eqref{eq:order}.
+
+For $y\le mR$ enumerate the single class $qy\equiv-P_3\bmod m$ in that interval, and for $z\le mR$ do the same with $uz\equiv-P_1\bmod m$. The respective lists of positive integers are
+\begin{equation}\label{eq:lists}
+ A_y=(P_3+qy)/m=abd,\qquad C_z=(P_1+uz)/m=acd .
+\end{equation}
+Each list has at most $R$ entries. For each entry, it suffices to know all its prime factors up to a bound $U\ge3n/(mR)$, with multiplicities. Enumerate $a,d\le U$ among divisors of the part supported on these primes, requiring $ad$ to divide the entry. In the first list the quotient gives $b$ and $c=(P_1b+P_2a)/(qy)$. In the second it gives $c$ and $b=(P_2a+P_3c)/(uz)$. All these operations cost $\EE(n)$ per entry once the small factors are available.
+
+\newpage
+\sect{Obtaining the small prime factors}
+For $R_1$ one can take $U=R_1$. Each list in~\eqref{eq:lists} has the form $w_0+\lambda i$ with $i$ consecutive and step $\lambda=q$ or $u$, respectively. The step is coprime to the initial term by~\eqref{eq:indices} and $(q,P_3)=(u,P_1)=1$. For each prime $\ell\le R_1$ not dividing the step, one class of $i\bmod\ell$ suffices. At the indicated positions compute the multiplicity by division. The number of positions visited, with repetition, is
+\[
+ O\left(\sum_{\ell\le R_1}(1+R_1/\ell)\right)\ll R_1\log(2R_1).
+\]
+This takes $O(\EE(n)R_1)$ bit operations, including repeated division since each list entry is polynomial in $n$. One may generate the primes by sorting all products $ij\le R_1$ with $i,j\ge2$ and taking the missing integers starting at two. Sorting the records by position groups the factors without random access.
+
+For $R_2$ we will collect lists from many calls before seeking their prime factors. This is the only additional cost to be accounted for at that cutoff. Indeed, if $y,z>mR$ then
+\[
+ m^2R^2<yz\le4na\le12n^2/(mR)
+\]
+by~\eqref{eq:small}, which is impossible for $R=R_2$. Hence the three divisor searches and the two lists exhaust this case.
+
+\section{Completing the square-root search}\label{sec:large}
+Let $R=R_1$ and suppose $y,z>mR$. We recall the deterministic final step of~\cite[\S6]{diff} to show why no further factorization is needed. The bounds~\eqref{eq:small} imply $a\le R$ and $va\le R$ since $v\le n_1$ and $32n\le mR^2$. Moreover
+\[
+ (mR)^2vc<v yzc\le4nva\le mR^3/8.
+\]
+Thus $2vc\le R$ and $bc>R$ imply $b>2v$. Using $ac>R$ as well gives
+\begin{equation}\label{eq:area}
+ z<qa\le maq,\qquad
+ 8yz\le32na/c<32na^2/R\le (ma)^2R .
+\end{equation}
+Take each $a\le R$ with $(a,uqP_1P_3)=1$, necessary since $a\mid t_1,t_3$, $u\mid P_3$ and $q\mid P_1$. For each power of two $Y\le18n^3$ form the rectangle
+\begin{equation}\label{eq:box}
+ Y\le y<2Y,\qquad mR<y,z,\qquad z<maq,\qquad
+ z\le Z=\left\lfloor (ma)^2R/(8Y)\right\rfloor .
+\end{equation}
+This covers all remaining solutions. Indeed $a,c\le3n$ and $b\le P_2a+P_3c\le6n^2$ by~\eqref{eq:master}--\eqref{eq:order}, so $y\le mabd\le18n^3$. Retain the pairs for which
+\begin{equation}\label{eq:relax}
+ U_1=(P_1+uz)/(ma),\quad U_2=(P_3+qy)/(ma)
+ \quad\text{are integers},\qquad a\mid P_1U_2+P_3U_1 .
+\end{equation}
+
+\newpage
+Every solution is retained since $U_1=cd$, $U_2=bd$ and~\eqref{eq:master} gives
+\[
+ P_2ad=maU_1U_2-P_1U_2-P_3U_1.
+\]
+This recovers $d$, then $b,c$ by division, so each retained pair gives at most one output.
+
+\sect{Size of the enlarged list}
+For fixed pattern and $Y$, choose a reference pair $(y',z')$ in every nonempty retained list indexed by $a$. For any other pair in its list put
+\[
+ j=(z-z')/(ma),\qquad \ell=(y-y')/(ma).
+\]
+These differences are integral since $(uq,ma)=1$. Subtracting~\eqref{eq:relax} gives
+\[
+ a\mid uP_3j+qP_1\ell .
+\]
+The right side cannot vanish. Otherwise $q\mid j$ since $(q,uP_3)=1$, which forces $j=0$ by $|j|<q$, and then $\ell=0$. Thus a signed pair $(j,\ell)$ allows at most $\EE(n)$ choices of $a$ by the divisor bound, and fixes $y,z$ once $a$ is known.
+
+In a nonempty rectangle $Z>ma$ and $2Y>ma$, so
+\[
+ (1+|j|)(1+|\ell|)\le\frac{2Z}{ma}\frac{3Y}{ma}\le R .
+\]
+Summing over $1+|j|$ gives $O(R\log(2R))$ possible signed pairs across all $a$ together. Including the at most $R$ references, and summing over patterns and $Y$, gives $O(\EE(n)R)$ retained pairs. The references are used only for the count.
+
+\sect{Enumerating the pairs}
+Write $z=z_0+ma i$, $y=y_0+ma t$ in the two classes given by integrality in~\eqref{eq:relax}. The last condition becomes $t\equiv\alpha i+\beta\bmod a$ since $(qP_1,a)=1$. For $a=1$ take the full rectangle. Otherwise if $t_0\le t\le t_1$ we count the hits over an interval of $i$ by
+\[
+ \sum_i\left(
+ \left\lfloor\frac{t_1-\alpha i-\beta}{a}\right\rfloor-
+ \left\lfloor\frac{t_0-1-\alpha i-\beta}{a}\right\rfloor\right).
+\]
+The Euclidean floor-sum recursion~\cite[\S6]{diff} evaluates each sum in time polynomial in $\log(2n)$. For clarity, after shifting the interval let $S(N,A,B,M)=\sum_{i=0}^{N-1}\lfloor(Ai+B)/M\rfloor$. Remove the quotients of $A,B$ by $M$ by summing a linear function. For reduced $0\le A,B<M$ the sum vanishes if $AN=0$. Otherwise put $K=\lfloor(A(N-1)+B)/M\rfloor$. Counting levels from $1$ to $K$ gives
+\[
+ S(N,A,B,M)=NK-S(K,M,M-B+A-1,A).
+\]
+The moduli follow the Euclidean algorithm. Bisect only intervals of $i$ with positive count and list the progression in $t$ at each singleton. Each retained pair costs at most a logarithmic number of nodes in addition to one root per rectangle. This finishes Theorem~\ref{thm:three}.
+
+\newpage
+\section{Sharing the prime factors across calls}\label{sec:batch}
+For $k=4$, assume $(m,n)=1$ and put $Q=n^2/m$. For every integer $x$ with $n/m<x\le4n/m$ take
+\[
+ h=mx-n,\qquad g=(h,nx),\qquad M=h/g,\qquad N=nx/g .
+\]
+The remaining fraction is $M/N$ in lowest terms, with $M\le3N$ and $N\le4Q/g$. Generate its sorted triples, retaining only those whose first denominator is at least $x$. The pair consisting of $x$ and the suffix determines the output uniquely.
+
+\sect{Total of the cutoffs}
+Use the smaller of~\eqref{eq:R} at $M,N$, writing it as $R(x)$. We have
+\begin{equation}\label{eq:sumR}
+ \sum_x R(x)\ll\EE(n)\left(\sqrt Q+Q^{2/3}/m\right).
+\end{equation}
+Indeed $g\mid n^2$ since $mnx-nh=n^2$. For each such $g$, $(m,g)=1$, so $gM\equiv-n\bmod m$ puts $M$ in one progression. Each $M$ determines $x$. For its least positive representative use $R_1\ll\sqrt{Q/g}$. The reciprocals of later representatives up to $3n/g$ sum to $O(\log(2n)/m)$ by comparison with $1/m,1/(2m),\ldots$. Use $R_2\ll1+(Q/g)^{2/3}/M$ for them. The constant terms cost $O(n/m)\le O(\sqrt Q)$. The divisor bound for $n^2$ proves~\eqref{eq:sumR}.
+
+\sect{One batch of small factors}
+We can factor $n$ by trial division through $\sqrt n\le2\sqrt Q$. Factor all $x\le4n/m$ by a sieve in $O(\EE(n)\sqrt Q)$ time since $n/m\le\sqrt Q$. This supplies every factorization of $N$ by removing $g$. The tables in Section~\ref{sec:small} and the rectangles in Section~\ref{sec:large} have total cost $O(\EE(n)\sum_x R(x))$.
+
+Collect all entries of~\eqref{eq:lists} across $x$ and the patterns, recording their origins. There are $O(\EE(n)\sum_x R(x))$ entries. The threshold $3N/(MR(x))$ is $O(\sqrt{N/M})$ for $R_1$ and $O(N^{1/3})$ for $R_2$. Thus a common bound $U=C\sqrt Q$ suffices, with $C$ absolute since $Q\ge1/4$.
+
+Use Bernstein's batch factorization~\cite[\S\S14.1--14.4]{batch} with the primes through $U$. At a node of a balanced tree of entries, test each incoming prime against their product by a remainder tree. Pass only primes dividing the product to both children. At the leaves compute multiplicities by repeated division. At each depth the total bit length of the products is bounded by that of the entries up to a constant. The distinct primes passed from each node have product dividing its product, so the same length bound holds for the next lists. Product and remainder trees take quasi-linear time in their input length. The total cost is therefore $O(\EE(n)(\sqrt Q+\sum_x R(x)))$. In particular the sieve threshold is charged once across all $x$.
+
+The entries can carry their origin labels throughout the batch. After sorting the factors by label we recover the parameters as in Section~\ref{sec:rows}, prepend the specified $x$, and sort the verified outputs to discard duplicates. Each record has $O(\log(2n))$ bits, so sorting changes only the factor $\EE(n)$. Together with~\eqref{eq:sumR} this proves the four-term bound.
+
+\newpage
+\sect{Longer sums}
+For $k=5$ use the same $x,h,g,M,N$ with $n/m<x\le5n/m$. Common factors of $m,n$ are allowed. Apply the four-term algorithm at $M,N$. Since $N^2/M\le25Q^2/(hg)$, the cost per $x$ is at most
+\[
+ \EE(n)\left(\frac{Q}{\sqrt{hg}}+\frac{Q^{4/3}g^{1/3}}{h^{5/3}}\right)
+ \le\EE(n)\left(\frac{Q}{\sqrt h}+\frac{Q^{4/3}}{h^{4/3}}\right).
+\]
+The sum of $h^{-1/2}$ over $0<h\le4n$ in the class $-n\bmod m$ is $O(1+\sqrt n/m)=O(Q^{1/3})$ by separating the first term and using $Q\ge n/5$. The series of $h^{-4/3}$ converges. This proves the five-term bound.
+
+For $k\ge6$ apply induction to $h/(nx)$ after the first denominator $x\le kn/m$. With $\theta=(4/3)2^{k-6}>1$ the cost is at most
+\[
+ O_k\left(\EE(n)\sum_{h\ge1}(k^2Q^2/h)^\theta\right)=O_k\bigl(\EE(n)Q^{2\theta}\bigr).
+\]
+These sums include checking the suffix order. For fixed $k$ the intermediate integers are polynomial in $n$. This proves Theorem~\ref{thm:many}.
+
+\begin{cor}\label{cor:all}
+Given $n$ alone, list~\eqref{eq:problem} over all positive $m$, including $m$ in the output. With no supplied factors, the deterministic time is
+\[
+ \begin{cases}
+ O_\eps(n^{1/2+\eps}) & k=3,\\
+ O_{k,\eps}(n^{(4/3)2^{k-4}+\eps}) & k\ge4 .
+ \end{cases}
+\]
+\end{cor}
+\begin{proof}
+Use Hu's scaling identity~\cite[(1.3)]{hu}. List the tuples $(r_1,\ldots,r_k)$ at numerator one, by Theorems~\ref{thm:three} and~\ref{thm:many}. For each tuple take $g=(r_1,\ldots,r_k)$. Output $x_i=r_i/m$ for every $m\mid g$. Conversely every output gives a unique tuple at numerator one by $r_i=mx_i$. Since $g\le r_1\le kn$, batch division by primes through $\sqrt{kn}$ as in Section~\ref{sec:batch} factors all these gcds, with remaining cofactors either one or prime. The additive sieve cost fits both bounds, and the divisor bound covers the expansion of each list.
+\end{proof}
+
+\sect{Interpretation}
+The algorithm for a fixed input may return an empty list. The bounds above do not imply that every $4/n$ with $n\ge2$ has a representation. Likewise an upper bound on the number of outputs need not itself give an efficient way to find them.
+
+\newpage
+\section{What a uniform listing algorithm would imply}\label{sec:converse}
+The initial factorization in Theorem~\ref{thm:three} has a converse. In this section a subpower bound $N^{o(1)}$ means one algorithm with time $O_\eps(N^\eps)$ for every $\eps>0$.
+
+\begin{prop}\label{prop:equiv}
+The following statements are equivalent.
+\begin{enumerate}
+\item Complete prime factorization of positive integers $N$ takes deterministic time $N^{o(1)}$.
+\item One deterministic algorithm lists every triple in~\eqref{eq:problem} for every $1\le m\le3n$ in time $O_\eps(n^\eps\sqrt{n/m})$ for every $\eps>0$, without supplied factors.
+\item One deterministic algorithm lists every triple for $(N+1)/N$ in time $N^{o(1)}$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+Theorem~\ref{thm:three} gives the first implication, and specialization gives the second. For the converse take $N\ge2$. Among outputs for $(N+1)/N$ restrict to $x_1=1$. The two remaining denominators satisfy
+\[
+ (x_2-N)(x_3-N)=N^2.
+\]
+Both factors are positive. Every divisor $d\mid N$ occurs as $x_2-N$ by taking
+\[
+ x_2=N+d,\qquad x_3=N+N^2/d .
+\]
+Thus the least $x_2-N>1$ among these outputs is the smallest prime factor of $N$, since every divisor of $N^2$ exceeding one has a prime factor dividing $N$. Divide it out and repeat. At most $\lg N$ calls at inputs of size at most $N$ are needed, preserving the time bound.
+\end{proof}
+
+The converse persists if the listing guarantee is restricted to proper reduced fractions. Remove all factors of two first. For odd $N>1$, choose $m=(N+1)/2$, $n=N$ and restrict to $x_1=2$. The remainder is $1/(2N)$. The least odd $x_2-2N>1$ is the smallest prime factor of $N$ by the same argument.
+
+\sect{A fixed numerator and lexicographic delay}
+Even for $4/n$ restricted to $n\equiv3\bmod4$, a deterministic lexicographic listing with delay $n^{o(1)}$ implies deterministic subpower factorization. Delay includes the time to the first output, between successive outputs and from the last output to termination.
+
+Given odd $N>1$, take $n=N$ or $3N$ so $4a=n+1$. The least possible $x_1$ is $a$, since $4x_1>n$ and the remainder at $a$ is $1/(na)$. The pairs in this first row are exactly
+\[
+  x_2=na+d,\qquad x_3=na+(na)^2/d,\qquad d\mid(na)^2,\quad d\le na .
+\]
+Every $d\mid N$ occurs. Read this row up to the next row or termination, retaining $d\mid N$. There are at most $\tau((na)^2)+1=N^{o(1)}$ outputs to read. The least retained $d>1$ gives the smallest prime factor. Iterate after removing powers of two. More generally, for fixed $m$, remove the primes dividing $m$ first and choose $n=bN$ with $1\le b\le m$ and $ma=n+1$. The same implication follows. The total-time bound~\eqref{eq:classic} makes no such delay guarantee.
+
+\input{article/listing-conditional}
+
+\newpage
+\section*{Scope and verification}
+\sect{Recent factoring results}
+Rudich and Rousseau~\cite[Theorems~1--2]{rr} report a Lean proof of a single deterministic machine computing the smallest prime factor in time $N^{o(1)}$. They derive complete factorization by iteration. Shunia~\cite[Theorem~1]{shunia} reports the quantitative bound $\exp(O(\log N/\sqrt{\log\log N}))$ for complete factorization. Either input gives the full uniform bound in Proposition~\ref{prop:equiv}. We have checked the statements and have not independently verified these recent proofs. The bound~\eqref{eq:classic}, Theorem~\ref{thm:many} and Corollary~\ref{cor:all} are independent of them.
+
+
+Hu~\cite[Theorem~1.1]{hu} claims a subpower upper bound for the number of tuples even after summing over all numerators at fixed $n$, using a truncated Vojta inequality. We have not checked that geometric argument. Only the elementary identity (1.3) of that paper enters our proofs. If one also assumes the claimed count, Theorem~\ref{thm:conditional} gives subpower total listing time at fixed $n$ by multiplying the delay by one plus the number of outputs.
+
+For the fixed numerator four, \texttt{ErdosStraus.Pointwise.factor\_from\_four} formalizes the least first denominator, recovery of the divisor set and the least prime factor in Section~\ref{sec:converse}. The Lean results in~\cite[\S9]{diff} concern counts of three-term representations. The running times here are paper proofs. This working draft was prepared with AI assistance and makes no claim of priority.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{hh} D. Harvey and M. Hittmeir. \emph{A log-log speedup for exponent one-fifth deterministic integer factorisation.} \href{https://arxiv.org/pdf/2105.11105}{arXiv:2105.11105}, Theorem~1.1.
+\bibitem{ep} C. Elsholtz and S. Planitzer. \emph{The number of solutions of the Erd\H{o}s--Straus equation and sums of $k$ unit fractions.} Proc. Roy. Soc. Edinburgh Sect. A \textbf{150} (2020), 1401--1427. \href{https://arxiv.org/pdf/1805.02945}{arXiv:1805.02945}.
+\bibitem{diff} \emph{A square-root bound for sums of three unit fractions.} Companion working draft, 15 December 2026, \S\S2--6 and~9.
+\bibitem{chn} D. Coppersmith, N. Howgrave-Graham and S. V. Nagaraj. \emph{Divisors in residue classes, constructively.} Math. Comp. \textbf{77} (2008), 531--545. \href{https://doi.org/10.1090/S0025-5718-07-02007-8}{doi:10.1090/S0025-5718-07-02007-8}.
+\bibitem{bern} D. J. Bernstein. \href{https://pub.math.leidenuniv.nl/~stevenhagenp/ANTproc/old/13djb.pdf\#page=14}{\emph{Reducing lattice bases to find small-height values of univariate polynomials.}} Manuscript dated 31 May 2006, \S\S5--6.
+\bibitem{lll} A. K. Lenstra, H. W. Lenstra, Jr. and L. Lov\'asz. \href{https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1982f/art.pdf}{\emph{Factoring polynomials with rational coefficients.}} Math. Ann. \textbf{261} (1982), 515--534.
+\bibitem{batch} D. J. Bernstein. \href{https://swc-math.github.io/aws/2006/06BernsteinNotes.pdf\#page=29}{\emph{Integer factorization.}} Arizona Winter School lecture notes, 9 March 2006, \S\S14.1--14.4.
+\bibitem{hu} X. Hu. \href{https://hexagonmath.org/pdf/2612.02171\#page=2}{\emph{Counting Egyptian fractions over all numerators via a truncated Vojta inequality.}} Hexagon 2612.02171v1 (2026).
+\bibitem{rr} I. Rudich and L.-M. Rousseau. \href{https://hexagonmath.org/pdf/2610.00600v1}{\emph{Deterministic factoring in time $N^{o(1)}$.}} Hexagon 2610.00600v1 (2026). \href{https://github.com/IsaacRudich/SubexponentialDeterministicFactoring/blob/main/Solution.lean}{Accompanying Lean statement and proof entry point.}
+\bibitem{shunia} J. M. Shunia. \href{https://hexagonmath.org/pdf/2610.00711v1}{\emph{An improved subexponential bound for deterministic integer factorization.}} Hexagon 2610.00711v1 (2026).
+\conditionalrefs
+\end{thebibliography}
+\endgroup
+\end{document}

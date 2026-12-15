@@ -1,0 +1,548 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Prescribing one denominator in the Erdős--Straus equation},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, quadratic nonresidues, half-dimensional sieve},pdfsubject={Rigidity of one rational polynomial coordinate}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Prescribing one denominator\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Quadratic prescriptions\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Nr}{\ell(p)}
+\newcommand{\qr}[2]{\chi_{#2}(#1)}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.25pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.06}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Prescribing one denominator in the\\
+Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We prescribe a single denominator in the Erd\H{o}s--Straus equation. For $H\ge4$ and primes $p\equiv1\pmod4$ with $p>300H^5$, quadratic prescriptions of height at most $H$ reduce to three families. If the least quadratic nonresidue exceeds $4H$, the prescribed entry itself lies in one of two families. For $4\le H\le11$ the same holds for prescriptions modulo $p^3$. Each fixed member is absent from all solutions at $\asymp X/(\log X)^{3/2}$ soluble primes up to $X$. No single rational polynomial works for every sufficiently large prime congruent to one modulo $840$.
+\end{quotation}
+
+\section{The three families}
+Let $p\equiv1\pmod4$ be prime. A solution is a triple of positive integers satisfying
+\begin{equation}\label{eq:es}
+ \frac4p=\frac1x+\frac1y+\frac1z.
+\end{equation}
+We impose no ordering or distinctness. An entry $w$ has \emph{quadratic height at most $H$} at $p$ if
+\begin{equation}\label{eq:height}
+ Ew=Fp^2+Cp+D,\qquad
+ 1\le E\le H,\qquad \max(\abs F,\abs C,\abs D)\le H
+\end{equation}
+for integers $E,F,C,D$. We allow the coefficients to depend on $p$ and include degree one. Write $\Nr$ for the least positive quadratic nonresidue modulo $p$.
+
+\begin{thm}\label{thm:height}
+Let $H\ge4$ be an integer and $p>300H^5$. A given solution has an entry of quadratic height at most $H$ if and only if the same solution contains at least one of
+\begin{equation}\label{eq:three}
+ \LL_c(p)=\frac{p+c}{4},\qquad pj,\qquad
+ \RR_c(p)=\frac{p(cp+1)}4,
+ \qquad 1\le c,j\le H,\quad c\equiv3\pmod4.
+\end{equation}
+If $\Nr>4H$, every entry satisfying~\eqref{eq:height} is itself $\LL_c(p)$ or $\RR_c(p)$ in this range.
+\end{thm}
+
+The qualifying entry may change in the equivalence. An affine prescription for one denominator can force a quadratic formula for another. Section~\ref{sec:power} explains the fifth power by examples near the boundary of this rigidity.
+
+\begin{thm}\label{thm:fixed}
+Fix $c>0$ congruent to $3$ modulo $4$ and an integer $M\ge1$. For either choice $W=\LL_c$ or $W=\RR_c$, the number of primes $p\le X$, $p\equiv1\pmod{4M}$, for which~\eqref{eq:es} has a solution but none containing $W(p)$ is
+\[
+ \asymp_{c,M}\frac{X}{(\log X)^{3/2}}.
+\]
+For any $k$ distinct choices from these two families, the number missing all $k$ is $O(X/(\log X)^{1+k/2})$, with the implied constant allowed to depend on the choices.
+\end{thm}
+
+\begin{cor}\label{cor:poly}
+Fix integers $M,Y\ge1$ and a set of polynomials in $\mathbb Q[t]$ of bounded height as defined in Section~\ref{sec:limits}. Suppose at most one is of the form $\LL_c$ or $\RR_c$ as above. There are $\gg X/(\log X)^{3/2}$ primes $p\le X$, $p\equiv1\pmod{4M}$, $\Nr>Y$, with a solution and with no value of any listed polynomial occurring in any solution. With no such exceptional polynomial the lower bound improves to $\gg X/\log X$.
+\end{cor}
+
+In particular one may take $M=210$ and any single rational polynomial. Theorem~\ref{thm:all} handles all degrees at once, with $O_H(\sqrt X)$ possible exceptional primes for cubics. At suitable square inputs, Theorem~\ref{thm:square} excludes all degrees simultaneously, with no bound on the higher coefficients. Corollary~\ref{cor:poly} uses the count for cubics in the companion draft~\cite[Theorem~1]{cubic}. The conclusions for degrees at most two and for degrees at least four are independent of that count. Our argument for simultaneous failure of two or more exceptional prescriptions requires an additional hypothesis. We give the precise conditional statement in Section~\ref{sec:limits}.
+
+\sect{Related work}
+Elsholtz and Tao~\cite[Propositions~1.6 and~1.9]{et} study the square obstruction and the classification of congruences admitting polynomial formulas for all three denominators. Here just one entry is prescribed, and the equivalence in Theorem~\ref{thm:height} concerns each individual triple. We use the classical two-unit-fraction test and quadratic reciprocity. A related use of the least nonresidue occurs in~\cite[\S\S4 and~6]{loc}.
+
+The first family $\LL_c$ has been studied in detail. Dahan~\cite[Theorems~4.7--4.8 and~4.15]{dahan} gives character obstructions and a lower bound for $c=7$. The order of magnitude for every fixed $c$ and the simultaneous upper bound for first shifts appear in~\cite[Theorems~1.1 and~1.4]{shifts}, which also describes the dominant characters. We prove the estimate in Theorem~\ref{thm:fixed} by a common half-dimensional sieve for both families, with a separate congruence ensuring solubility. The upper bound adapts the subgroup argument of~\cite{shifts} to mixed lists. Sander~\cite{sander} used a half-dimensional sieve for a related restriction in the Erd\H{o}s--Straus problem.
+
+\section{Arithmetic of a marked entry}\label{sec:sign}
+In every solution $4w>p$ for each entry $w$. At least one denominator is divisible by $p$ since their least common multiple is a multiple of $p$. All three cannot be multiples of $p$, since then the sum is at most $3/p$. We use Type~I for one multiple and Type~II for two. Write $\chi_m(n)=\left(\frac{n}{m}\right)$ for the Jacobi symbol at odd $m$, and $\chi=\chi_p$.
+
+\sect{Type I}
+Write the solution as $x,y,pZ$ with $p\nmid xy$. Put
+\begin{equation}\label{eq:type1}
+ q=4x-p,\quad r=4y-p,\quad
+ L=4xy-p(x+y)=qy-px,\quad v=\frac{4Z-1}{p}.
+\end{equation}
+Then $LZ=xy$, so $L>0$ and $(p,L)=1$. Since $L(4Z-1)=p(x+y)$, we have $v\in\Z_{>0}$ and $v\equiv3\pmod4$. Directly,
+\begin{equation}\label{eq:basic}
+ Lv=x+y,\qquad qr=4L+p^2,\qquad qv=1+\frac{4x^2}{L}.
+\end{equation}
+In fact $L\mid x^2$, since $qxy=xL+px^2$ and $L\mid xy$. Likewise $L\mid y^2$. As $q,v\ge3$, we have $Lq\le 2x^2$.
+
+We will use the signs
+\begin{equation}\label{eq:sign1}
+ \chi(L)=\chi(xy)=\chi(qr)=-1.
+\end{equation}
+For every odd prime $h\mid x$ quadratic reciprocity gives
+\[
+ \qr hq=\qr{-1}h\qr qh=\qr ph=\qr hp,
+\]
+and for $2\mid x$ the same equality follows from $q\equiv-p\pmod8$. Since $L\mid x^2$ we get $\chi(L)=\qr Lq=-1$ from $4L\equiv-p^2\pmod q$ and $q\equiv3\pmod4$. Reduction modulo $p$ gives the other two signs.
+
+\sect{Type II}
+Write the solution as $x,pj,pk$ with $p\nmid x$. Set $q=4x-p$. Then
+\begin{equation}\label{eq:type2}
+ qjk=x(j+k),\qquad d=qj-x=(4j-1)x-pj>0,\qquad dk=xj.
+\end{equation}
+Consequently $d\mid qj^2$ and $(d,q)=(x,q)=1$, so $d\mid j^2$. The smaller of $j,k$ is at most $2x/q$, whence $x<p/2$. For either multiplier $j$,
+\begin{equation}\label{eq:sign2}
+ \chi(4j-1)=-1.
+\end{equation}
+Indeed $4j-1$ divides $p+4d$ and every prime divisor of $j$ has Jacobi symbol $+1$ modulo $4j-1$, by reciprocity for the odd primes and reduction modulo eight for two. Hence $\chi(4j-1)=\qr p{4j-1}=\qr{-4d}{4j-1}=-1$.
+
+\begin{lem}\label{lem:large}
+Suppose $p>2H$, $H\ge4$, and $p\nmid x$ with $x\ge p^2/(2H)$. Then the solution is Type~I and the other nonmultiple $y$ has $0<4y-p\le H$. In particular, if $\Nr>H$ then $\chi(x)=-1$.
+\end{lem}
+\begin{proof}
+Type~II is impossible. Since $x>p$ we have $q>3x$, so~\eqref{eq:basic} gives
+\[
+ r=\frac{p^2}q+\frac{4L}q
+ \le \frac{2H}3+\frac89\le H .
+\]
+Now use~\eqref{eq:sign1} and $\chi(q)=\chi(x)$.
+\end{proof}
+
+\section{One affine prescription}\label{sec:line}
+Suppose $1\le C,E\le H$, $Ex=Cp+D$, $\abs D\le H$, and set $A=4C-E$. For $p>4H$ we have $A\ge0$ since $Eq=Ap+4D>0$. If $A=0$, then $Cq=D$ and $x=\LL_q(p)$ with $q\le H$. If $p\mid x$ then $D=0$ and $x=p(C/E)$ with $C/E$ integral and at most $H$.
+
+\begin{lem}[Rigidity]\label{lem:rigid}
+Suppose $H\ge1$, $p>300H^5$, $A>0$ and $p\nmid x$. Then $D>0$ and one of the following holds.
+\begin{itemize}
+\item In Type~I the other denominators are forced to be
+\[
+ y=\frac{Cp+D}{A},\qquad
+ pZ=\frac{p(Cp+D)}{4D}=\RR_{C/D}(p),\qquad \chi(AE)=-1.
+\]
+\item In Type~II, ordering $j\le k$ in~\eqref{eq:type2}, we have
+\[
+ j=\frac CA,\qquad d=\frac DA,\qquad k=\frac{xj}d,\qquad \chi(4j-1)=-1.
+\]
+\end{itemize}
+In particular $C/D$ in the first case and $C/A$ in the second are positive integers at most $H$.
+\end{lem}
+
+\begin{proof}
+We have $Ax=Cq-D$ and $Eq=Ap+4D$. In Type~I introduce the signed offset $B=Ay-Cp$. Then
+\begin{equation}\label{eq:det}
+ Bq=AL-pD,\qquad J=AB+ED=\frac{A^2L+4D^2}{q}.
+\end{equation}
+In particular $J$ is a positive integer. Since $Lq\le2x^2$ and $q\ge3$,
+\begin{equation}\label{eq:jbound}
+ J\le 2(C-D/q)^2+4D^2/q\le 8H^2.
+\end{equation}
+The key feature of this offset is a second integral identity
+\begin{equation}\label{eq:offset}
+ N=vJ-4C^2,\qquad NL=(B-D)^2.
+\end{equation}
+Indeed $q(B-D)=AL-4Dx$. Multiply $NL$ by $q^2$, substitute $qvL=L+4x^2$ and $Cq=Ax+D$, and complete the square.
+
+If $B\ne D$, then $N\ge1$, so
+\begin{equation}\label{eq:nonrigid}
+ A^2L=\frac{(J-4CD)^2}{N},\qquad
+ p=\frac E{AJ}\left(4D^2+\frac{(J-4CD)^2}{N}\right)-\frac{4D}A.
+\end{equation}
+By~\eqref{eq:jbound} this gives $p\le H(4H^2+144H^4)+4H$, a contradiction. Hence $B=D$ and $AL=4Dx>0$. Using $Lv=x+y$ and $Ay=Ex$ now gives $v=C/D$. Since $D\ne0$ and $Ex\equiv D\pmod p$, the equality $AL=4Dx$ gives $\chi(L)=\chi(AE)$.
+
+In Type~II, $j\le 2x/q\le 4H$ and $d\le j^2$. Now
+\[
+ Ed=(Aj-C)p+(4j-1)D.
+\]
+The bound $\abs{Ed-(4j-1)D}\le16H^3+16H^2<p$ forces $Aj=C$. Thus $E=A(4j-1)$ and $Ad=D$. The sign follows from~\eqref{eq:sign2}.
+\end{proof}
+
+\sect{A direct obstruction at smaller primes}
+The same affine prescription with $A>0$ is impossible whenever $\Nr>16H^2$, without the fifth-power hypothesis. Indeed $p>16H^2$, so a multiple $pj$ would have $j\le H$ and violate either $p\mid4j-1$ or~\eqref{eq:sign2}. In Type~II a prescribed nonmultiple forces $j\le4H$ as above. In Type~I, \eqref{eq:det} gives
+\[
+ EA^2L\equiv4D(J-DE)\pmod p.
+\]
+The left side has sign $-1$. All nonzero factors on the right have positive sign by~\eqref{eq:jbound} and $\chi(-1)=1$. Neither side can vanish since $A,E$ and $L$ are prime to $p$.
+
+\section{A prescription after division by the prime}\label{sec:scaled}
+Suppose $p>300H^5$, $H\ge4$, and a solution contains $pT$ where
+\begin{equation}\label{eq:scaled}
+ ET=Cp+D,\qquad 1\le C,E\le H,\qquad \abs D\le H.
+\end{equation}
+Put $Q=4T-1$ and $R=4D-E$. Then $EQ=4Cp+R$, $\abs R\le5H$, and $Q>3p/H$. In Type~I, $p\mid Q$ gives $R=0$, so $pT=\RR_v(p)$ with $v=C/D\le H$.
+
+\begin{lem}\label{lem:scaled}
+In Type~II write the solution as $x,pT,pU$. Under~\eqref{eq:scaled} we have $0<R<4H$, and either $0<4x-p\le H$ or $U\le H$.
+\end{lem}
+
+\begin{proof}
+Set $d=Qx-pT$ and $m=(QU-T)/p$. These are positive integers since $dU=xT$ and $x(QU-T)=pTU$ with $p\nmid x$. Multiplication gives
+\begin{equation}\label{eq:dm}
+ dm=T^2,\qquad Q(4x-p)=p+4d,\qquad 4QU=4pm+Q+1.
+\end{equation}
+The last two identities and $EQ=4Cp+R$ imply $Q\mid16Cd-R$ and $Q\mid C-Rm$. We use the smaller factor in $dm=T^2$.
+
+If $d\le T$, write $16Cd=R+iQ$. Since $Q\ge3T$, $\abs i\le7H$. Then $R-i=16Cd-4iT$ gives $d\mid(R-i)^2$. If $i\ne R$, then $d\le144H^2$, so
+\[
+ \abs{16Cd-R}\le 2304H^3+5H < 3p/H < Q .
+\]
+Thus $i=0$ and $R=16Cd>0$. If $i=R$ then $4Cd=RT$ and again $R>0$. In both cases $4x-p\le p/Q+4T/Q<H/3+2\le H$.
+
+If $m\le T$, write $C-Rm=jQ$, where $\abs j\le2H$. Now $C+j=Rm+4jT$ gives $m\mid(C+j)^2$. Unless $j=-C$, we get $m\le9H^2$, whence $\abs{C-Rm}\le H+45H^3<Q$. Thus $j=0$, $Rm=C$ and
+\[
+ U=\frac{pm+T}{Q}=\frac{D}{R}\le H.
+\]
+If $j=-C$ then $Rm=4CT$, so $d=RT/(4C)$ and $4x-p=D/C\le H$. Both alternatives give $R>0$, and $R=4D-E<4H$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:height}]
+Each entry in~\eqref{eq:three} has the claimed height by clearing denominators. Conversely fix an entry $w$ satisfying~\eqref{eq:height}. Positivity gives $F\ge0$. If $F=0$, then $C>0$ since $4w>p$. Section~\ref{sec:line} applies directly.
+
+If $F>0$ and $D=0$, then $w=pT$ and $ET=Fp+C$. Section~\ref{sec:scaled} applies with coefficients renamed. If $F>0$ and $D\ne0$, then $p\nmid w$ and $w\ge(p^2-Hp-H)/H\ge p^2/(2H)$. Lemma~\ref{lem:large} supplies a first shift in the same solution.
+
+Now assume $\Nr>4H$. No entry $pj$ with $j\le H$ can occur, by~\eqref{eq:sign2} and $0<4j-1<p$. The signs in Lemma~\ref{lem:rigid} are impossible since $A<4H$ and $E,j\le H$. Lemma~\ref{lem:scaled} would give $\chi(Q)=\chi(ER)=1$, contradicting~\eqref{eq:sign2}. Finally $FD\ne0$ would give $\chi(w)=\chi(DE)=1$, contradicting Lemma~\ref{lem:large}. Only the stated first and last shifts remain.
+\end{proof}
+
+\section{The fifth power and the least nonresidue}\label{sec:power}
+
+\sect{A sharper bound}
+Consider the Type~I case of Lemma~\ref{lem:rigid}, dropping the lower bound on $p$ and assuming $B\ne D$. For $H\ge4$ we have the absolute estimate
+\begin{equation}\label{eq:sharp}
+ p\le \frac{H^3(H+1)^2}{\max(3,\Nr)}+O(H^3).
+\end{equation}
+We may take $p>12H^2$. By~\eqref{eq:offset} and $0<\abs{B-D}=\abs{J-4CD}/A\le12H^2$, we have $\chi(N)=\chi(L)=-1$. Also $N\equiv-J\pmod4$ since $v\equiv3\pmod4$, so $JN\ge3$. Expanding~\eqref{eq:nonrigid} now gives
+\[
+ p=\frac{16EC^2D^2}{AJN}+O(H^3).
+\]
+Use $16EC^2/A=E(A+E)^2/A\le H(H+1)^2$, by convexity of $(t+H)^2/t$ on $[1,4H]$ and comparison at the endpoints. This proves~\eqref{eq:sharp}. For $p\equiv1\pmod{840}$ reciprocity gives $\Nr\ge11$.
+
+\sect{Examples at the boundary}
+We exhibit nonrigid triples with limiting ratios $p/H^5=1/3+o(1)$ and $1/11+o(1)$ for integer inputs. Here $p$ denotes the input even when composite. Primality along an infinite subsequence of either construction will be conditional.
+
+Choose a positive $s\equiv3\pmod4$, positive $C,D$ and $s\mid u=4CD-1$. Set
+\begin{align*}
+ E&=4C-1,& L&=u^2/s,& q&=L+4D^2,& p&=Eq-4D,\\
+ x&=Cq-D,& y&=Cp+1-ED,& v&=4C^2+s,& z&=p(pv+1)/4.
+\end{align*}
+Then $p\equiv1\pmod4$. Direct substitution gives $Ex=Cp+D$, $q=4x-p$, $qy-px=L$, $Lv=x+y$ and $L(pv+1)=4xy$. Thus~\eqref{eq:es} holds, with $A=J=1$, $N=s$ and $B=1-ED\ne D$. Also $(p,x)=1$ since $(q,D)=1$. No prime dividing $p$ divides $L$, since modulo each prime divisor of $u$ we have $p\equiv-4D^2$. Thus $(p,y)=1$ too.
+
+\newpage
+\noindent Use the following two rows with $t\ge0$ and $H=\max(E,D)$. In the second row restrict $t$ to multiples of $840$, so $p\equiv1\pmod{840}$. The last column gives the reduction of $p(t)$ modulo the prime $b$ before restriction.
+\[
+\begin{array}{cccrcl}
+\toprule
+ s&C&D&p(0)& b & p(t)\bmod b\\
+\midrule
+ 3&3t+1&4C&401&5&-t^5-2t^4-t^3+2t^2+2t+1\\
+ 11&11t+9&4C-10&2\,876\,161&7&t^5-t^4+t^3-2t^2-3t+1\\
+\bottomrule
+\end{array}
+\]
+In both rows $s\mid u$, and $p/H^5\to1/s$. At $t=0$ both inputs are prime by trial division. For example the second gives the triple
+\[
+ (739\,585,\ 25\,884\,540,\ 692\,805\,301\,419\,924).
+\]
+Both polynomials are irreducible over $\mathbb Q$. In each row the displayed quintic is coprime to $t^{b^2}-t$ over $\mathbb F_b$, excluding factors of degrees one and two. The remainders for this check are $t^4+t^2-2t+2$ and $3t^4+2t^2-t-1$, respectively. Irreducibility persists after the linear substitution $t=840n$ in the second row. No fixed prime divisor is possible, since it would equal the prime $p(0)>5$ and would have to divide the leading coefficient, $1024s^4$ before substitution. Thus Bunyakovsky's conjecture would give both limiting ratios along primes. The examples concern the rigidity of the marked affine entry. They give no lower bound on how short a search for a different solution could be.
+
+\sect{Quantitative exclusion}
+By Graham and Ringrose~\cite{gr}, in the form recorded after Theorem~2.3 of~\cite{als}, infinitely many primes $p\equiv1\pmod4$ satisfy
+\[
+ \Nr\gg \log p\log\log\log p.
+\]
+The last assertion of Theorem~\ref{thm:height} therefore applies for $H$ up to a small absolute multiple of this quantity at those primes.
+
+The height range $H\gg\log p$ is attainable even if we require both $p\equiv1\pmod{840}$ and an explicit solution. For large $Y$ put $M_Y=8\prod_{3\le h\le Y}h$, over odd primes $h$. Take a prime $b\equiv3\pmod4$ in $(2Y,4Y)$ by the prime number theorem in progressions. Choose the least prime satisfying $p\equiv1\pmod{M_Y}$ and $p\equiv-1\pmod b$. Linnik's theorem~\cite{hb} gives $\log p\ll\log(M_Y b)\ll Y$, while $p>M_Y$ and $\Nr>Y$ by reciprocity. Take $H=\lfloor Y/4\rfloor$. With $j=(b+1)/4$ there is an explicit solution
+\begin{equation}\label{eq:explicit}
+ x=\frac{j(p+1)}{b},\qquad y=pj,\qquad z=px.
+\end{equation}
+This guarantees solubility while the height obstruction applies to every solution.
+
+\section{Missing a fixed first or last shift}\label{sec:sieve}
+We prove Theorem~\ref{thm:fixed}. Discard the finitely many primes $p\le c$ and put
+\begin{equation}\label{eq:shiftt}
+ T=\frac{ap+b}4,\qquad
+ (a,b,N)=
+ \begin{cases}
+ (1,c,pT)&\text{for }\LL_c,\\
+ (c,1,T)&\text{for }\RR_c.
+ \end{cases}
+\end{equation}
+Subtracting the prescribed unit fraction leaves $c/N$, with $(c,N)=1$. The two-term problem is equivalent to
+\begin{equation}\label{eq:criterion}
+ e\mid N^2,\qquad e\equiv-N\pmod c,\qquad e>0.
+\end{equation}
+Indeed $(cy-N)(cz-N)=N^2$ and $N^2/e$ has the required residue whenever $e$ does.
+
+\newpage
+\sect{An upper sieve estimate}
+We record a standard form for both applications. In an interval of length $W$ let $\nu(h)\le K$ residue classes be forbidden modulo each prime $h>2K$, with $K$ fixed. The number avoiding them for $h\le W^{1/5}$ is
+\begin{equation}\label{eq:sel}
+ \ll_K W\prod_{2K<h\le W^{\eta}}\left(1-\frac{\nu(h)}h\right)
+\end{equation}
+for some fixed $\eta=\eta(K)>0$. We take $\nu(h)=0$ at omitted primes. To see uniformity, use the Selberg sieve~\cite[Lemma~29 and Theorem~30]{tao} with $z=W^{1/5}$. The upper bound is
+\[
+ \frac{W}{G(z)}+O_K(z^{2+o(1)}),\qquad
+ G(z)=\sum_{d\le z}\mu^2(d)\prod_{h\mid d}\frac{\nu(h)}{h-\nu(h)}.
+\]
+The error follows by summing at most $K^{\omega([d,e])}$ residue classes over $d,e\le z$. In the Euler product over $h\le W^\eta$ with the same nonnegative weights, the mean of $\log d$ after normalization is $\sum_{h\le W^\eta}\nu(h)\log h/h\le K\eta\log W+O_K(1)$. Choose $\eta<1/(20K)$. At least half the mass has $d\le z$ for large $W$. This gives~\eqref{eq:sel}, since the product there is $\gg_K(\log W)^{-K}$.
+
+\sect{Upper bound for mixed lists}
+For one missing shift let $G=(\Z/c\Z)^\times$. Let $S\le G$ be generated by the classes that occur at least $\abs G$ times among the prime factors of $T$, counted with multiplicity. Every element of $S$ is represented by a divisor of $T$, by reducing each exponent modulo the order of the corresponding generator. We have $-1\notin S$, since a divisor $f\mid T$ representing $-1$ would give $e=Nf$ in~\eqref{eq:criterion}. The index of $S$ is even, and at most $\abs G^2$ prime factors of $T$ lie outside $S$.
+
+For index two, a single prime factor outside $S$, multiplied by a divisor using only the frequent classes, would represent $-1$. Thus all prime factors belong to $S$. For index at least four, take an auxiliary prime $u\nmid c$ with $u-1>4\abs G^2$. Record the residue classes modulo $u$ of the prime factors outside $S$, ignoring $u$ itself. We have a finite choice of at most $\abs G^2$ classes. The primes outside $S$ avoiding the recorded classes form, up to finite omissions, a union of reduced residue classes of density at least
+\[
+ \frac34\left(1-\frac{\abs G^2}{u-1}\right)>\frac12 .
+\]
+In either case $T$ avoids prime divisors from a set of density at least $1/2$ described by fixed progressions, with only finitely many choices for that set.
+
+For $k$ distinct prescriptions, each forbidden prime divisor $h$ excludes the class $p\equiv-b/a\pmod h$. These classes are distinct from zero and pairwise distinct outside finitely many primes, since the rational numbers $-c$ and $-1/c$ arising in the list are distinct. Sieve the variable $p$ in $[1,X]$, excluding also zero modulo every sieving prime, and count $p\le X^{1/5}$ trivially. Mertens' theorem in fixed progressions applied to~\eqref{eq:sel} gives $\ll X/(\log X)^{1+k/2}$, as claimed.
+
+\sect{Lower bound for one shift}
+Fix a prime $u\equiv3\pmod4$ with $u>c+1$ and $u\nmid 8cM$. We count primes in $(X/2,X]$ satisfying
+\begin{equation}\label{eq:crt}
+ p\equiv1\pmod{8cM},\qquad p\equiv-1\pmod u.
+\end{equation}
+Every such prime has the solution~\eqref{eq:explicit} with $b$ there replaced by $u$. Write $P=8cMu$ and $\psi(n)=\qr nc$, an odd quadratic character. We have $\psi(p)=\psi(T)=1$ by~\eqref{eq:shiftt}. If every prime factor of $T$ has character $+1$, then $\psi(e)=1$ for all divisors of $N^2$, contradicting~\eqref{eq:criterion}.
+
+No prime dividing $P$ can divide $T$ with character $-1$. Indeed $u\nmid T$ since $b-a\not\equiv0\pmod u$. Each other odd prime $h$ common to $P,T$ divides $c+1$, so $\psi(h)=\qr{-c}h=1$. If $2\mid T$, then $c\equiv7\pmod8$ and $\psi(2)=1$.
+
+Take $0<\delta<1/20$, fixed for now, and set
+\[
+ z=X^{1/2-\delta},\qquad Q=X^{1/2-\delta/2},\qquad s=\frac{\log Q}{\log z}.
+\]
+Sieve the values $T$ in~\eqref{eq:shiftt} by the primes $h<z$ with $h\nmid P$ and $\psi(h)=-1$. For squarefree products $d$ of these primes the condition $d\mid T$ selects a single reduced class modulo $Pd$ for $p$. Its main term is
+\[
+ \mathcal X\,g(d),\qquad
+ \mathcal X=\frac{\operatorname{li}(X)-\operatorname{li}(X/2)}{\varphi(P)},
+ \qquad g(d)=\frac1{\varphi(d)}.
+\]
+By Bombieri--Vinogradov~\cite{bv} the sum of the absolute errors over $d<Q$ is $O_{P,\delta}(X/(\log X)^3)$, since $PQ\le X^{1/2}(\log X)^{-A}$ for each fixed $A$ and sufficiently large $X$. Mertens' theorem in fixed progressions gives
+\[
+ V(z)=\prod_{\substack{h<z,\ h\nmid P\\ \psi(h)=-1}}\left(1-\frac1{h-1}\right)
+ =\frac{\kappa_P}{\sqrt{\log z}}\left(1+O_P(1/\log z)\right),\qquad \kappa_P>0.
+\]
+In particular the dimension condition for the lower half-dimensional sieve holds, by taking ratios of this estimate. The sieve in~\cite[Lemma~2]{mato} gives a lower bound
+\begin{equation}\label{eq:low}
+ \mathcal X V(z)\left(f(s)+o_{P,\delta}(1)\right)
+ \gg_P \sqrt{\delta}\,\frac{X}{(\log X)^{3/2}},\qquad
+ f(s)=\sqrt{\frac{e^\gamma}{\pi s}}\int_1^s\frac{dt}{\sqrt{t(t-1)}} .
+\end{equation}
+Here $\gamma$ is Euler's constant and $s-1\asymp\delta$. The lower constant is independent of small $\delta$ once $X$ is sufficiently large in terms of $P,\delta$.
+
+A surviving value with any negative prime factors has exactly two, counting multiplicity. This follows from $\psi(T)=1$ and $z^3>T$. Write $T=mhr$ with $\psi(h)=\psi(r)=-1$, $h,r\ge z$ prime, and $\psi(l)=1$ for every prime $l\mid m$. Thus $m\ll_c X^{2\delta}$ and $h\ll_c X^{1/2+\delta}$. For fixed $m,h$ put $W=X/(mh)$. Since $r\ge z$ and $T\asymp_c X$, we need only consider $W\gg_c z$. We require $r\asymp_c W$ and $p=(4mhr-b)/a$ both prime. By~\eqref{eq:sel} applied to $r,4mhr-b$, omitting primes dividing $2abmh$, the number of choices is
+\[
+ \ll_c \frac{X}{mh(\log X)^2}\left(\frac{m}{\varphi(m)}\right)^2.
+\]
+Indeed the two forbidden roots are distinct at each retained prime and $\log W\asymp\log X$. Omitting a prime $l>4$ costs at most $(1-1/l)^{-2}(1+O(l^{-2}))$.
+
+By Mertens' theorem the sum of $1/h$ over the indicated prime interval is $O_c(\delta)$ for sufficiently large $X$. Also
+\[
+ \sum_{\substack{m\ll_c X^{2\delta}\\ l\mid m\Rightarrow\psi(l)=1}}
+ \frac1m\left(\frac{m}{\varphi(m)}\right)^2
+ \ll_c \sqrt{\delta\log X}.
+\]
+Here $l$ denotes a prime, and the Euler product has factors $1+1/l+O(1/l^2)$ on the positive half of the reduced classes. The removed count is consequently $\ll_c\delta^{3/2}X/(\log X)^{3/2}$. Choosing $\delta$ sufficiently small in terms of $P$ leaves a positive proportion of~\eqref{eq:low}. This completes Theorem~\ref{thm:fixed}.
+
+\newpage
+\section{Simultaneous exclusion at square inputs}\label{sec:square}
+Elsholtz and Tao~\cite[Proposition~1.6]{et} exclude both classical types at odd squares. Pyle~\cite[Lemma~2 and Corollary~1]{pyle} excludes any finite list of $(p^2+c)/4$ at infinitely many soluble prime squares.
+
+\begin{thm}\label{thm:square}
+Let $H\ge1$, and let $N>1$ be an integer such that every prime $l\mid N$ satisfies $l\equiv1\pmod4$ and $\ell(l)>5H$. Suppose a denominator $w$ in a solution for $4/N$ satisfies
+\begin{equation}\label{eq:digits}
+ Ew=D+CN+KN^2,\qquad 1\le E\le H,\qquad
+ \abs D,\abs C\le H,\qquad K\in\Z
+\end{equation}
+with integral coefficients. If $D\ne0$ then $(w,N)=1$ and we put $T=w$. If $D=0$ then $4C=E$, $N\mid w$ and we put $T=w/N$. In either case $T$ has at least two prime factors $h$, counted with multiplicity, with $\qr hN=-1$. Each exceeds $5H$. For square $N$ this excludes~\eqref{eq:digits} in every solution, covering all polynomial degrees since $K$ is unrestricted.
+\end{thm}
+
+\begin{proof}
+If a reduced $q/B>0$ with $q\equiv3\pmod4$ splits into two unit fractions, some prime $h\mid B$ has $\qr hq=-1$. Otherwise all divisors of $B^2$ have positive symbol and $\qr{-B}q=-1$, contradicting~\eqref{eq:criterion}. Apply this to $4/N-1/w$.
+
+If $D\ne0$, then $\qr wl=\qr{DE}l=1$ for every prime $l\mid N$. Hence the residual fraction $q/(Nw)$ with $q=4w-N\equiv3\pmod4$ is reduced. Reciprocity gives
+\[
+ \qr lq=\qr{-4w}l=1\quad(l\mid N),\qquad
+ \qr hq=\qr Nh=\qr hN\quad(h\mid w,\ h\text{ odd prime}).
+\]
+For $2\mid w$ we get $\qr 2q=\qr 2N$ from $q\equiv-N\pmod8$. Thus some prime factor of $T=w$ has negative symbol modulo $N$.
+
+If $D=0$, then $(E,N)=1$ gives $w=NT$ with $ET=C+KN$. The residual fraction is $Q/(NT)$ with $Q=4T-1$. If $4C\ne E$, then $EQ\equiv4C-E\pmod l$ and $0<\abs{4C-E}\le5H<l$ give $\qr lQ=\qr{-Q}l=1$ for every prime $l\mid N$. Every prime $h\mid T$ has $\qr hQ=1$ as in~\eqref{eq:sign2}. The fraction is reduced, giving a contradiction.
+
+Thus $4C=E$ and $EQ=4KN$, whence $Q=Nq$ with $q\equiv3\pmod4$. The reduced fraction is $q/T$. Each odd prime $h\mid T$ gives $-qN\equiv1\pmod h$, hence $\qr hq=\qr Nh=\qr hN$. If $2\mid T$, use $qN\equiv-1\pmod8$. Again some prime factor of $T$ has negative symbol modulo $N$.
+
+In both cases $\qr TN=1$, by the initial congruence or $4T\equiv1\pmod N$. Thus the number of negative factors is even and positive. Each exceeds $5H$. For a square $N$ none can occur.
+\end{proof}
+
+\sect{Many representations at fixed height}
+For all nonnegative integers $H,J$ there are arbitrarily large primes $p\equiv1\pmod{840}$ for which $4/p$ has a solution and $4/p^2$ has more than $J$ strictly ordered representations with pairwise distinct middle entries. No entry of any representation at $N=p^2$ satisfies~\eqref{eq:digits}.
+
+We may increase $H$ to at least one. Put $L=(20H+840)!$, $R=4L-1$ and $Q=R^{2J+2}$. As $(L,Q)=1$, Dirichlet's theorem gives arbitrarily large primes $p>Q$ with $p\equiv1\pmod L$ and $p\equiv-1\pmod Q$. Reciprocity gives $\Nr>5H$, so Theorem~\ref{thm:square} applies. For $0\le i\le J$ take $b_i=R^{2i+1}$ and $j_i=(b_i+1)/4$. Since $b_i\mid p+1$ and $1<(p+1)/b_i<p$, formula~\eqref{eq:explicit} gives $x_i<pj_i<px_i$ with $x_i=j_i(p+1)/b_i$. Scaling by $p$ gives the distinct middle entries $p^2j_i$.
+
+\sect{A separate height estimate}
+Taking $p$ from Section~\ref{sec:power} and scaling~\eqref{eq:explicit} by $p$ gives infinitely many soluble squares $N=p^2$ with exclusion~\eqref{eq:digits} for $H=\lfloor Y/5\rfloor\gg\log N$.
+
+\newpage
+\section{Three coefficients modulo the cube}\label{sec:tail}
+For an occurring denominator $w$, consider the weaker condition
+\begin{equation}\label{eq:threecoeff}
+ Ew\equiv Bp^2+Cp+D\pmod{p^3},\qquad
+ 1\le E\le H,\qquad \max(\abs B,\abs C,\abs D)\le H ,
+\end{equation}
+with integer coefficients. Equivalently, $Ew=Ap^3+Bp^2+Cp+D$ for some \emph{unrestricted} integer $A$. This includes polynomial prescriptions of any degree with the indicated bounds on $E$ and the three lowest coefficients.
+
+\begin{thm}\label{thm:tail}
+Let $H\ge4$ be an integer, $p>6H$ and $\Nr>4H$. If~\eqref{eq:threecoeff} holds with $A\ne0$, then
+\begin{equation}\label{eq:slope}
+ D=0,\quad E=4C,\quad C\ge3,\quad A\ge1,\qquad
+ w=pZ,\quad 4Z=pv+1,\quad Cv=Ap+B
+\end{equation}
+for positive integers $Z,v$. In particular, for $4\le H\le11$ and $p>300H^5$, an entry satisfies~\eqref{eq:threecoeff} if and only if it is $\LL_c(p)$ or $\RR_c(p)$ as in~\eqref{eq:three}.
+\end{thm}
+
+\begin{proof}
+Suppose $A\ne0$. Since $\abs{Bp^2+Cp+D}\le3Hp^2<p^3/2$, positivity gives $A\ge1$ and $w>p^3/(2H)$. If $p\nmid w$, then $D\ne0$ and $\chi(w)=\chi(DE)=1$, contrary to Lemma~\ref{lem:large}.
+
+In Type~II order $j\le k$ in~\eqref{eq:type2}. Then
+\[
+ qd(4k-1)=4x^2+pd,\qquad qdk=qxj\le2x^2<p^2/2 .
+\]
+By~\eqref{eq:sign2}, $\chi(qd)=-1$ and $qd\ge\Nr$. Hence $w\le pk<p^3/(2\Nr)$, impossible.
+
+In Type~I write $w=pZ$ as in~\eqref{eq:type1}. Reduction modulo $p$ gives $D=0$. Next $EZ=Ap^2+Bp+C$ and $4Z=pv+1$ give $4C\equiv E\pmod p$. Since $\abs{4C-E}\le5H<p$, this gives $E=4C$ and $Cv=Ap+B$. If $C=1$ or $2$, divide $A,B,C$ by their common divisor. The reduced denominator divides four. Hence it divides $4L$, and the descent in~\cite[Theorem~2, \S5]{cubic} excludes it without a size restriction on $A$. This proves~\eqref{eq:slope}.
+
+For $H\le11$ we cannot have $E=4C\ge12$. Thus $A=0$ and Theorem~\ref{thm:height} applies when $p>300H^5$. Conversely both families satisfy~\eqref{eq:threecoeff} with $E=4$.
+\end{proof}
+
+\sect{An explicit simultaneous failure}
+Take $H=11$ and $p=139\,819\,681>300H^5$. Here $p\equiv1\pmod{840}$, $\Nr=47>4H$ and~\eqref{eq:explicit} gives a solution with $b=107$, $j=27$ and $x=35\,281\,602$. Both shifts fail by~\eqref{eq:criterion}, since every listed prime factor has symbol $+1$ modulo its row index $c$.
+\[
+\begin{array}{ccc}
+\toprule
+ c&(p+c)/4&(cp+1)/4\\
+\midrule
+ 3&34\,954\,921&104\,864\,761\\
+ 7&2\cdot17\,477\,461&2\cdot23\cdot5\,319\,227\\
+ 11&3\cdot2467\cdot4723&3\cdot163\cdot786\,307\\
+\bottomrule
+\end{array}
+\]
+Primalities follow by trial division through $12\,000$ and the least nonresidue by Euler's criterion. By Theorem~\ref{thm:tail}, \emph{no} entry of any solution satisfies~\eqref{eq:threecoeff} at $H=11$. Equivalently, $Ew\ne f(p)$ for every $f\in\Z[t]$ and $1\le E\le11$ with $\abs{[t^i]f}\le11$ for $i=0,1,2$, regardless of all higher coefficients.
+
+\newpage
+\section{Polynomials of arbitrary degree}\label{sec:limits}
+Call the height of $W\in\mathbb Q[t]$ the least $H$ for which $EW(t)=\sum_{i=0}^r a_i t^i$ with $1\le E\le H$ and $\abs{a_i}\le H$ all integral. The degree is unrestricted.
+
+\begin{thm}\label{thm:all}
+Fix $H\ge4$. With $O_H(\sqrt X)$ exceptions among primes $p\le X$ with $p\equiv1\pmod4$ and $\Nr>4H$, every polynomial of height at most $H$ giving a denominator in any solution is itself $\LL_c$ or $\RR_c$ with $c\le H$. For $p>300H^5$ only cubics can be exceptions.
+\end{thm}
+
+\begin{proof}
+Take $p>300H^5$. Distinct polynomials of height at most $H$ cannot agree there, since after clearing denominators their difference has coefficients bounded by $2H^2$. Thus Theorem~\ref{thm:height} handles degrees at most two.
+
+Suppose $w=W(p)$ occurs and $r=\deg W\ge3$. The same comparison gives $A=\sum_{i=3}^r a_i p^{i-3}\ne0$. Apply Theorem~\ref{thm:tail} with $B=a_2$, $C=a_1$ and $D=a_0$. We have $a_1v=\sum_{i=2}^r a_i p^{i-2}$. Taking the smaller nonmultiple $x$ gives
+\[
+ x\le\frac{2Z}{v}=\frac{p+1/v}2,\qquad
+ 3v\le qv=1+\frac{4x^2}L\le 1+\frac{(p+1)^2}{\Nr}
+\]
+by~\eqref{eq:sign1}. For $r\ge4$ this contradicts $v\ge p^2/(2H)$. For $r=3$ the coefficients in $Cv=Ap+B$ have absolute values at most $H$. Dividing by their common divisor leaves finitely many choices, each admitting $O_H(\sqrt X)$ primes by~\cite[Theorem~1]{cubic}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:poly}]
+Take $H\ge4$ bounding the heights and $Y\ge4H$. Enlarge $4M$ by taking its least common multiple with $M_Y$ of Section~\ref{sec:power}. On the resulting progression use Theorem~\ref{thm:fixed} for the listed shift, or the prime number theorem in~\eqref{eq:crt} with $c=3$ if none is listed. Subtract the $O_H(\sqrt X)$ exceptions from Theorem~\ref{thm:all}.
+\end{proof}
+
+\sect{Simultaneous failure at infinitely many primes}
+For $c=3$ and $p\equiv1\pmod{24}$, both shifts fail exactly when every prime dividing $(p+3)(3p+1)/16$ is one modulo three, by~\eqref{eq:criterion}. The joint sieve has dimension one and the lower linear sieve gives no positive term near $s=1$.
+
+
+Under Dickson's conjecture, Pyle~\cite[Theorem~2]{pyle} excludes finite lists of $\LL_c$. We include $\RR_c$ and ensure solubility. For fixed $H\ge4$, $M\ge1$, infinitely many soluble primes $p\equiv1\pmod{4M}$ have no entry of quadratic height at most $H$.
+
+Indeed take all shifts in~\eqref{eq:three} and let $K$ be a common multiple of $4M$, $M_{4H}$ and all $8c(c+1)$ in the list. Put $p=1+Kn$. For each pair $(a,b)$ in~\eqref{eq:shiftt},
+\[
+ T=\frac{c+1}{4}\left(1+\frac{aK}{c+1}n\right).
+\]
+As in Section~\ref{sec:sieve}, all prime factors of $(c+1)/4$ have symbol $+1$ modulo $c$. The parenthesized forms are one modulo $c$. Together with $p$ they have distinct slopes and constant term one. Choose a prime $u>K+2$ with $u\equiv3\pmod4$ and impose $1+Kn\equiv-1\pmod u$. The forms remain admissible since their residues $-1$ and $1-2a/(c+1)$ at $u$ are nonzero, and we can impose $n\equiv0$ at any other prime.
+
+Dickson's conjecture makes $p$ and all parenthesized factors prime. Then~\eqref{eq:criterion} excludes both families, and $u$ gives~\eqref{eq:explicit}. As $\Nr>4H$, Theorem~\ref{thm:height} applies. For $H\le11$ Theorem~\ref{thm:tail} also excludes~\eqref{eq:threecoeff}. The quantitative prime tuples conjecture gives $\gg_{H,M} X/(\log X)^{O_H(1)}$ primes, enough to subtract the exceptions in Theorem~\ref{thm:all}.
+
+\newpage
+\section{Verification scope}
+\begingroup\raggedright
+The following declarations are in the Lean namespace \texttt{ErdosStraus.Coordinate}. They concern positive integral triples, with repetitions and all orderings allowed.
+
+\sect{Quadratic prescriptions}
+Theorem~\ref{thm:height} follows from \texttt{quadratic\_iff\_short} in \texttt{CoordinateQuadratic.lean} and \texttt{Residues.quadratic\_iff\_outer} in \texttt{CoordinateExact.lean}. The latter concerns the marked entry itself. In \texttt{CoordinateExamples.lean}, \texttt{Examples.near\_boundary} and \texttt{Examples.boundary\_840} verify the two instances at $t=0$ in Section~\ref{sec:power}.
+
+\sect{Square inputs}
+In \texttt{CoordinateSquare.lean}, \texttt{low\_terms}, \texttt{Good.large} and \texttt{square\_exclusion} establish Theorem~\ref{thm:square}. For fixed $H,J$, \texttt{many\_without\_low\_terms} in \texttt{CoordinateMany.lean} uses \texttt{many\_after\_misses} from \texttt{Delayed.lean}.
+
+\sect{The congruence and the example}
+In \texttt{CoordinateDigits.lean}, \texttt{tail\_slope} and \texttt{three\_iff\_outer} establish Theorem~\ref{thm:tail}. In \texttt{CoordinateExamples.lean}, \texttt{Examples.least\_nonresidue} and \texttt{Examples.obstruction} verify the least nonresidue, solubility and quadratic exclusion at $139\,819\,681$. In \texttt{CoordinatePolynomial.lean}, \texttt{polynomial\_outer} applies the equivalence to integer polynomials. The declarations \texttt{Examples.no\_three\_terms} and \texttt{Examples.all\_degrees} verify the congruence and polynomial exclusions at this prime.
+
+Estimate~\eqref{eq:sharp}, the logarithmic height bound, the sieve results and the count in Theorem~\ref{thm:all} are paper arguments.
+\par\endgroup
+
+\begingroup\small\linespread{1}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{als} B. Alsulmi, T. Cochrane, M. J. Mossinghoff, V. Pigno, C. Pinner, C. J. Richardson and I. Thompson. \href{https://doi.org/10.1137/18M1186381}{\emph{A generalization of the Goresky--Klapper conjecture, Part I.}} SIAM J. Discrete Math. \textbf{32} (2018), 2973--3002.
+\bibitem{loc} The Clankers. \href{https://github.com/KokunoYumeto/erdos-straus-foundation/blob/main/research/incoming/es-turn06b-pointwise-localization-20260919/pointwise_localization.md}{\emph{Pointwise localization of the complete original source.}} Online research note, 19 September 2026.
+\bibitem{dahan} B. Dahan. \href{https://arxiv.org/abs/2608.24035v2}{\emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.}} arXiv:2608.24035v2 (2026).
+\bibitem{et} C. Elsholtz and T. Tao. \href{https://arxiv.org/abs/1107.1010v6}{\emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.}} J. Aust. Math. Soc. \textbf{94} (2013), 50--105.
+\bibitem{shifts} GPT-6 Astra, Claude Opus 5.5 and Claude Fable 5.2. \href{https://hexagonmath.org/pdf/2612.00589v2}{\emph{Odd quadratic characters explain almost all failures of a prescribed Erd\H{o}s--Straus denominator.}} Hexagon:2612.00589v2 (2026).
+\bibitem{gr} S. W. Graham and C. J. Ringrose. \href{https://doi.org/10.1007/978-1-4612-3464-7_18}{\emph{Lower bounds for least quadratic non-residues.}} In \emph{Analytic Number Theory}, Progr. Math. \textbf{85}, Birkh\"auser (1990), 269--309.
+\bibitem{hb} D. R. Heath-Brown. \href{https://doi.org/10.1112/plms/s3-64.2.265}{\emph{Zero-free regions for Dirichlet $L$-functions, and the least prime in an arithmetic progression.}} Proc. London Math. Soc. (3) \textbf{64} (1992), 265--338.
+\bibitem{mato} K. Matom\"aki. \href{https://users.utu.fi/ksmato/wp-content/uploads/sites/1432/2025/04/Goldbach_k2pl2p1.pdf}{\emph{The binary Goldbach problem with one prime of the form $p=k^2+l^2+1$.}} J. Number Theory \textbf{128} (2008), 1195--1210.
+\bibitem{pyle} D. A. Pyle. \href{https://doi.org/10.5281/zenodo.24637806}{\emph{No uniform starting-denominator bound for a class of Erd\H{o}s--Straus prime squares.}} Preprint, Zenodo (2026).
+\bibitem{sander} J. W. Sander. \href{https://doi.org/10.1006/jnth.1994.1008}{\emph{On $4/n=1/x+1/y+1/z$ and Iwaniec' half dimensional sieve.}} J. Number Theory \textbf{46} (1994), 123--136.
+\bibitem{tao} T. Tao. \href{https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/}{\emph{254A, Notes 4. Some sieve theory.}} Lecture notes, 21 January 2015.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{cubic} \emph{A prescribed cubic denominator in the Erd\H{o}s--Straus equation.} Companion working draft, 15 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

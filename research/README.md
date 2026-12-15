@@ -2,13 +2,17 @@
 
 The goal is to show that **each** remaining prime p has a triple. This goal is still open.
 
+* [Powers](powers.md) gives a construction for every multiple of a sufficiently high power of any fixed base. The Lean theorem also separates solutions at different powers after removing all prime factors of the base.
+* [One denominator](coordinates.md) asks how far a polynomial formula can take us. For a specific prime, Lean excludes every degree when just the three lowest coefficients and the common denominator have size at most 11.
+* [Exchanging two denominators](exchanges.md) gives a prime where every route from the three standard triples for 1/p misses every target. Lean checks that all 65 reachable vertices have been accounted for.
+
 [The elementary square-root theorem](pointwise.md) is a Lean-checked upper bound on the number of sorted solutions, even summed across all numerators. The [scaling equivalence](../ErdosStraus/PointwiseExistence.lean) turns existence into a question about common divisors of triples for 1/p.
 
 [Two tests at consecutive moduli](products.md) give a Lean equivalence for the whole problem. Every increasing Type I solution for a prime p ≡ 1 modulo 4 has a unique product parameter. Combining the resulting test with the Type II construction gives a single search index s. For any T with 4T−1 prime and greater than 7 we can force the first success to occur at T. This delay theorem is unconditional and concerns these two tests only.
 
 [Joint delays](joint-depth.md) gives examples and the proof of prescribing both first hits. The accompanying [paper](../output/pdf/joint-depth.pdf) estimates the proportion of primes that miss both tests through a growing cutoff. The fixed-index theorem, the finite survival argument and the finite Fourier calculation have Lean proofs.
 
-[What can a count tell us about one prime?](prime-counts.md) explains the five working drafts on typical primes, the Type I mean, short windows, composite inputs and limits of the sieve. It links the finite proofs and identifies the analytic steps that remain outside Lean.
+[What can a count tell us about one prime?](prime-counts.md) covers typical primes, the Type I mean, short windows, composite inputs, distinct numerators and limits of the sieve. It links the finite proofs and identifies the analytic steps that remain outside Lean.
 
 [Divisor cycles](orbits.md) give an exact rule for a specified first denominator when a repeated factor covers a sufficiently short cycle. This strengthens the earlier counting method at p = 1,201. The [cycle note](../output/pdf/divisor-cycles.pdf) includes the classification at shifts 31 and 223, a general prime-factor test, and the example showing where the power-of-two requirement matters.
 

@@ -23,7 +23,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Disjoint solutions for almost all primes\fi}}
-\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
 \fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Analytic number theory}}
 \fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
@@ -88,7 +88,7 @@ There is an absolute $\delta>0$ such that for every fixed $J>0$ there is $c_J>0$
 the proportion of primes $p\in I$ for which $D(p)<c_J(\log X)^3$ is $O_J((\log X)^{-J})$.
 \end{thm}
 
-Elsholtz and Tao~\cite[Theorems 1.1 and 1.8]{et} gave mean bounds for each type and a lower bound $(\log p)^{(\log 3)/2-o(1)}$ for the total count on a set of primes of relative density one. Akaka's indexed abstract~\cite{akaka} reports a cubic lower bound for strict Type~II triples. For each integer $4\le m\le(\log X)^3$ fixed on $(X,2X]$, the count for $m/p$ is $\gg(\log X)^3/m$ outside a set of $O(mX/(\log X)^4)$ primes. Theorem~\ref{thm:main} treats $m=4$ and requires disjointness across both types.
+Elsholtz and Tao~\cite[Theorems 1.1 and 1.8]{et} gave mean bounds for each type and a lower bound $(\log p)^{(\log 3)/2-o(1)}$ for the total count on a set of primes of relative density one. Akaka~\cite[Theorems~1--2]{akaka} proves a cubic lower bound for strict Type~II triples. His construction also gives disjointness within that type by the spacing argument in Section~\ref{sec:akaka}. Theorem~\ref{thm:main} requires disjointness across both types for $m=4$, treats shorter intervals and allows any fixed power saving in $\log X$.
 
 Combining Theorem~\ref{thm:main} with the mean estimates of~\cite{et} gives the exponent $3$ in relative density for each type separately. In particular,
 \[
@@ -554,12 +554,35 @@ If one uses the Type~I upper bound of the companion draft~\cite[Theorem~1]{mean}
 
 The constants in Theorem~\ref{thm:counts} concern the specified families. Lean checks row uniqueness and, under size and injectivity hypotheses, the denominator count \texttt{count\_disjoint}. See \texttt{Certificates/Windows.lean}. The probability and prime estimates remain paper proofs. This AI-assisted draft makes no priority claim.
 
-\begingroup\small
+\newpage
+\section{A consequence of Akaka's construction}\label{sec:akaka}
+For this comparison we use Akaka's notation locally. His Theorem~2 counts distinct strict Type~II triples for $m/p$. We deduce a stronger separation property directly from the parameters used in its proof.
+
+\begin{cor}[Spacing in Akaka's family]\label{cor:akaka}
+Fix any integer $4\le m\le(\log X)^3$ on the block $X<p\le2X$. For all but $O(mX/(\log X)^4)$ primes in the block, $m/p$ has $\gg(\log X)^3/m$ representations $x<y<z$ of Type~II in which the $p$-free parts of all denominators are pairwise distinct, including across different triples. The constants are absolute.
+\end{cor}
+\begin{proof}
+In~\cite[Lemma~3, (5)--(7), (23)]{akaka} put $B=2^{\lfloor(\log X)/(100\log 2)\rfloor}$ and $Q=3mB^8$. The parameters satisfy $1\le a<b\le B$, $(a,b)=1$, $B^4<u\le B^6$, with $a\ge\lfloor(\log B)^3\rfloor+2$. For
+\[
+ M=3abu,\qquad s=3a^2u,\qquad q=mM-1,
+\]
+a hit $q\mid p+ms$ gives $x=(pM+s)/q$, $y=pM$ and $z=pMx/s$. By~\cite[Lemma~4, (25) and \S5]{akaka}, the number $F_m(p)$ of these parameters satisfies $\sum_{X<p\le2X}(F_m(p)-\mu_m)^2\ll X(\log X)^2/m$ for a center $\mu_m\gg(\log X)^3/m$. Hence the primes with $F_m(p)<\mu_m/2$ satisfy the stated exceptional bound. It remains to separate the entries.
+
+For large $X$, $p>Q^2$ uniformly in $m$. Since $0<ms<q\le Q$, the intervals $(p/q,p/q+1)$ for distinct $q$ are disjoint. Thus $mx-p=(p+ms)/q$ determines $q$ and then $s$. Also $M$ determines $q$ and the unique $s$ satisfying the hit and size conditions. Either determines $a/b=s/M$ in lowest terms and then $u$.
+
+The $p$-free parts are $M,x,z/p$ since $p\nmid abMx$ and $z/p=bx/a$. Uniformly,
+\[
+ mx/p=1+O(B^{-4}),\qquad mz/p^2=b/a+O(B^{-3}).
+\]
+The reduced ratios $b/a$ are spaced by at least $B^{-2}$, so $z/p$ determines $b/a$, then $x$. Finally $mM/p\le Q/p=o(1)$ and $mz/p^2>b/a\ge1+1/B$ separate the three ranges.
+\end{proof}
+
+\begingroup\small\setlength{\parskip}{0pt}
 \begin{thebibliography}{9}
 \raggedright
 \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
-\bibitem{akaka} B. Akaka. \emph{Uniform cubic lower bounds for strict three-unit-fraction representations at primes.} v0.8, 22 September 2026. \href{https://aixiv.online/abs/2609.03153}{aiXiv:2609.03153, indexed abstract}. \href{https://doi.org/10.5281/zenodo.22905042}{doi:10.5281/zenodo.22905042}.
+\bibitem{akaka} B. Akaka. \href{https://zenodo.org/records/22905042/files/prime-abundance-preprint-v0.8.pdf}{\emph{Uniform cubic lower bounds for strict three-unit-fraction representations at primes.}} v0.8, 22 September 2026. \href{https://doi.org/10.5281/zenodo.22905042}{doi:10.5281/zenodo.22905042}.
 \bibitem{windows} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/short-windows.pdf}{\emph{Disjoint Erd\H{o}s--Straus solutions just beyond a failed search.}} Companion working draft, 14 December 2026.
 \bibitem{mur} T. Murakami. \emph{The sharp factor two in rare Bernoulli product approximation and Erd\H{o}s--Straus witness avoidance.} \href{https://hexagonmath.org/pdf/2612.01937}{Hexagon 2612.01937v1}, draft v0.7.1, 13 December 2026.
 \bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.

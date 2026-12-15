@@ -85,6 +85,24 @@ whenever any one of 32n ≤ mR², 12n² ≤ m³R³ or 36n³ ≤ m⁴R⁵ holds. 
 | Count, finiteness and integer powers | [PointwiseCount](../ErdosStraus/PointwiseCount.lean), [PointwisePower](../ErdosStraus/PointwisePower.lean) |
 | All numerators and the remaining existence problem | [PointwiseScale](../ErdosStraus/PointwiseScale.lean), [PointwiseExistence](../ErdosStraus/PointwiseExistence.lean) |
 
+## How listing solutions can reveal prime factors
+
+[Deterministic listing paper](../output/pdf/listing.pdf) · [Lean checks](../Certificates/Listing.lean) · [Tests](../test_listing.py)
+
+Suppose m k = n + 1. The smallest possible first denominator is k. Subtracting 1/k leaves exactly 1/(nk), so
+
+```
+(y − nk)(z − nk) = (nk)².
+```
+
+Every positive divisor d of (nk)² up to nk gives exactly one sorted pair. Its first entry is y = nk + d. In particular, every divisor of n occurs among the offsets y − nk.
+
+For an odd integer N > 1, take n = N or 3N, whichever is 3 modulo 4. Use m = 4. Scan the first row of a lexicographically sorted list. The first offset greater than one that divides N is its smallest prime factor. For N = 35 we get n = 35, k = 9 and nk = 315. The offset 3 occurs but fails the divisibility test. The offset 5 gives the factor 5. [Lean proves the recovery rule](../ErdosStraus/PointwiseFactor.lean) for every such N.
+
+The first row has at most the number of divisors of (nk)², which grows more slowly than any fixed positive power of n. A deterministic algorithm with that same bound on time to the first output and between sorted outputs for 4/n would therefore give a deterministic subpower factoring algorithm.
+
+The paper estimates **total** listing time separately. With the factors of n supplied, it gives a deterministic bound of order n^ε √(n/m) bit operations for every fixed ε > 0. Otherwise the cost of factoring n once can be added. The paper's n^(1/5+ε) factoring bound is absorbed by the listing bound for fixed m, including 4. The complexity estimates and the conditional appendix are paper arguments. The Python code materializes and sorts the results.
+
 ## Reproduce
 
 ```sh

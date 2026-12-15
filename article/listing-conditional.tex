@@ -1,0 +1,29 @@
+% Included by listing.tex. Insert \conditionalrefs in the bibliography.
+\providecommand{\conditionalrefs}{%
+\bibitem{tensor} OpenAI. \href{https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{\emph{The exponential time hypothesis is false.}} Preprint, 25 October 2026, Theorem~D.1.
+\bibitem{mult} Akshima, R. Bacho, Y.-H. Huang, E. Kiltz, A. Nishaburi, S. Nooripoor, N. Tittelbach and E. Wiedijk. \href{https://github.com/bochum-crypto/subexponential-ecdl/blob/de03d4b7e49c94086d2132d87af71a3fbb7b528d/subexponential-ecdl.pdf}{\emph{A subexponential time algorithm for elliptic curve discrete logarithm.}} Preprint, version 1.0, 2 December 2026, Definition~3 and Theorem~3.%
+}
+\newpage
+\section{Conditional counting via Boolean tensor networks}\label{sec:conditional}
+The preceding algorithms do not use the two preprint results assumed here. We give a separate reduction to exact counting. It uses the multiplication encoding directly on the unit fraction equation and follows the prefix method for factoring in~\cite{rr,shunia}. We have not independently verified the two inputs.
+
+\sect{Assumptions}
+In a Boolean tensor network each edge carries a bit. Each vertex tests a predicate on its incident bits. The contraction counts assignments satisfying every predicate. We assume the following uniform results.
+\begin{enumerate}
+\item The contraction theorem of~\cite[Theorem~D.1]{tensor} in its Boolean specialization gives deterministic time $2^{O(s/\sqrt{\log s})}$ and polynomial space for $s$ edges, degree $O(s^{9/10})$, polynomial description size and polynomial-time local tests. As in~\cite[Remark~1]{mult}, subdivide edges by equality vertices for bipartiteness. The count is at most $2^s$, so take the coefficient ring modulo $2^{s+1}$ with truncation length one. A constant enlargement of the size parameter covers the degree bound.
+\item Multiplication of two $d$-bit words with a $2d$-bit result has a polynomial-time constructible encoding with $O(d)$ edges, degree $O(d^{3/4})$ and polynomial-time local tests~\cite[Definition~3, Theorem~3 and \S4.2]{mult}. Each valid choice of the operand and result bits on the designated edges extends uniquely, and invalid choices have no extension.
+\end{enumerate}
+
+\begin{thm}[Conditional]\label{thm:conditional}
+Fix $k\ge2$. For $1\le n\le X$ and $1\le m\le kn$, the nondecreasing representations of $m/n$ by $k$ positive unit fractions can be counted deterministically in time $2^{O_k(\log X/\sqrt{\log\log X})}$ as $X\to\infty$. They can be listed with the same delay, including initialization and termination, in space polynomial in $\log X$. The same holds with either or both of $m,n$ varying over these ranges as part of the output.
+\end{thm}
+
+\begin{proof}
+Before the $i$th term the positive remainder is at least $1/(n\prod_{j<i}x_j)$ and at most $k/x_i$. Hence $x_i\le(kX)^{2^{i-1}}$ by induction. Use fixed-width words with leading zeros of length $D=2^k\lceil\log_2(2kX)\rceil$ for all inputs and denominators. Test
+\[
+ m\prod_{i=1}^k x_i=n\sum_{i=1}^k\prod_{j\ne i}x_j,\qquad 1\le x_1\le\cdots\le x_k .
+\]
+Width $d=(k+2)D$ suffices for every intermediate result. Pad operands by zeros and require the upper $d$ bits of each product to vanish. Use $O_k(1)$ multiplications, ordinary carry and comparison chains for sums, equality and range tests, and pins for fixed bits. To share an interface bit, subdivide its edge by a three-way equality vertex and join the extra port to a tree of equality tests for that bit. Every valid tuple gives exactly one assignment. The network has $\asymp_k D$ edges and degree $O_k(D^{3/4})$.
+
+Pinning a prefix of the tuple preserves these bounds. Traverse the binary prefix tree in depth-first order, pruning zero counts. At most $O_k(D)$ count queries occur between consecutive outputs or at either end. Reusing the workspace gives the stated space bound.
+\end{proof}

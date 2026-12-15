@@ -1,0 +1,515 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Three unit fractions over powers of a fixed base},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Schinzel conjecture, prime powers, cyclotomic polynomials},pdfsubject={Disjoint representations for a fixed numerator}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Three unit fractions over powers of a fixed base\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Disjoint representations\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\DeclareMathOperator{\ord}{ord}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.075}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Three unit fractions over powers of a fixed base\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} Fix a positive numerator $m$ and an integer base $B\ge2$. For all large $n$ and every positive multiple $N$ of $B^n$ we construct disjoint three-term representations of $m/N$ with first denominator coprime to $B$. Their number grows faster than every fixed power of $n$. A finite bound using subsets of primes gives the leading constant $\log 2$ in our lower estimate for the double logarithm. For $N=B^n$ we can also exclude every entry obtainable from exponents up to $n/2$ by changing valuations at primes dividing $B$. A separate argument gives this obstruction between $4/p^2$ and $4/p$ for infinitely many primes.
+\end{quotation}
+
+\section{Disjoint representations}
+A representation of $m/N$ is a triple of positive integers satisfying
+\begin{equation}\label{eq:target}
+ \frac mN=\frac1x+\frac1y+\frac1z.
+\end{equation}
+We call $K$ representations \emph{disjoint} if all $3K$ denominators are distinct. We order the entries of each such triple as $x<y<z$. Write $K_{m,B}(N)$ for the largest size of a disjoint family for $m/N$ with $\gcd(x,B)=1$ throughout. Logarithms are natural unless a base is indicated.
+
+\begin{thm}\label{thm:main}
+Fix integers $B\ge2$ and $m\ge1$. As $n\to\infty$, uniformly for every positive integer $N$ divisible by $B^n$,
+\begin{equation}\label{eq:double}
+ K_{m,B}(N)\ \ge\ \exp\!\left(\exp\!\left((\log 2-o(1))\frac{\log n}{\log\log n}\right)\right).
+\end{equation}
+For $N=B^n$ one can choose the families simultaneously for all large $n$. After removing all powers of primes dividing $B$, different triples across the entire collection have disjoint sets of entries. Each set also avoids the corresponding entries of \emph{every} representation of $m/B^j$ for $1\le j\le n/2$.
+\end{thm}
+
+\sect{A finite bound}
+For large $n$ put $u=\lfloor\log_2 n\rfloor$ and $\kappa=\lfloor u/(1+\lfloor\log_2 u\rfloor)\rfloor-3$. For all sufficiently large $n$ depending on $m,B$, we prove
+\begin{equation}\label{eq:finite}
+ B^n\mid N\quad\Longrightarrow\quad
+ K_{m,B}(N)\ge 2^{2^\kappa}\qquad(N>0).
+\end{equation}
+The parameter $\kappa$ is asymptotic to $\log n/\log\log n$. Section~\ref{sec:subsets} proves~\eqref{eq:finite} with an elementary count of small primes. Sections~\ref{sec:simultaneous}--\ref{sec:full} retain this count with the separation in Theorem~\ref{thm:main}.
+
+\sect{Prime powers}
+When $N=p^n$, $B=p$ is an odd prime and $m=4$, we obtain a common integer $0<d<n$ for which every triple has valuations
+\[
+ \bigl(v_p(x),v_p(y),v_p(z)\bigr)=(0,n-d,n).
+\]
+The point $(-p^n,4x,4y,4z)$ on the Cayley cubic is primitive in the sense of Elsholtz and Tao~\cite[Remark~2.10]{et}. In our construction $x$ divides both $y$ and $z$, so the common divisor of the three denominators is $x$.
+
+Scaling a solution at $p$ by $p^{n-1}$ gives a solution at $p^n$. This operation cannot give the triples above. Theorem~\ref{thm:main} leaves the prime case open. In \S\S\ref{sec:square}--\ref{sec:disjoint} we give a more precise obstruction to reversing the scaling even at exponent two.
+
+\newpage
+\section{A divisor with prescribed residue}\label{sec:divisor}
+Write the fraction in lowest terms as $A/P$. We use the divisor identity of Bello-Hern\'andez, Benito and Fern\'andez~\cite[Proposition~2, (4)]{bbf} with their $(n,a,b)=(P,L,1)$ and divide all three displayed denominators by $A$. Their Definition~1 concerns divisibility by four and selects the least admissible $k\equiv3\pmod4$. Here we use the algebraic identity for every $k$ satisfying the conditions below.
+
+\begin{lem}\label{lem:pack}
+Fix $L,D>1$, put $P=LD$, and suppose each prime dividing $B$ divides both $L$ and $D$. For every positive divisor $k$ of $D+1$ with $k\equiv-P\pmod A$, put
+\begin{equation}\label{eq:triple}
+ a=\frac{P+k}{A},\qquad f=a\frac{D+1}{k},\qquad
+ (x,y,z)=(a,Lf,Pf).
+\end{equation}
+These are disjoint representations of $A/P$, with $a$ and $f$ coprime to $B$.
+\end{lem}
+\begin{proof}
+The last two fractions sum to $(D+1)/(Pf)=k/(Pa)$, as required. Also $a\le f$, so $a<Lf<Pf$. Each prime $q\mid B$ divides $P$ and misses $D+1$. It therefore misses $k$, $Aa=P+k$ and $f$. The three valuations at $q$ are $0,v_q(L),v_q(P)$, strictly increasing and independent of $k$. Within the first column $a$ increases strictly with $k$, and in the other two columns
+\[
+ f=\frac{D+1}{A}\left(1+\frac Pk\right)
+\]
+decreases strictly. This proves disjointness.
+\end{proof}
+
+Suppose $B^n\mid N$ and $N>0$. Put
+\[
+ C=(m,N),\qquad A=m/C,\qquad P=N/C,\qquad B=b^h,
+\]
+where $(m,N)$ denotes the greatest common divisor and $h$ is the largest power of two dividing all positive prime exponents of $B$. Thus $b$ is a nonsquare. Write $t=\lfloor\log_2m\rfloor$. If $hn>t$ then $(A,B)=1$ and $b^{hn-t}\mid P$, since $v_q(C)\le v_q(m)\le t$ for all primes $q\mid B$. This also allows $N/B^n$ to share factors with $B$ or $m$.
+
+\begin{lem}\label{lem:aux}
+There is an odd prime $r$ such that
+\begin{equation}\label{eq:aux}
+ r\equiv-P\pmod A,\qquad \leg{b}{r}=-1,\qquad r\ll_B A^{5.18}.
+\end{equation}
+For fixed $m,B$ we can choose $r$ from a finite list using just Dirichlet's theorem.
+\end{lem}
+\begin{proof}
+Write $b=t^2w$ with $w>1$ squarefree. Fix an odd residue modulo $8$ compatible with $-P$ modulo $A$. If $w$ has an odd prime factor, prescribe nonzero classes at all odd primes dividing $B$. By quadratic reciprocity, varying the class at one odd prime dividing $w$ allows either sign of $(w/r)$, since the class modulo $8$ is fixed. If $w=2$, then $A$ is odd and we choose $r\equiv3\pmod8$, keeping $r$ a unit at all odd primes dividing $B$.
+
+The Chinese remainder theorem gives a reduced class of modulus $\operatorname{lcm}(8,A)\prod_{q\mid B,\ q>2}q$. Dirichlet gives a prime in it, and only finitely many pairs $(A,P\bmod A)$ occur for fixed $m$. For the stated bound use the 2011 form of Linnik's theorem due to Xylouris~\cite[Theorem~1.1]{xy}.
+\end{proof}
+
+\newpage
+\section{Many divisors in the same residue class}\label{sec:count}
+Choose $r$ as in Lemma~\ref{lem:aux} and put $s=(r-1)/2$ and $X=b^s$. Euler's criterion gives $X\equiv-1\pmod r$. For any odd $M\ge1$ put
+\begin{equation}\label{eq:choice}
+ d=sM,\qquad D=b^d=X^M,\qquad L=P/D .
+\end{equation}
+Require $b^{d+1}\mid P$. Then $r\mid D+1$ gives one choice of $k$ in Lemma~\ref{lem:pack}. We will multiply $r$ by subproducts of other divisors without changing its residue modulo $A$.
+
+\begin{lem}\label{lem:support}
+In a finite group of order $g$, a list of $t$ elements has at least $2^{t-g+1}$ subproducts equal to the identity. Subproducts are indexed by subsets, taken in list order, with the empty subset allowed.
+\end{lem}
+\begin{proof}
+Start with mass one at the identity. On reading $a$, replace the current count $c(u)$ at every group element $u$ by $c(u)+c(ua^{-1})$. The support can only grow. If it stays unchanged, the minimum positive count at least doubles. If it grows, this minimum cannot decrease. Growth occurs at most $g-1$ times, and the identity remains in the support throughout.
+\end{proof}
+
+\begin{lem}\label{lem:order}
+Let $e>1$ be an odd divisor of $M$. Suppose that for every prime $q\mid 2e$, the largest divisor of $2e$ prime to $q$ is at least $q$. Then $F_e=\Phi_{2e}(X)>1$ divides $D+1$, and each prime $q\mid F_e$ satisfies $\ord_q(X)=2e$.
+\end{lem}
+\begin{proof}
+Here $\Phi_j$ denotes the $j$th cyclotomic polynomial. Since $M/e$ is odd,
+$\Phi_{2e}(X)\mid X^e+1\mid X^M+1$. Pairing conjugate primitive roots $\zeta$ proves $F_e>1$, since $|X-\zeta|>1$ for $X\ge2$.
+
+For $q\mid F_e$ write $2e=q^i u$ with $q\nmid u$. Modulo $q$ the roots of $\Phi_u$ have order exactly $u$, by separability of $T^u-1$ and its cyclotomic factorization. For $i\ge1$ the identity
+\[
+ \Phi_{q^iu}(T)=\frac{\Phi_u(T^{q^i})}{\Phi_u(T^{q^{i-1}})}
+ \quad\text{gives}\quad
+ \Phi_{q^iu}(T)\equiv\Phi_u(T)^{q^{i-1}(q-1)}\pmod q.
+\]
+Thus $\ord_q(X)=u$ in all cases. If $i\ge1$ we would have $q\le u\mid q-1$, impossible.
+\end{proof}
+
+\begin{prop}\label{prop:finite}
+For any set of $t$ eligible indices in Lemma~\ref{lem:order}, the construction gives at least $2^{\max(0,t-A+1)}$ disjoint representations.
+\end{prop}
+\begin{proof}
+The $F_e$ are pairwise coprime, since each prime divisor determines the index by its order. They are also prime to $r$, since $\ord_r(X)=2$. Discard the factors sharing a prime with $A$, at most $\omega(A)$ of them, where $\omega$ counts distinct prime factors. Apply Lemma~\ref{lem:support} to the remaining factors in $(\Z/A\Z)^\times$, trivial for $A=1$. At least $2^{t-\omega(A)-\varphi(A)+1}$ subproducts are congruent to one, where $\varphi$ is Euler's totient. They are distinct as integers by coprimality and $F_e>1$.
+
+For each such subproduct $u$, the integer $k=ru$ divides $D+1$ and satisfies $k\equiv-P\pmod A$. This includes $k=r$. Now use Lemma~\ref{lem:pack} and $\varphi(A)+\omega(A)\le A$. Indeed there are at least $\omega(A)$ nonunits, using zero for prime $A$ and the prime divisors themselves for composite $A$.
+\end{proof}
+
+\sect{A common threshold}
+Let $T=1+\lfloor\log_2m\rfloor+\max s$, the maximum taken over the finite list from Lemma~\ref{lem:aux}. Whenever $TM\le n$ we have $sM+1+\lfloor\log_2m\rfloor\le hn$. Thus $b^{sM+1}\mid P$ for \emph{every} positive multiple $N$ of $B^n$. With any $t$ eligible indices dividing this $M$, Proposition~\ref{prop:finite} gives at least $2^{\max(0,t+1-m)}$ disjoint triples, since $A\le m$.
+
+\newpage
+\section{An explicit bound using subsets of primes}\label{sec:subsets}
+We first give a simple family that already suffices for superpolynomial growth. We then choose the indices more efficiently to obtain~\eqref{eq:finite}.
+
+\sect{A rectangular set of indices}
+Take $M=15^j$ with $j\ge1$ in~\eqref{eq:choice}. Each of the $j^2$ indices $e=3^u5^v$, $1\le u,v\le j$, meets Lemma~\ref{lem:order}. For $q=2,3,5$ the prime-to-$q$ part of $2e$ is at least $15,10,6$, respectively. Thus
+\begin{equation}\label{eq:grid}
+ T15^j\le n,\quad B^n\mid N,\quad N>0\quad\Longrightarrow\quad
+ K_{m,B}(N)\ge 2^{\max(0,j^2+1-m)}.
+\end{equation}
+This holds also for $j=0$ by taking $k=r$ in~\eqref{eq:triple}. Taking $j=\lfloor\log(n/T)/\log 15\rfloor$ gives more than any fixed power of $n$ for large $n$.
+
+When $m=4$ and $B$ is odd, all $2^{j^2}$ subproducts work. Indeed $A\mid4$ and
+\[
+ F_e=\Phi_{30}\!\left(X^{3^{u-1}5^{v-1}}\right),\qquad
+ \Phi_{30}(T)=T^8+T^7-T^5-T^4-T^3+T+1 .
+\]
+The identity follows by successively raising the argument to primes already dividing the index. Both $1$ and $-1$ give value $1$, so $F_e\equiv1\pmod4$. For $N=p^n$ and $B=p\equiv1\pmod4$ prime, one may fix any prime $r\equiv3\pmod4$ with $(r/p)=-1$ by reciprocity. Every $j$ with $s15^j<n$ gives the asserted family.
+
+\begin{proof}[Proof of the finite bound~\eqref{eq:finite}]
+Set
+\[
+ u=\lfloor\log_2 n\rfloor,\qquad
+ \alpha=1+\lfloor\log_2 u\rfloor,\qquad \kappa=\lfloor u/\alpha\rfloor-3 .
+\]
+For large $n$ we have $\alpha\ge2$, $\kappa\ge0$ and $(\kappa+3)\alpha\le u<2^\alpha$. There are at least $\kappa+1$ odd primes at most $Y=2^\alpha$. Indeed the central binomial coefficient satisfies
+\[
+ \frac{2^Y}{Y+1}\le\binom{Y}{Y/2}\le Y^{\pi(Y)}.
+\]
+For the upper bound each prime power $q^i\le Y$ contributes at most one to the $q$-adic valuation by the factorial formula. Thus $\alpha\pi(Y)\ge Y-\log_2(Y+1)>(\kappa+1)\alpha$. The strict inequality allows us to discard the prime two.
+
+Take a set $\mathcal P$ of $\kappa+1$ such odd primes and form
+\[
+ M=5\cdot 3^\alpha\prod_{q\in\mathcal P}q,\qquad
+ e_{\mathcal U}=5\cdot3^\alpha\prod_{q\in\mathcal U}q\quad(\mathcal U\subseteq\mathcal P).
+\]
+These $2^{\kappa+1}$ distinct divisors meet Lemma~\ref{lem:order}. For $q=3$ use the divisor $5$. For every other prime $q\mid 2e_{\mathcal U}$ use $3^\alpha$, which is prime to $q$ and at least $\max(5,2^\alpha)$. It is harmless if $3$ or $5$ belongs to $\mathcal P$. Once $(4/3)^\alpha\ge5T$, we have
+\begin{equation}\label{eq:reserve}
+ TM\le 5T\,3^\alpha2^{(\kappa+1)\alpha}\le2^{(\kappa+3)\alpha}\le 2^u\le n .
+\end{equation}
+The common threshold in \S\ref{sec:count} gives at least $2^{2^{\kappa+1}+1-m}$ disjoint representations. Since $2^\kappa\ge m$ eventually, this proves~\eqref{eq:finite}. Finally $\kappa\sim\log n/\log\log n$, so taking two logarithms gives~\eqref{eq:double} for fixed $m,B$.
+\end{proof}
+
+\newpage
+\section{Varying the numerator}\label{sec:asymptotic}
+The threshold in~\eqref{eq:finite} depends on $m$. To allow $m$ to grow we use the size bound for $r$ in~\eqref{eq:aux}. A direct choice of indices via the prime number theorem will also be useful for separating the denominators from solutions at lower exponents.
+
+\begin{thm}\label{thm:uniform}
+For fixed $B\ge2$ the following holds uniformly for $N>0$ divisible by $B^n$. There exists $c_B$ such that $n\ge c_B m^{5.18}$ implies $K_{m,B}(N)\ge1$. Moreover, for every fixed $0<c<\log 2$, estimate~\eqref{eq:double} holds uniformly for
+\begin{equation}\label{eq:range}
+ 1\le m\le \exp\!\left(c\frac{\log n}{\log\log n}\right).
+\end{equation}
+\end{thm}
+
+\begin{proof}
+By the reduction in \S\ref{sec:divisor}, $b^{d+1}\mid P$ follows from $d+1+\log_2 m\le hn$. Taking $M=1$ and $s\ll_B m^{5.18}$ proves the first assertion by Lemma~\ref{lem:pack} with $k=r$.
+
+Under~\eqref{eq:range} we have $s=n^{o(1)}$ uniformly. Choose the largest product $M$ of consecutive odd primes starting at $3$ for which $sM\le hn/3$, and let $y$ be its largest prime. This ensures $b^{d+1}\mid P$ for large $n$. The prime number theorem gives
+\[
+ y\sim\log M\sim\log n,\qquad
+ \tau(M)=2^{\pi(y)-1}=\exp\!\left((\log 2+o(1))\frac{\log n}{\log\log n}\right).
+\]
+Indeed the next prime is asymptotic to $y$, so its logarithm is $o(\log M)$, and $\log(hn/(3s))\sim\log n$. For each $e\mid M$ with $e>y^2$, the integer $2e$ is squarefree and $2e/q>q$ for every prime divisor $q$. Thus at least $\tau(M)-y^2$ indices qualify. Both $y^2$ and $A\le m$ are $o(\tau(M))$. Proposition~\ref{prop:finite} gives~\eqref{eq:double}.
+\end{proof}
+
+\sect{Alternative via Bang--Zsigmondy}
+Kova\v c and Luca~\cite[(5)]{kl} obtain $\tau(2^k-1)\ge2^{\tau(k)-2}$ using primitive prime divisors. In our setting, for odd $M$, every $e\mid M$, $e>1$, supplies a prime of order $2e$ for $X$ by the primitive divisor theorem~\cite[Ch.~V, Theorem~1.1]{str}, apart from $X=2$, $e=3$. Use one such prime per index in Proposition~\ref{prop:finite}. For $N=B^n$ with odd $B$ and $m=4$, each subset can be multiplied by either $1$ or $r$ to meet the residue modulo four provided $r\equiv3\pmod4$, giving $2^{\tau(M)-1}$ choices in this case.
+
+\sect{What is checked in Lean}
+The development in \texttt{ErdosStraus.Powers} uses \texttt{Pack} for disjoint triples whose first denominator is coprime to $B$. Its \texttt{pack\_of\_divisors}, \texttt{Index.factor}, \texttt{subproducts\_one} and \texttt{pack\_of\_indices} check the finite construction. The theorem \texttt{index\_threshold\_multiples} gives a common threshold for all positive multiples, including the reduction of the numerator and the choice of an auxiliary prime by Dirichlet's theorem.
+
+The statements \texttt{grid\_threshold}, \texttt{high\_powers} and \texttt{superpolynomial} give the grid bound, existence for numerator four, and eventual growth beyond each fixed polynomial for pure powers. Lean uses the explicit Chebyshev bound $\alpha\pi(2^\alpha)\ge 2^\alpha$. The theorem \texttt{many\_at\_multiples} gives $2^{\max(0,2^\kappa+1-m)}$ triples with $\kappa$ defined by \texttt{subsetDimension}. Taking one additional prime in \texttt{reserve\_indices} yields~\eqref{eq:finite} in \texttt{uniform\_at\_multiples}.
+
+For pure powers, \texttt{simultaneous\_powers} proves Theorem~\ref{thm:simultaneous} for $R=1$, including the count~\eqref{eq:finite} and disjointness after removing the primes of $B$. The asymptotic conversion, quantitative uniformity in $m$, the fixed cofactor extension and the exclusions in \S\S\ref{sec:lower}--\ref{sec:disjoint} are paper arguments.
+
+\newpage
+\section{Disjointness across all large exponents}\label{sec:simultaneous}
+Write $w_{(B)}$ for the largest divisor of $w$ coprime to $B$. We next choose the families together, so that even their parts prime to $B$ separate different triples.
+
+\begin{thm}\label{thm:simultaneous}
+Fix $m,B$ and an arbitrary positive integer $R$. At $N=RB^n$ one can attain~\eqref{eq:finite} simultaneously for all sufficiently large $n$, with the threshold independent of $R$. The sets
+\[
+ \{x_{(B)},y_{(B)},z_{(B)}\}
+\]
+belonging to any two different triples in this entire collection are disjoint.
+\end{thm}
+\begin{proof}
+For large $n$ the integer $C=(m,RB^n)$ is constant since the exponents of all primes of $B$ in $m$ are bounded by $\log_2 m$. Hence $A$ is constant, $P$ grows by a factor $B$ at each step and $R'=P_{(B)}$ is fixed. For every possible pair $(A,P\bmod A)$ take two distinct primes as in Lemma~\ref{lem:aux} by Dirichlet's theorem, without requiring a size estimate. Fix $E_0$ so all these primes are less than $b^{E_0}$. At each exponent use a prime $r$ from its pair with $r\not\equiv R'\pmod{b^{E_0}}$. The finite list and $E_0$ can be chosen independently of $R$.
+
+Use one $d\ge E_0$ per exponent and divisors $k\equiv r\pmod{b^{E_0}}$ in~\eqref{eq:triple}. Put $c=(D+1)/k$. The parts prime to $B$ are $a,R'f,R'f$ and
+\[
+ Aa=P+k\equiv r,\qquad Af=Pc+D+1\equiv1\pmod{b^{E_0}}.
+\]
+This separates the first part from either of the others even across exponents. The values of $a$ are distinct because $P<Aa<2P$ by $k\le D+1<P$, and $k$ distinguishes them at fixed $n$.
+
+To recover a triple from $R'f$, divide by $R'$ and use
+\[
+ Af-1=D(Lc+1),\qquad Af-D-1=Pc .
+\]
+For any prime $q\mid B$ the first identity gives $v_q(Af-1)=d v_q(b)$ since $b\mid L$. In the second identity $q\nmid c$, so $v_q(Pc)=n v_q(B)+v_q(R)-v_q(C)$ recovers $n$. This determines $P$, then $c$ and $k$.
+
+To attain the exact count, use the $\kappa+1$ primes of \S\ref{sec:subsets}, enlarging $T$ for the list of prime pairs. By~\eqref{eq:reserve} the same $2^{\kappa+1}$ indices fit, and $d=sM\ge E_0$ eventually. In the proof of Proposition~\ref{prop:finite} choose subproducts congruent to one modulo $A b^{E_0}$. Multiplication by $r$ gives divisors with both prescribed residues. This gives at least
+\[
+ 2^{2^{\kappa+1}+1-A b^{E_0}}\ge 2^{2^\kappa}
+\]
+choices for large $n$, since $A\le m$ and $E_0$ is fixed.
+\end{proof}
+
+\sect{Example}
+For $4/13^n$ take $d=3$, $r=7$ and $k=7$ or $1099$. Both divide $13^3+1$ and are $7$ modulo $13$. For $n=4$ the two pairs $(a,f)$ are $(7142,2\,242\,588)$ and $(7415,14\,830)$. For $n=5$ they are $(92\,825,29\,147\,050)$ and $(93\,098,186\,196)$. The same two choices work together for every $n\ge4$.
+
+\newpage
+\section{Separation from lower exponents}\label{sec:lower}
+For the rest of the proof of Theorem~\ref{thm:main}, $m,B$ are fixed and $N=B^n$. In particular $C$ is supported on the primes dividing $B$. The parts prime to $B$ in~\eqref{eq:triple} are $a,f,f$. We retain the congruences of \S\ref{sec:simultaneous} with $R=R'=1$ while also excluding every representation at the lower exponents, including those outside our families.
+
+Consider a representation $x\le y\le z$ of $m/Q$, where $Q=B^j$ and $1\le j\le n/2$. The equation and ordering give
+\begin{equation}\label{eq:split}
+ W=mx-Q\in[1,2Q],\qquad y\le\frac{2Qx}{W},\qquad
+ U=Wy-Qx>0,\qquad Uz=Qxy.
+\end{equation}
+In particular $z_{(B)}\mid xy$, and every part prime to $B$ is at most
+\begin{equation}\label{eq:easy}
+ xy\le\frac{18Q^3}{m^2 W}.
+\end{equation}
+This already excludes any coincidence if $B^{n-3j}>18$, since $f\ge a>B^n/m$. To reach $2j\le n$, we will make $f$ very large and control the possible coincidences with $a$ by congruences.
+
+\begin{lem}\label{lem:collision}
+Use~\eqref{eq:triple} with $D=b^d$, $d\ge 2hn/3$ and $k\le B^{o(n)}$. For large $n$, no entry in~\eqref{eq:split} has part prime to $B$ equal to $f$. If one has part equal to $a$, then, after possibly exchanging $y,z$, we have
+\begin{align}
+ z=aS,\quad xy=aH,\quad &S\le18Q^4,\quad
+ J=mWHC\ll_{m,B} Q,\label{eq:parameters}\\
+ &\frac JQ\left(\frac{Q}{CS}-k\right)\in\Z ,\label{eq:congruence}
+\end{align}
+where $H,S$ are positive integers and every prime dividing $S$ divides $B$. The data $j,S,J,W$ determine $k$ uniquely.
+\end{lem}
+
+\begin{proof}
+We have $f=a(D+1)/k\ge B^{(5/3-o(1))n}/m$ while~\eqref{eq:easy} is $O(B^{3n/2})$. Also $x\le3Q/m<a$. If originally $y=aS$, the bound for $y$ gives $WS B^{n-2j}\le6$. Hence $W,S\le6$ and $Q\gg B^{n/2}$. Now
+\[
+ mU=(WS B^{n-2j}-1)Q^2-QW+WS Ck .
+\]
+The coefficient of $Q^2$ is a nonnegative integer. It cannot vanish since $Ck=o(Q)$ and $U>0$. Thus $U\gg Q^2/m$ and $z=Qxy/U\ll Q^2/m$. Exchanging $y,z$ preserves $Wxy\ll Q^3/m^2$ because $W\le6$. Redefine $U$ by~\eqref{eq:split} in this order.
+
+We now have $z=aS$ and $S\le18Q^4$ by the original ordering and~\eqref{eq:easy}. Since $(a,Q)=1$, we can write $xy=aH$. Then $U=QH/S$ and $J\ll_{m,B} Q^3/B^n\le Q$. Comparing $m^2Wxy$ in two ways gives
+\[
+ (Q+W)(Q^2+QW+mU)=mWH(B^n+Ck).
+\]
+Reduction modulo $Q$ gives $Q\mid mW(U-HCk)$, precisely~\eqref{eq:congruence}. Finally $J,W$ give $H$, then $j,S$ give $U$ and $Q$, and the identity determines $k$.
+\end{proof}
+
+\newpage
+\section{Keeping the full lower bound}\label{sec:full}
+We will choose a small initial divisor to control~\eqref{eq:congruence} at the primes of $B$. Additional divisors will preserve that control. Set
+\[
+ E=\left\lceil\exp(\sqrt{\log n})\right\rceil .
+\]
+Write $v_q(0)=+\infty$. As in \S\ref{sec:simultaneous}, both selections use subproducts congruent to one modulo $A b^{E_0}$. The argument of Proposition~\ref{prop:finite} applies with this fixed modulus.
+
+\sect{An initial choice}
+Let $M_1$ be the largest odd primorial with $sM_1\le E^{1/2}$. As in \S\ref{sec:asymptotic}, take all divisors $e\mid M_1$ exceeding the square of its largest prime factor. From their $F_e$ form subproducts $u\equiv1\pmod{A b^{E_0}}$. The number $N_1$ of choices satisfies
+\[
+ \log\log N_1\gg\frac{\sqrt{\log n}}{\log\log n},
+\]
+by the same prime number theorem calculation, since $s$ is bounded. This makes $N_1$ larger than every fixed power of $n$. Also $ru\mid b^{sM_1}+1$, hence $ru<2^E$ for large $n$.
+
+For all $j,S$ as in~\eqref{eq:parameters} there are only $O_B(n^{1+\omega(B)})$ possibilities, since each exponent in $S$ is $O_B(n)$. For each such pair and each prime $q\mid B$, at most one value $ru$ satisfies $v_q(Q/(CS)-ru)\ge E$, since two would differ by a multiple of $q^E$. Choose one $u$ avoiding all these conditions.
+
+\sect{Further factors}
+Choose $g$ with $E\le3^{g-1}<3E$. Let $M_0$ be the product of the first $\kappa+2$ primes at least five. The largest is asymptotic to $\kappa\log\kappa\sim(\log2)u_0$ by the prime number theorem, where $u_0=\lfloor\log_2 n\rfloor$ and $\alpha=1+\lfloor\log_2u_0\rfloor$. As $u_0<2^\alpha$, we obtain $M_0\le(0.9)^{\kappa+2}2^{(\kappa+2)\alpha}\le n/(s E^3)$ for large $n$, since $\sqrt{\log n}=o(\kappa)$. Take the indices
+\[
+ e=3^g t,\qquad 1<t\mid M_0 .
+\]
+They exceed $M_1$ and meet Lemma~\ref{lem:order}. The part of $2e$ prime to $3$ is $2t$, and for each other prime factor it is at least $3^g$, larger than the greatest prime in $M_0$ by the prime number theorem. Also
+\[
+ F_e=\Phi_{6t}(X^{3^{g-1}})\equiv1\pmod{b^E},
+\]
+since the constant coefficient is one. Form subproducts $v\equiv1\pmod{A b^{E_0}}$. There are at least $2^{\tau(M_0)-A b^{E_0}}$ choices. Here $\tau(M_0)=4\cdot2^\kappa$.
+
+The integer $sM_1 3^g M_0\ll n/E^{3/2}$ has an odd multiple $d$ in $[2hn/3,3hn/4]$. Both sets of indices divide the odd number $d/s$. Their factors are mutually coprime and prime to $r$. Consequently $k=ruv\mid b^d+1$, $k\equiv-P\pmod A$, and $k\le b^{sM_1 3^g M_0}+1=B^{o(n)}$. Also $b^{d+1}\mid P$ for large $n$.
+
+\sect{Counting coincidences}
+Since $v\equiv1\pmod{b^E}$, the choice of $u$ ensures that for every prime $q\mid B$, a coincidence in~\eqref{eq:congruence} would imply
+\[
+ v_q(Q)-v_q(J)\le v_q\left(\frac{Q}{CS}-k\right)<E .
+\]
+Thus $Q/(Q,J)\le B^E$. Write $J=T l$ with $T=(Q,J)$. Then $T\mid Q$ and $l\ll_{m,B} B^E$ by~\eqref{eq:parameters}. For each $J$ there are at most $\tau(J)\le\tau(Q)l$ choices for $W\mid J$. As $\tau(Q)\ll_B n^{\omega(B)}$, Lemma~\ref{lem:collision} excludes at most $\exp(O_{m,B}(E))$ values of $k$. As $E=o(2^\kappa)$, at least $2^{2^\kappa}$ choices remain. Since $k\equiv r\pmod{b^{E_0}}$, the recovery argument in \S\ref{sec:simultaneous} completes the proof of Theorem~\ref{thm:main}.\hfill$\square$
+
+\newpage
+\sect{A slightly longer range}
+For fixed $0<c<\log2$ one may exclude all $2j\le n+F$, where $F=\exp(c\log n/\log\log n)$. Use this range also when choosing $u$. Put $G=B^{\max(0,2j-n)}$. In the exchange in Lemma~\ref{lem:collision}, $WS\le6G$ and $Q\gg B^{n/2}$. Since $SCk=o(Q)$, the coefficient $WS B^{n-2j}-1$ is positive, hence at least $1/G$. As $G=B^{o(n)}$, this gives $U\gg Q^2/(mG)$ and $z\ll GQ^2/(mW)$. Thus after the exchange $Wxy\ll GQ^3/m^2$, so $J\ll_{m,B}G^2 Q$. The bound on $f$ still excludes coincidences by size. Replacing the bound on $l$ by $O_{m,B}(G^2 B^E)$ gives at most $\exp(O_{m,B}(E+F))$ losses, negligible since $F=o(\tau(M_0))$.
+
+\section{From a prime square to the prime}\label{sec:square}
+For $n=2$, the estimate of \S\ref{sec:lower} gives no comparison with exponent one. We now consider this pair of exponents for numerator four. Let $p\equiv1\pmod4$ be prime, write $\chi$ for its quadratic character, and let $\ell=\ell(p)$ be the least positive integer with $\chi(\ell)=-1$. We use the elementary signs for an individual denominator from~\cite[\S2]{coord} and include the details.
+
+\begin{lem}\label{lem:bound}
+In any representation of $4/p$, all parts prime to $p$ are less than $p^2/4$, with at most one exception. The exception must be the multiplier $T$ in a triple $x,y,pT$ with $p\nmid xyT$. Then
+\begin{equation}\label{eq:TV}
+ 4T-1=pV,\qquad V\in\Z_{>0},\qquad 3V\le1+p^2/\ell .
+\end{equation}
+\end{lem}
+\begin{proof}
+At least one denominator is a multiple of $p$, and three such denominators would give a sum at most $3/p$. In both cases below $p\nmid x$ and $q=4x-p$ is positive and congruent to $3$ modulo four. Symbols with composite odd denominator are Jacobi symbols.
+
+\sect{One multiple}
+Write the triple as $x,y,pT$ with $p\nmid xy$ and $x\le y$. Then
+\[
+ L=4xy-p(x+y)>0,\qquad LT=xy,\qquad L(4T-1)=p(x+y).
+\]
+Thus $p\nmid LT$, $V=(4T-1)/p$ is an integer with $V\equiv3\pmod4$, and $LV=x+y$. From $qxy=xL+px^2$ we obtain $L\mid x^2$. Also $qV=1+4x^2/L$. For each odd prime $t\mid x$, reciprocity gives
+\[
+ \leg tq=\leg{-q}t=\leg pt=\leg tp .
+\]
+For $2\mid x$ the analogous equality holds since $q\equiv-p\pmod8$. Consequently $\chi(L)=(L/q)=-1$ by $4L\equiv-p^2\pmod q$. In particular $L\ge\ell$.
+
+Since $1/x+1/y=V/T$, we have $x\le2T/V=p/2+1/(2V)$ and hence $x<p/2$ by integrality. Now $q,V\ge3$ give~\eqref{eq:TV} and
+\[
+ y=x\frac{pV+1}{qV-1}\le x\frac{p+1/3}{3-1/3}<p^2/4 .
+\]
+
+\sect{Two multiples}
+Write $x,pj,pk$ with $j\le k$. We have $qjk=x(j+k)$ and $j\le2x/q$, so $q\le2x$ and $x<p/2$. Then $j<p$, and reduction of the identity modulo $p$ shows $p\nmid k$. Put
+\[
+ D=qj-x=(4j-1)x-pj>0,\qquad Dk=xj.
+\]
+Thus $D\mid qj^2$ and $(D,q)=(x,q)=1$, so $D\mid j^2$. Each odd prime $t\mid j$ has $(t/(4j-1))=1$ by reciprocity, and for $2\mid j$ use $4j-1\equiv7\pmod8$. Since $4j-1\mid p+4D$, reciprocity gives $\chi(4j-1)=(-4D/(4j-1))=-1$. Now $qD\equiv4(4j-1)x^2\pmod p$, so $qD\ge\ell$ and $k=xj/D\le2x^2/(qD)<p^2/(2\ell)\le p^2/4$.
+\end{proof}
+
+\newpage
+\section{An infinite family at exponent two}\label{sec:progression}
+Bello-Hern\'andez, Benito and Fern\'andez~\cite[Remark~4]{bbf} single out the parameters $(n,a,b)=(p^2,p,v)$ of their general identity. Ashfaque~\cite[Theorem~2.2]{ash} gives the sufficient prime-divisor condition $r\mid pv+1$, $4v\mid p^2+r$. Gropp~\cite[Theorem~2.1 and Proposition~3.1]{gropp} classifies this case and gives exactly the reconstruction below in the branch $k=d$, taking their $b=v$, $d=r$. Here we ask whether any of the resulting entries can come from the prime after changing its $p$-adic valuation.
+
+\begin{thm}\label{thm:square}
+Let $r\equiv3\pmod4$ and $p\equiv1\pmod4$ be primes with $p>10r$. Define
+\begin{equation}\label{eq:square}
+ a=\frac{p^2+r}{4},\qquad v\mid a,\quad v>0,\quad r\mid pv+1,\qquad
+ b=\frac{pa+a/v}{r},\qquad c=vb .
+\end{equation}
+Then $(a,pb,p^2c)$ represents $4/p^2$. If $r=\ell(p)$ or $v>r$, none of $a,b,c$ is the part prime to $p$ of any entry in any representation of $4/p$.
+\end{thm}
+\begin{proof}
+We have $b=(a/v)(pv+1)/r\in\Z$, with $c\ge b> a>p^2/4$. The last two unit fractions sum to $r/(p^2a)$. Also $4a\equiv r$, $4b\equiv v^{-1}$ and $4c\equiv1\pmod p$, so the three parts prime to $p$ are $a,b,c$.
+
+By Lemma~\ref{lem:bound} only $T$ in~\eqref{eq:TV} could agree with one of them. The congruence $4T\equiv1\pmod p$ excludes $a$. Equality $T=b$ requires $v\equiv1\pmod p$. Then $4a/v\equiv r\pmod p$ and $4\mid 4a/v$. Since $r$ is odd, $4a/v\ge p+r$, so
+\[
+ v\le\frac{p^2+r}{p+r}<p .
+\]
+This forces $v=1$ and $b=c$. Finally, if $T=c$, then
+\[
+ V=\frac{4c-1}{p}=\frac{p^2v+p+rv}{r}.
+\]
+This violates $3V\le1+p^2/\ell$ both when $r=\ell$ and when $v>r$.
+\end{proof}
+
+\begin{cor}\label{cor:many}
+Fix an integer $H\ge1$. For infinitely many primes $p\equiv1\pmod{4H}$, the fraction $4/p$ has a representation and $4/p^2$ has at least $\exp(c_H\log p/\log\log p)$ different representations as in Theorem~\ref{thm:square}, for a constant $c_H>0$. These representations at the square share their first entry.
+\end{cor}
+\begin{proof}
+Fix a prime $r>4H$ congruent to $3$ modulo four. Require $p\equiv1\pmod{8H}$ and $p\equiv1$ modulo every odd prime below $r$, but $p\equiv-1\pmod r$. Reciprocity gives $\ell(p)=r$. With $j=(r+1)/4$ and $u=j(p+1)/r$, the triple $(u,pj,pu)$ represents $4/p$.
+
+Take the first $t$ primes $l\equiv1\pmod{4r}$ and additionally require $p^2\equiv-r\pmod l$ for each of them. This is possible since $(-r/l)=(l/r)=1$. Choose one root at each prime and take the least prime $p$ in the resulting reduced class. The product of the $t$ primes divides $a$, so $p$ tends to infinity. Each of their $2^t$ subproducts qualifies as $v$ in~\eqref{eq:square}, and $b$ decreases strictly with $v$. By the prime number theorem in the fixed progression and Linnik's theorem~\cite{xy}, $\log p\ll_H t\log t$. This gives the claim.
+\end{proof}
+
+\sect{Example}
+For $p=4201\equiv1\pmod{840}$ take $r=11=\ell(p)$ and $v=1$. The prime has the triple $(1146,12603,4\,814\,346)$. At its square take $a=4\,412\,103$ and $b=c=1\,685\,423\,346$. Neither $a$ nor $b$ can occur at the prime even after a change of $p$-adic valuation.
+
+\newpage
+\section{Disjoint families at exponent two}\label{sec:disjoint}
+We now fix $v=2$ in~\eqref{eq:square}, vary the first denominator and allow composite divisors.
+
+\begin{thm}\label{thm:disjoint}
+For every fixed integer $H\ge1$ there are infinitely many primes $p\equiv1\pmod{4H}$ for which $4/p$ has a representation and $4/p^2$ has at least
+\[
+ \exp\!\left(\left(\frac{5\log 2}{12}-o(1)\right)\frac{\log p}{\log\log p}\right)
+\]
+representations with all parts prime to $p$ pairwise distinct, including within triples. None is the part prime to $p$ of an entry in any representation of $4/p$.
+\end{thm}
+
+\begin{proof}
+Fix distinct primes $r_0,r>4H$ with $r_0\equiv3\pmod4$ and $r\equiv7\pmod8$. Choose a prime $h>\max(100r,r_0)$. Let $P$ be the product of the first $t$ primes exceeding $h$ that are $1$ modulo eight. Take the least prime $p$ satisfying
+\[
+ p\equiv1\pmod{8H},\qquad p\equiv-1\pmod{r_0},\qquad 2p+1\equiv0\pmod{hrP}.
+\]
+These conditions specify a reduced class modulo $Q=8H r_0 h rP$. Since $2p+1\ge hrP$, the primes tend to infinity. The construction in Corollary~\ref{cor:many} with $r_0$ gives a representation at $p$.
+
+For each $d\mid P$ with $d\le\sqrt P$ put $k=rd$. By complementary pairing there are $2^{t-1}$ such choices for $t\ge1$. We have $k\equiv7\pmod8$ and $k^2\le r^2 P<(2p+1)/100$, so $1<k<\sqrt p/4$. Put
+\[
+ a=\frac{p^2+k}{4},\qquad b=\frac{a(2p+1)}{2k},\qquad c=2b .
+\]
+Here $a$ is even and $k\mid2p+1$. In Gropp's reconstruction~\cite[Proposition~3.1]{gropp} take their $(b,d)=(2,k)$. The last two fractions of $(a,pb,p^2c)$ sum to $k/(p^2 a)$, giving a representation of $4/p^2$. Modulo $p$,
+\[
+ 4a\equiv k,\qquad 4b\equiv 2^{-1},\qquad 4c\equiv1 .
+\]
+These residues separate the three columns since $k<(p+1)/2$. Also $a$ increases strictly with $k$ and $b,c$ decrease strictly. Thus the parts $a,b,c$ are pairwise distinct over the whole family.
+
+All three exceed $p^2/4$. By Lemma~\ref{lem:bound} and $4T\equiv1\pmod p$, the only possible coincidence at $p$ is $T=c$. In that case the one-multiple identities in the lemma give
+\[
+ V=\frac{2p^2+p+2k}{k},\qquad qL=\frac{4x^2}{V-1/q}<k,
+\]
+using $x<p/2$ and $V>2p^2/k$. Reducing $qLV=L+4x^2$ modulo $p$, with $V\equiv2$ and $4x\equiv q$, gives
+\[
+ q^2\equiv4L(2q-1)\pmod p .
+\]
+This is impossible by parity since $q^2<k^2<p$ and $4L(2q-1)<8k<p$.
+
+Finally $\log Q\sim t\log t$ and the largest prime factor of $Q$ is $O_H(t\log t)$ by the prime number theorem modulo eight. Following Elsholtz and Planitzer~\cite[proof of Theorem~4 and Remark~4]{ep}, apply Chang's smooth modulus bound~\cite[Corollary~11]{chang} to get $p\le Q^{12/5+o(1)}$. Since $2p+1\ge hrP$, we have $\log\log p\sim\log t$, and $2^{t-1}$ gives the claimed count.
+\end{proof}
+
+\newpage
+\section{Context and scope}\label{sec:context}
+Sierpi\'nski proposed the three-term problem for numerator five. Schinzel conjectured that for each fixed numerator $m\ge4$ all sufficiently large denominators work. Pomerance and Weingartner~\cite[Theorem~1.1]{pw} show that for every $\varepsilon>0$ and every sufficiently large $m$ there are exceptions with denominator greater than $\exp(m^{1/3-\varepsilon})$. Theorem~\ref{thm:uniform} treats denominators divisible by a high power of a fixed base and bounds the required exponent.
+
+For numerator four, Elsholtz and Tao~\cite[Theorem~1.8]{et} give lower bounds on an infinite sequence and on sets of density one among integers and among primes. A sequence of powers of one base has density zero. For fixed exponent $n\ge2$ and almost all primes $p$, see~\cite[Theorem~1]{descent} for disjoint families at $p^n$ avoiding all lower exponents.
+
+For $4/N$, Type~I and Type~II require each entry to be coprime to $N$ or divisible by $N$. They suffice at primes~\cite[Propositions~1--4]{br}. At odd squares the obstruction of Schinzel and Yamamoto excludes both types~\cite[Proposition~1.6]{et}, \cite[Ch.~30]{mo}. See Bright and Loughran~\cite[Theorem~1.2 and Corollary~1.4]{bl} for local restrictions. At $N=p^{2j}$ for odd primes $p$ the intermediate valuation in~\eqref{eq:triple} puts our triples outside both types.
+
+\sect{Scope}
+This AI-assisted draft makes no priority claim. Section~\ref{sec:asymptotic} lists the Lean results.
+
+\begingroup\small\linespread{1.01}\selectfont\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{ash} J. M. Ashfaque. \href{https://www.researchgate.net/publication/410767440}{\emph{On the prime square obstruction in the Erd\H{o}s--Straus conjecture: a divisor-parametric reduction for $p\equiv1\pmod4$.}} Preprint, 24 July 2026.
+\bibitem{bbf} M. Bello-Hern\'andez, M. Benito and E. Fern\'andez. \href{https://arxiv.org/pdf/2606.10922}{\emph{A divisor parametrization for the Erd\H{o}s--Straus conjecture.}} Preprint, arXiv:2606.10922 (2026).
+\bibitem{br} K. Bradford. \href{https://arxiv.org/abs/2403.16047}{\emph{Elemental patterns from the Erd\H{o}s Straus conjecture.}} Preprint, arXiv:2403.16047 (2024).
+\bibitem{bl} M. Bright and D. Loughran. \href{https://doi.org/10.1112/blms.12374}{\emph{Brauer--Manin obstruction for Erd\H{o}s--Straus surfaces.}} Bull. Lond. Math. Soc. \textbf{52} (2020), 746--761.
+\bibitem{chang} M.-C. Chang. \href{https://arxiv.org/pdf/1201.0299\#page=4}{\emph{Short character sums for composite moduli.}} arXiv:1201.0299v2 (2014).
+\bibitem{ep} C. Elsholtz and S. Planitzer. \href{https://arxiv.org/pdf/1805.02945\#page=18}{\emph{The number of solutions of the Erd\H{o}s--Straus equation and sums of $k$ unit fractions.}} Proc. Roy. Soc. Edinburgh Sect. A \textbf{150} (2020), 1401--1427.
+\bibitem{et} C. Elsholtz and T. Tao. \href{https://arxiv.org/abs/1107.1010v6}{\emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.}} J. Aust. Math. Soc. \textbf{94} (2013), 50--105.
+\bibitem{gropp} Gropp. \href{https://doi.org/10.5281/zenodo.22103439}{\emph{Exact two-branch classification in a prime-square divisor-parametric slice.}} Zenodo preprint, 27 August 2026.
+\bibitem{kl} V. Kova\v c and F. Luca. \href{https://arxiv.org/pdf/2506.04883\#page=4}{\emph{On the number of divisors of Mersenne numbers.}} arXiv:2506.04883v4 (2026).
+\bibitem{mo} L. J. Mordell. \emph{Diophantine Equations.} Pure and Applied Mathematics, vol.~30, Academic Press, 1969.
+\bibitem{pw} C. Pomerance and A. Weingartner. \href{https://arxiv.org/abs/2511.16817v2}{\emph{Exceptions to the Erd\H{o}s--Straus--Schinzel conjecture.}} Preprint, arXiv:2511.16817v2 (2026).
+\bibitem{str} M. Streng. \href{https://pub.math.leidenuniv.nl/~strengtc/mthesis.pdf\#page=47}{\emph{Elliptic divisibility sequences with complex multiplication.}} Master's thesis, Universiteit Utrecht, 2006.
+\bibitem{xy} T. Xylouris. \href{https://doi.org/10.4064/aa150-1-4}{\emph{On the least prime in an arithmetic progression and estimates for the zeros of Dirichlet $L$-functions.}} Acta Arith. \textbf{150} (2011), 65--91.
+\bibitem{coord} \emph{Prescribing one denominator in the Erd\H{o}s--Straus equation.} Companion working draft, 15 December 2026.
+\bibitem{descent} \emph{Denominators at prime powers in the Erd\H{o}s--Straus equation.} Companion working draft, 15 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

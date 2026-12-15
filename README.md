@@ -22,6 +22,14 @@ We can also prescribe a long delay. For every T with 4T−1 prime and greater th
 
 For a prime p ≡ 1 modulo 4, consider the increasing solutions where exactly one denominator is divisible by p. A [separate Lean proof](ErdosStraus/ProductTriple.lean) gives each such solution a unique positive integer d. It also recovers the solution uniquely from an admissible d. This makes it possible to count such solutions without double counting different choices of the first denominator.
 
+## Constructions and two ways a search can fail
+
+[Powers of a fixed base](research/powers.md) give a positive result. Fix any B ≥ 2 and m ≥ 1. For every sufficiently large n, every positive multiple N of Bⁿ has more than any prescribed fixed power of n in strictly increasing representations of m/N, with all denominators different. The threshold depends on the base, numerator and chosen power. This leaves the first exponent for a general prime unresolved.
+
+[Polynomial formulas](research/coordinates.md) face a concrete limit at p = 139,819,681. Lean proves that no denominator of any solution is the value of an integer polynomial in p divided by E, when 1 ≤ E ≤ 11 and the first three coefficients have absolute value at most 11. Higher coefficients are unrestricted.
+
+[Exchanging two denominators](research/exchanges.md) can also fail forever. At p = 29,743,561 there is a solution, but keeping one entry at each move from the three scaled representations of 1 reaches only 65 triples for 1/p. None has all entries divisible by four. Lean verifies the entire component.
+
 ## An elementary square-root bound in Lean
 
 [Paper](output/pdf/differences.pdf) · [Plain-language guide](research/pointwise.md) · [Lean theorems](Certificates/Pointwise.lean) · [Exact search](pointwise.py)
@@ -30,9 +38,11 @@ Let F(m,n) count sorted triples representing m/n, allowing repeated denominators
 
 [The remaining question](ErdosStraus/PointwiseExistence.lean) is whether 1/p always has a triple whose denominators are all divisible by 4. The count may still be zero for that particular numerator. [Hu's preprint](https://hexagonmath.org/pdf/2612.02171#page=2) reports a stronger geometric upper bound. We use the elementary scaling identity and make no priority claim.
 
+[Listing solutions in order](research/pointwise.md#how-listing-solutions-can-reveal-prime-factors) also encodes prime factorization. Lean proves that, for any odd N > 1, the first row for 4/N or 4/(3N) reveals the least prime factor of N. The [listing paper](output/pdf/listing.pdf) separates the time between outputs from the total time to enumerate them.
+
 ## How many solutions, and what can the sieve prove?
 
-[Guide to the five drafts and Lean checks](research/prime-counts.md) · [Build and replay](article/README.md#rebuild)
+[Guide to the drafts and Lean checks](research/prime-counts.md) · [Build and replay](article/README.md#rebuild)
 
 Our [prime-counting draft](output/pdf/typical-primes.pdf) gives at least a constant times (log p)³ solutions of each type with every denominator distinct, for almost all primes. The [short-window argument](output/pdf/short-windows.pdf) treats primes where both searches have already missed through a growing cutoff. A [separate proposed proof](output/pdf/type-I-mean.pdf) removes the extra log log X in the Type I mean bound of [Elsholtz and Tao](https://arxiv.org/pdf/1107.1010v6#page=5). For composite inputs, [seven allocations of prime factors](output/pdf/allocations.pdf) give an elementary lower bound of order X (log X)⁹ for the total count through X.
 

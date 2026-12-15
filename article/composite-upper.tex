@@ -1,0 +1,821 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Counting triples of unit fractions by the denominator of their sum},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, divisor bounds, Diophantine approximation},pdfsubject={Counting representations and distinct numerators, with an enumeration algorithm}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Counting triples of unit fractions\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Average bounds\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\Err}{\mathcal E_X}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.085}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Counting triples of unit fractions by the\\
+denominator of their sum\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} At most $X^{5/4+o(1)}$ triples of positive unit fractions have a sum with reduced denominator at most $X$. We give an elementary proof and a deterministic algorithm that lists the triples in the same time bound. Two counts use primitive pairs in planar lattices. For a third, we approximate the slope of a narrow strip by a rational number. A coordinate across the strip determines the remaining parameters up to a divisor bound. A separate construction, recoverable from the fraction alone, gives $\gg X(\log X)^{10}$ distinct reduced fractions. For almost all primes $p$ we obtain $\gg(\log p)^4$ numerators at denominator $p$ with no repeated denominator among the representing unit fractions.
+\end{quotation}
+
+\section{Results}
+For positive integers $m,n$ let $f_3(m,n)$ count the solutions of
+\begin{equation}\label{eq:problem}
+ \frac mn=\frac1x+\frac1y+\frac1z,\qquad 1\le x\le y\le z,\qquad x,y,z\in\mathbb Z.
+\end{equation}
+Equal denominators are allowed. Define $F_3(n)=\sum_{m=1}^{3n} f_3(m,n)$, with no coprimality restriction. Throughout, $X\ge 2$ and $\eps>0$.
+
+\begin{thm}\label{thm:main}
+We have
+\begin{align}
+ \sum_{n\le X} F_3(n)&\ll_\eps X^{5/4+\eps},\label{eq:all}\\
+ \sum_{n\le X} f_3(m,n)&\ll_\eps X^{5/4+\eps}m^{-3/4}\qquad (1\le m\le3X).\label{eq:fixed}
+\end{align}
+In each bound $X^\eps$ may be replaced by $\exp(O(\log(2X)/\log\log(3X)))$.
+\end{thm}
+
+The count in~\eqref{eq:all} includes every triple in the abstract, since we can take $m/n$ in lowest terms. It also counts each multiple of that numerator and denominator with $n\le X$. In particular, taking $m=4$ bounds the number of solutions of the Erd\H{o}s--Straus equation over all $n\le X$. Allowing every ordering costs a factor of at most six.
+
+\begin{cor}\label{cor:alg}
+For integer $X$, all $(m,n,x,y,z)$ in~\eqref{eq:all} can be listed deterministically in time $X^{5/4+o(1)}$. For a prescribed $1\le m\le3X$, listing just the solutions in~\eqref{eq:fixed} takes deterministic time $X^{5/4+o(1)}m^{-3/4}$.
+\end{cor}
+
+\sect{Counting distinct numerators}
+Theorem~\ref{thm:lower} gives lower bounds in the aggregate and for typical denominators. For primes, Theorem~\ref{thm:weight} gives disjoint representations across numerators. Theorem~\ref{thm:poisson} gives a joint Poisson law for two families even after earlier searches fail.
+
+\sect{A stronger upper estimate in a recent preprint}
+Hu~\cite[Theorem~1.1]{hu} states $F_3(n)\ll_\eps n^\eps$ as part of a theorem for every fixed number of summands, using the truncated Vojta inequality of~\cite{vojta}. This would give $X^{1+o(1)}$ in~\eqref{eq:all}. We have not independently verified the geometric argument. The proof of Theorem~\ref{thm:main} is elementary.
+
+\medskip\noindent{\small\color{muted}Working draft prepared with AI assistance. The estimates and the running time are paper proofs.\par}
+
+\newpage
+\section{Parameters of a representation}\label{sec:parameters}
+Write $m/n=k/N$ in lowest terms. We combine the divisor patterns of Elsholtz and Planitzer~\cite[\S\S\mbox{4--5}]{ep} with the seven nonempty subsets of three denominators, as in the companion lower bound~\cite{alloc}. For each prime power $p^i\mid N$ with $i\ge1$, record the subset of positions $x,y,z$ whose denominators are divisible by $p^i$. This subset is nonempty since $N\mid\operatorname{lcm}(x,y,z)$. Put one factor $p$ for this level in the corresponding column.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Factor & $D$ & $A$ & $L$ & $S$ & $B$ & $C$ & $G$\\
+\midrule
+Subset & $x,y,z$ & $x,z$ & $x,y$ & $x$ & $y$ & $z$ & $y,z$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Then $N=DAL S B C G$. The subsets for a given prime are nested, so factors with incomparable subsets are coprime. Comparable subsets may share primes. With $(u,v)$ denoting the greatest common divisor, put
+\[
+ X_0=\frac{x}{(N,x)},\qquad Y_0=\frac{y}{(N,y)},\qquad Z_0=\frac{z}{(N,z)}.
+\]
+For example, $(N,x)=DALS$. Multiplying~\eqref{eq:problem} by $N$ gives
+\[
+ k=\frac{BCG}{X_0}+\frac{ASC}{Y_0}+\frac{LSB}{Z_0},
+\]
+where each summand is in lowest terms. At every prime the maximum valuation among $X_0,Y_0,Z_0$ occurs at least twice. Otherwise multiplication by their least common multiple leaves exactly one summand nonzero modulo that prime, with the left side zero.
+
+Remove $H=(X_0,Y_0,Z_0)$. The three remaining valuations at each prime are a permutation of $(j,j,0)$ for some $j\ge0$. Thus there are unique pairwise coprime $a,t,v$ with
+\[
+ X_0=Hat,\qquad Y_0=Hav,\qquad Z_0=Htv .
+\]
+The equation and the unit conditions become
+\begin{align}
+ kHatv&=BCGv+ASCt+LSBa,\label{eq:master}\\
+ (Hat,BCG)&=(Hav,ASC)=(Htv,LSB)=1.\label{eq:units}
+\end{align}
+All the original denominators are recovered by multiplying the residual denominators by the respective gcds. Their ordering gives
+\begin{equation}\label{eq:order}
+ BCGv\ge ASCt\ge LSBa,\qquad BCG<kHat\le3BCG.
+\end{equation}
+
+\sect{Sizes and divisor counts}
+We have $k\le3N$, $x\le3N/k$, $y\le 2Nx$ and $z\le Nxy$ by subtracting $1/x$ and then $1/y$, since the successive positive remainders are at least $1/(Nx)$ and $1/(Nxy)$. Every variable above has size $X^{O(1)}$. Write $\Err$ for a factor $\exp(O(\log(2X)/\log\log(3X)))$ that may change at each occurrence. It absorbs fixed powers of logarithms and of divisor counts at positive arguments of size $X^{O(1)}$. Indeed the primes up to $\sqrt{\log X}$ contribute at most $(1+O(\log X))^{\sqrt{\log X}}$ to the divisor count. Larger primes occur with total multiplicity $O(\log X/\log\log X)$ for large $X$, and each occurrence costs at most two.
+
+\newpage
+\section{Three counts in a block}\label{sec:blocks}
+Introduce three positive integers
+\begin{equation}\label{eq:indices}
+ w=\frac{kHat-BCG}{S},\qquad e=\frac{kHav-ASC}{B},\qquad
+ f=\frac{kHtv-LSB}{C}.
+\end{equation}
+For the first, multiply the numerator by $v$ and use~\eqref{eq:master} and $(v,S)=1$. For the others use $(t,B)=(a,C)=1$ in the same way. We obtain
+\begin{align}
+ wv&=ACt+LBa, & et&=CGv+LSa, & fa&=BGv+ASt.\label{eq:linear}
+\end{align}
+Multiplying the last two expressions for $e,f$ in~\eqref{eq:indices} and substituting~\eqref{eq:master} gives
+\begin{equation}\label{eq:ef}
+ ef=kHGv^2+AL S^2.
+\end{equation}
+
+Fix $k$ and a dyadic interval $R\le N<2R$. Split the seven factors of $N$, the four variables $H,a,t,v$ and $w$ into intervals of the form $[U,2U)$ with $U$ a power of two. Write $\langle u\rangle$ for the left endpoint attached to $u$ and extend the brackets multiplicatively to products and quotients, leaving $k$ unchanged. Let $W=\langle w\rangle$. By~\eqref{eq:order} and~\eqref{eq:linear}, a nonempty block satisfies
+\begin{equation}\label{eq:scales}
+ \langle DALSBCG\rangle\asymp R,\quad
+ \langle kHat\rangle\asymp\langle BCG\rangle,\quad
+ W\langle v\rangle\asymp\langle ACt\rangle .
+\end{equation}
+We will bound the number of solutions in the block by $\Err R(1/k+P_i)$ for each of
+\begin{equation}\label{eq:loss}
+ P_1=\left\langle\frac{Hv}{BC}\right\rangle,\qquad
+ P_2=\left\langle\frac{BC}{kHS}\right\rangle,\qquad
+ P_3=\frac1k\left(W\left\langle\frac{kHa}{C}\right\rangle\right)^{1/2}.
+\end{equation}
+
+\sect{Primitive pairs}
+For fixed $\alpha$ modulo $M$, there are $O(1+UV/M)$ coprime positive pairs $u<2U$, $v<2V$ with $u\equiv\alpha v\pmod M$. Indeed the integers $uv'-u'v$ are nonzero multiples of $M$ for distinct pairs. Order the vectors $(u/U,v/V)$ in the first quadrant by angle. Their lengths are at most $2\sqrt{2}$, so the sine of the angle between successive vectors is at least $M/(8UV)$ by the determinant. The sum of the angles is at most $\pi/2$.
+
+\sect{First count}
+Fix $D,A,L,S,H,G,v$. Factoring~\eqref{eq:ef} leaves at most $\Err$ choices for $e,f$. Now
+\[
+ Be+ASC\equiv0\pmod{kHv}.
+\]
+Here $AS$ is a unit by~\eqref{eq:units} and $(k,N)=1$, and $(B,C)=1$ by their subsets. The primitive pair estimate gives $O(1+\langle BC/(kHv)\rangle)$ choices. The last two identities in~\eqref{eq:indices} recover $a,t$. Including the fixed variables costs at most
+\[
+ \Err\langle DALSHGv\rangle\left(1+\left\langle\frac{BC}{kHv}\right\rangle\right)
+ \ll \Err R(P_1+1/k).
+\]
+
+\sect{An example}
+Consider $4/265=1/72+1/830+1/1{,}583{,}640$. The only nontrivial factors of $N$ are $C=53$ and $G=5$. The residual denominators give $(H,a,t,v)=(2,1,36,83)$, and~\eqref{eq:indices} gives $(w,e,f)=(23,611,451)$. Using the dyadic left endpoints as in~\eqref{eq:loss} gives $(P_1,P_2,P_3)=(4,4,1/2)$. We return to this example at the end of Section~\ref{sec:third}.
+
+\newpage
+\sect{Second count}
+Fix $D,A,C,t,L,B,a$. Factor $ACt+LBa$ to get $w,v$ by~\eqref{eq:linear}. Now
+\[
+ Sw\equiv kHat\pmod{BC}.
+\]
+The coefficient $kat$ of $H$ is a unit by~\eqref{eq:units} and $(k,N)=1$. Also $(H,S)=1$ by~\eqref{eq:units}. Each primitive pair $(H,S)$ determines $G$ from~\eqref{eq:indices}. This gives the bound
+\[
+ \Err\langle DACtLBa\rangle\left(1+\left\langle\frac{HS}{BC}\right\rangle\right)
+ \ll \Err R(P_2+1/k),
+\]
+since $\langle DALS kHat\rangle\asymp R$ by~\eqref{eq:scales}.
+
+\section{A narrow strip and a quadratic congruence}\label{sec:third}
+Write $Y=\langle C/(kHa)\rangle$, so $P_3=k^{-1}\sqrt{W/Y}$. If $WY\le1$, then $W/k\le P_3$. Fix $D,A,L,S,w$ and count $BCG$ first as a single integer congruent to $-Sw$ modulo $k$. By~\eqref{eq:scales}, $\langle BCG\rangle\gg k$, so there are $O(\langle BCG\rangle/k)$ choices. Factoring this integer and $(BCG+Sw)/k$ recovers $B,C,G,H,a,t$ up to $\Err$ choices. Now $v$ follows from~\eqref{eq:linear}. The count is $\ll\Err R W/k$, as required.
+
+Suppose $WY>1$. Fix $D,A,L,S,H,G,a,B$ and put $P=kHa$, $Q=BG$ using their actual values. We have $(P,Q)=1$ by~\eqref{eq:units} and $(k,N)=1$. Choose integers $\theta,\eta$ satisfying $P\theta-Q\eta=S$ and $0\le\theta<Q$. Since $Pt-QC=Sw$, the full set of integral solutions for $t,C$ is
+\begin{equation}\label{eq:line}
+ t=\theta w+Qj,\qquad C=\eta w+Pj,\qquad j\in\mathbb Z.
+\end{equation}
+Reduction of $ACt+LBa=wv$ modulo $w$ gives $w\mid Ba(kAHG j^2+L)$. We can cancel $Ba$. Indeed $Sw=kHat-BCG$ is coprime to $B$ and to $a$ by~\eqref{eq:units} and $(k,N)=1$. Consequently
+\begin{equation}\label{eq:strip}
+ w\mid kAHG j^2+L,\qquad
+ \left|j+\frac{\theta w}{Q}\right|=\frac{t}{Q}\ll Y ,
+\end{equation}
+where the final estimate uses~\eqref{eq:scales}.
+
+Take $J=\lceil\sqrt{W/Y}\rceil$. By Dirichlet approximation there are integers $1\le q\le J$ and $b$ with $|q\theta/Q+b|\le 1/J$. Indeed, place the fractional parts of $i\theta/Q$ for $0\le i\le J$ into $J$ equal subintervals of $[0,1)$ and subtract two in the same subinterval. Now $u=qj-bw$ satisfies
+\begin{equation}\label{eq:short}
+ |u|\ll JY+W/J\ll Y+\sqrt{WY},\qquad
+ w\mid kAHG u^2+Lq^2 .
+\end{equation}
+The integer on the right is positive even for $u=0$, and has size $X^{O(1)}$. Each $u$ leaves at most $\Err$ choices for $w$. We recover $j=(u+bw)/q$, then $t,C$ from~\eqref{eq:line} and $v$ from~\eqref{eq:linear}. There are $O(R/(kY))$ choices for the eight fixed variables by~\eqref{eq:scales}. As $WY>1$, the full count is
+\[
+ \ll\Err\frac R{kY}\left(Y+\sqrt{WY}\right)=\Err R(1/k+P_3).
+\]
+
+\sect{The example continued}
+For the solution at $4/265$ we have $Y=4$, $W=16$, $P=8$ and $Q=5$. Taking $(\theta,\eta)=(2,3)$ gives $j=-2$ in~\eqref{eq:line}. Now $J=2$ permits $(q,b)=(2,-1)$. Thus $u=2(-2)+23=19$, and~\eqref{eq:short} recovers $w=23$ among the divisors of $40\cdot19^2+4=23\cdot628$.
+
+\newpage
+\section{Combining the counts}\label{sec:finish}
+By~\eqref{eq:scales}, the three quantities in~\eqref{eq:loss} satisfy
+\begin{equation}\label{eq:product}
+ P_1 P_2 P_3^2
+ = \frac W{k^2}\left\langle\frac{Hav}{CS}\right\rangle
+ \asymp\frac1{k^2}\left\langle\frac{AHat}{S}\right\rangle
+ \asymp\frac{R}{k^3\langle DLS^2\rangle}
+ \le\frac R{k^3} .
+\end{equation}
+The smallest of the three is $O((R/k^3)^{1/4})$. Since $kR\ge1$, also $1/k\le(R/k^3)^{1/4}$. There are only $(\log(2X))^{O(1)}$ blocks. This proves
+\begin{equation}\label{eq:reduced}
+ \sum_{\substack{R\le N<2R,\ N\le X\\(k,N)=1}} f_3(k,N)\ll \Err R^{5/4} k^{-3/4}.
+\end{equation}
+For a fixed $m$, partition according to $r=(m,n)$. Then $r\mid m$, $k=m/r$ and $N=n/r\le X/r$. Summing~\eqref{eq:reduced} over dyadic $R\le X/r$ and then over $r$ costs at most
+\[
+ \Err\sum_{r\mid m}(X/r)^{5/4}(m/r)^{-3/4}
+ \ll\Err X^{5/4}m^{-3/4},
+\]
+where $\sum_{r\mid m}r^{-1/2}\le\tau(m)$ is absorbed in $\Err$. This proves~\eqref{eq:fixed}.
+
+\sect{A restriction on the first two denominators}
+The product in~\eqref{eq:product} gives a saving when the first two denominators share a large divisor of $N$. In fact $(N,x,y)=DL$ by the assignment of prime powers. If we require $(N,x,y)\ge T\ge1$ in~\eqref{eq:fixed}, then $\langle DLS^2\rangle\ge T/4$ in each contributing block. Keeping the additive $1/k$ in the three counts, the same summation bounds this restricted count by
+\[
+ \Err X\bigl(1/m+(X/(m^3 T))^{1/4}\bigr).
+\]
+
+\sect{All numerators at once}
+Use Hu's identity~\cite[(1.3)]{hu}. Write $\mathcal T(n)$ for the triples counted by $f_3(1,n)$. Then
+\begin{equation}\label{eq:scale}
+ F_3(n)=\sum_{(x,y,z)\in\mathcal T(n)}\tau\big((x,y,z)\big).
+\end{equation}
+Indeed, multiplying the three denominators of a solution for $m/n$ by $m$ gives a triple in $\mathcal T(n)$. Each divisor $m$ of its common gcd gives a unique preimage. All such $m$ satisfy $m\le x\le3n$. Thus~\eqref{eq:fixed} at $m=1$ proves~\eqref{eq:all}, completing Theorem~\ref{thm:main}.
+
+\sect{The gap to a logarithmic estimate}
+For $m=4$, Elsholtz and Tao~\cite[Remarks~1.3 and~2.10]{et} report a lower bound of order $X(\log X)^6$ attributed to Heath-Brown. The companion draft~\cite[Theorem~1]{alloc} gives a lower bound of order $X(\log X)^9$ even for strictly increasing triples and odd $n$. For comparison, the point $(-n,4x,4y,4z)$ is on Cayley's cubic surface. Heath-Brown~\cite{hb} proves an order of $T(\log T)^6$ for primitive points off the lines when \emph{all four} coordinates are bounded in magnitude by $T$. In our count the two larger denominators can be much larger than $X$.
+
+The three estimates using~\eqref{eq:loss} leave room for a power of $X$. For fixed $k$, assign scales $U^2$ to $C,t,v$, scales $U$ to $A,G,H$, scale $U^3$ to $w$, and scale $1$ to $D,L,S,B,a$. These scales are consistent with~\eqref{eq:scales} for $R\asymp U^4$. Each $P_i$ has order $U$. This tests the bounds only and asserts no abundance of actual representations.
+
+\newpage
+\section{Listing the representations}\label{sec:algorithm}
+Elsholtz and Planitzer~\cite[Corollary~2]{ep} use randomized integer factorization to turn their pointwise bound into an algorithm. We first describe the search assuming the required divisors are available. Section~\ref{sec:det} supplies them deterministically by treating a whole block at once.
+
+\sect{Enumerating primitive pairs}
+Scale the lattice $u\equiv\alpha v\pmod M$ by $1/U,1/V$, giving determinant $\delta=M/(UV)$. Find a vector primitive in the lattice of length $h\ll\sqrt\delta$. For $J=\lfloor\sqrt{MV/U}\rfloor\ge1$, take coprime $p,q$ with $1\le q\le J$, $|q\alpha/M-p|\le1/J$ and use $(q\alpha-pM,q)$ before scaling. For $J=0$ use $(M,0)$. Here and in~\eqref{eq:short} use the last continued fraction convergent of denominator at most $J$. Its error times its denominator is zero or bounded by the reciprocal of the next denominator.
+
+Complete this vector to a basis by the extended Euclidean algorithm. Parallel lines in its direction have spacing $\delta/h$. At most $O(h/\delta)$ noncentral lines meet the scaled rectangle, each in $O(1+1/h)$ points. On the line through zero only the two signs of the vector can be coprime pairs. Rounding the ranges in basis coordinates now gives time $\ll\Err(1+h/\delta+1/\delta)\ll\Err(1+UV/M)$.
+
+\sect{Generating candidates}
+Loop over $r\mid m$ and the blocks using Section~\ref{sec:parameters} and $w\le kHat$. Enforce~\eqref{eq:scales} within a factor $2^{10}$, together with $k\le6R$ and $W\langle S\rangle\le2^{10}\langle BCG\rangle$ by~\eqref{eq:order}. Each count bounds the work of generating its candidates even on empty blocks, up to a factor $\Err$ and the cost of finding divisors. Skip invalid gcds. In Section~\ref{sec:third} enumerate $BCG$ in its progression or loop over $|u|\le2^{14}(JY+W/J)$ as appropriate. This range follows from the retained scale bounds. Fix all Bézout and approximation choices deterministically. Use one count per block as specified in Section~\ref{sec:det}. Test the original equation, canonical parameters and ranges to output each solution once.
+
+\section{How many different numerators occur?}\label{sec:lower}
+Fix $0<\eta<1$. Let $A_\eta(n)$ count the integers $n^{\eta/4000}\le m\le n^\eta$ for which~\eqref{eq:problem} has a solution satisfying
+\begin{equation}\label{eq:shape}
+ 0<mx-n\le n^\eta,\qquad x<y<z,\qquad n^{2-\eta}<y<z<n^{2+\eta}.
+\end{equation}
+Require also $4\mid(x,y,z)$, $4m\le n^\eta$ and $y>4n^{2-\eta}$. Write $A_\eta^*(n)$ for the restriction to $(m,n)=1$. Each $m$ counts once. Logarithms are natural.
+
+\begin{thm}\label{thm:lower}
+We have
+\begin{equation}\label{eq:aggregate}
+ \sum_{\substack{X/2<n\le X\\n\ {\rm odd}}} A_\eta^*(n)\gg_\eta X(\log X)^{10},\qquad
+ \sum_{\substack{X/2<n\le X\\n\ {\rm odd}}} A_\eta(n)\gg_\eta X(\log X)^{11}.
+\end{equation}
+For every $\eps>0$, all but $o_{\eta,\eps}(X)$ integers $2\le n\le X$ satisfy
+\begin{equation}\label{eq:typical}
+ A_\eta^*(n)\ge(\log n)^{4+\log 7-\eps},\qquad
+ A_\eta(n)\ge(\log n)^{4+\log 8-\eps}.
+\end{equation}
+For all but $O_\eta(X/(\log X)^7)$ primes $p\le X$ we have $A_\eta^*(p)\gg_\eta(\log p)^4$.
+\end{thm}
+
+Dividing $(x,y,z)$ by four represents $4m/n$ with the same bounds~\eqref{eq:shape}. For odd $n$, $(4m,n)=(m,n)$. Multiplying this new triple by $m$ represents $4/n$ with all denominators divisible by $m$ and $4(mx/4)-n=mx-n$. Different $m$ can yield the same triple for $4/n$.
+
+\newpage
+\section{Recovering the parameters from a numerator}\label{sec:recover}
+Banderier et al.~\cite{band} distinguish counting representations from counting numerators. For reduced numerators below $n$ and three distinct denominators, Lebowitz-Lockard~\cite[Theorem~1.3]{ll} gives a lower bound of order $X(\log X)^5$ over $n\le X$. We use the construction for $4/(4n)$ from~\cite[\S3]{alloc} and divide all three denominators by a chosen common divisor. We prove that the resulting numerator determines the entire construction at fixed $n$.
+
+For Sections~\ref{sec:recover}--\ref{sec:typical} take $X/2<n\le X$, with $X$ sufficiently large in terms of $\eta$. Reset the parameters and put
+\[
+ V=\log X,\qquad U=(4X)^{\eta/4000},\qquad
+ \gamma=1/200,\qquad P=U^{\gamma/2}.
+\]
+Take seven pairwise coprime factors of $n$, with $D$ containing the full power of two. Suppose
+\begin{align}
+ T&=DALSCG\le U^{1/1000},\qquad n=TB,\qquad a,b\le P,\label{eq:data}\\
+ h&=Rb\text{ squarefree},\qquad U^{5/4}\le R\le U^6,\qquad d=a^2 h,\qquad U^{5\gamma}<w\le U,\nonumber\\
+ (ah,n)&=(w,4nd)=1,\qquad w\mid AC^2G+4Ld,\qquad 4ah\mid E:=BCG+Sw.\label{eq:hits}
+\end{align}
+All the variables are positive integers.
+
+\begin{lem}\label{lem:distinct}
+For each $d_0\mid D$ the numerator $m=Rd_0$ contributes to $A_\eta(n)$ and satisfies $(m,n)=d_0$. At fixed $n$, different choices of the data in~\eqref{eq:data}--\eqref{eq:hits} and $d_0$ give different numerators.
+\end{lem}
+\begin{proof}
+Let $F=(ACE+4BLd)/w$. This is integral since $wF=B(AC^2G+4Ld)+ACSw$. By~\eqref{eq:hits}, $4ah$ divides both $E$ and $F$. Thus $16dh=(4ah)^2$ divides $EF$. Take
+\begin{equation}\label{eq:triple}
+ (mx,my,mz)=\left(DALSE,\ \frac{DACG EF}{4d},\ DBLG F\right).
+\end{equation}
+Every entry is divisible by $4Dh$, hence by $4m$. The identity $EF=BCG F+ASC E+4LSB d$ now proves~\eqref{eq:problem}. Moreover $mx-n=DALS^2w\le T^2U$, so $E\asymp BCG$. Hence
+\[
+ \frac zy=\frac{4BLd}{AC E}\gg\frac d{T^2},\qquad
+ \frac yx=\frac{CG F}{4LSd}\ge\frac{BCG}{Sw}\ge\frac{X}{2T^2U}.
+\]
+We have $U^{5/4}\le m\le U^7$, $U^{5/4}\le d\le U^7$ and $F\ll XU^8$. Thus $y\gg X^2/U^9$ and $z\le nF\ll X^2U^8$, giving~\eqref{eq:shape} and all the extra size conditions.
+
+\sect{First congruence}
+From $n,m$ we recover $d_0=(m,n)$ since $(R,n)=1$. Thus $R$ is known. Because $R\mid E$,
+\[
+ n\equiv-DALS^2w\pmod R,\qquad 0<DALS^2w\le T^2U<R .
+\]
+This recovers the product. Its part supported on primes of $n$ is $DALS^2$ since $(w,n)=1$. Consequently $w$ is also known.
+
+\newpage
+\sect{Second congruence}
+Compare a second choice with the same $n,m$, marked by primes. The two divisibilities by $w$ in~\eqref{eq:hits} give
+\[
+ AC^2G L'(a')^2 b'\equiv A'(C')^2G' L a^2 b\pmod w .
+\]
+Both sides are at most $U^{3/1000}P^3<U^{5\gamma}$, so equality holds. Thus $AC^2G/(La^2b)$ is uniquely determined. As $(ab,n)=1$, the part of this rational number supported on the primes of $n$ is exactly $AC^2G/L$. The remaining factor $1/(a^2b)$ determines $a,b$ since $b$ is squarefree.
+
+For each $p\mid n$, divide the two valuations of $DALS^2$ and $AC^2G/L$ by the valuation of $n$. Pairwise coprimality gives the following possibilities.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Factor & $D$ & $A$ & $L$ & $S$ & $B$ & $C$ & $G$\\
+\midrule
+Valuation pair & $(1,0)$ & $(1,1)$ & $(1,-1)$ & $(2,0)$ & $(0,0)$ & $(0,2)$ & $(0,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The seven pairs are distinct. Hence all seven factors are known, proving injectivity.
+\end{proof}
+
+\section{An elementary count of distinct numerators}\label{sec:elementary}
+For a positive integer $u$ write $\omega(u)$ for its number of distinct prime factors and $\lambda(u)=\sum_{p\mid u,\ p>2}1/p$. Fix a large $p_0$ and let
+\[
+ \delta=\prod_{p\le p_0}(1-1/p),\qquad \rho=\delta/1000.
+\]
+By Mertens' estimates $\delta\asymp 1/\log p_0$, so we may ensure $\sum_{p>p_0}p^{-2}<\rho\delta/10^4$.
+
+\sect{The factors of $T$}
+Use all squarefree $T\le U^{1/1000}$ supported on primes above $p_0$ with $\lambda(T)\le\rho$. For $j=6,7$ we have
+\begin{equation}\label{eq:tharm}
+ \sum_T\frac{j^{\omega(T)}}T\gg V^j.
+\end{equation}
+Indeed, expand $\prod_{p_0<p\le U^\theta}(1+j/p)\asymp V^j$ for a sufficiently small fixed $\theta>0$. In the probability distribution proportional to its terms, each prime occurs with probability $j/(p+j)$. The expectations of $\lambda(T)$ and $\log T$ are at most $j\sum_{p>p_0}p^{-2}$ and $j\theta\log U+O(1)$ respectively. By Markov's inequality at least half the mass satisfies both restrictions. For each such $T$, its primes have six possible factors in~\eqref{eq:data}. Requiring $d_0=1$ therefore gives $6^{\omega(T)}$ choices, while allowing $d_0\mid D$ gives $7^{\omega(T)}$ because each prime in $D$ can be included or omitted.
+
+\sect{Three short factors}
+Take $a,b\le P$ and $U^{1/2}<w\le U$. Choose them in this order, supported on primes above $p_0$ and with $\lambda\le\rho$ for each. Require $T,a,b,w$ pairwise coprime and $b$ squarefree. At each step the available harmonic sum is $\gg V$, uniformly in the preceding choices.
+
+\newpage
+To verify this, let $Z$ be the upper endpoint $P$ or $U$. Excluding the primes through $p_0$ leaves harmonic weight at least $(\delta/2)\log Z+O_{p_0}(1)$ by inclusion and exclusion. The other exclusions cost at most
+\[
+ (1+\log Z)\left(3\rho+(1+\rho^{-1})\sum_{p>p_0}p^{-2}\right).
+\]
+Indeed, a prime of an earlier factor excludes its multiples. For squarefreeness exclude multiples of $p^2$, and for $\lambda>\rho$ sum $\lambda/\rho$ as a majorant.
+
+\sect{The large factor of the numerator}
+For each dyadic $Y\in[U^4,U^5/2]$ choose $R\in[Y,2Y)$ in the unique reduced class given by
+\[
+ AC^2G+4La^2 bR\equiv0\pmod w .
+\]
+Exclude multiples of primes of $Tb$ and all nonsquarefree $R$. Primes dividing $w$ are already absent. The exclusions cost at most
+\[
+ \left(2\rho+\sum_{j\ge2}j^{-2}\right)\frac{Y}{w}
+   +O\bigl(\omega(Tb)+\sqrt{Y}\bigr).
+\]
+The constants give $2\rho+\sum_{j\ge2}j^{-2}<1$, and $w\le U$ ensures that the error is $o(Y/w)$. This leaves $\gg Y/w$ choices per interval. Their combined reciprocal sum over all intervals is $\gg V/w$.
+
+\sect{Completing the denominator}
+Put $h=Rb$. The class $BCG\equiv-Sw\pmod{4ah}$ is reduced since $(CGSw,4ah)=1$. Thus $B$ is odd and coprime to $ah$. In $X/(2T)<B\le X/T$ we have $X/(8Tah)+O(1)$ choices before imposing $(B,Tw)=1$. As $(4ah,Tw)=1$, the further loss is at most $2\rho X/(8Tah)+O(\omega(Tw))$. Since $Tah\le U^8$, at least a constant times $X/(Tah)$ choices remain. They meet all hypotheses of Lemma~\ref{lem:distinct}.
+
+Let $\mathcal A_j(T)$ denote the assignments with $d_0=1$ for $j=6$ and with arbitrary $d_0\mid D$ for $j=7$. In each case Lemma~\ref{lem:distinct} gives a count at least a constant times
+\[
+ X\sum_T\frac1T\sum_{\alpha\in\mathcal A_j(T)}
+   \sum_a\frac1a\sum_b\frac1b\sum_w\sum_R\frac1R
+ \gg XV^4\sum_T\frac{j^{\omega(T)}}T
+ \gg XV^{j+4}.
+\]
+The inner bounds hold uniformly in each assignment $\alpha$ and the earlier choices. This proves~\eqref{eq:aggregate}.
+
+\section{For almost all denominators}\label{sec:typical}
+To prove~\eqref{eq:typical}, adapt the residue class argument of~\cite[\S\S5--7]{alloc}. We will count hits for each assignment and then count several numerators from each hit. Fix the six factors of $T$ as in~\eqref{eq:data}, with $A,L,S,C,G$ odd. Call $B$ admissible if $X/(2T)<B\le X/T$ and $(B,2T)=1$.
+
+Use $h=rc$ with $r$ a large prime and $c\in\mathcal C$, where $\mathcal C$ consists of squarefree $c\le P$ with $\tau(c)\le V^2$. The weight $\tau(c)$ counts ways to split $c$ between $R$ and $b$. The cutoff controls high moments while retaining a positive proportion of the harmonic weight.
+
+\newpage
+\sect{The residue classes}
+Let $\mathcal R$ be the primes in $(U^{5/4},U^{3/2}]$. Use rows $(r,a,c,w)$ satisfying
+\begin{align}
+ &r\in\mathcal R,\quad a\le P,\quad c\in\mathcal C,\quad (ac,2T)=1,\quad
+ U^{5\gamma}<w\le U^{6\gamma},\quad (w,4acT)=1,\nonumber\\
+ &w\mid AC^2G+4Lra^2c.\label{eq:row}
+\end{align}
+A hit at $B$ means $4acr\mid BCG+Sw$ and $(w,B)=1$. For admissible $B$ this forces $(acr,B)=1$, since $Sw$ is coprime to $acr$. Each divisor $u\mid c$ gives data in Lemma~\ref{lem:distinct} by taking
+\begin{equation}\label{eq:decomp}
+ R=ru,\qquad b=c/u,\qquad h=rc .
+\end{equation}
+We recover $r$ as the largest prime of $R$, then $u,c$. Thus every choice of row, divisor and assignment contributes separately, including the choices of $d_0$.
+
+Take $B$ uniformly modulo the least common multiple of all integers through $\lceil4U^2\rceil$. Fix the coordinates at prime powers outside $\mathcal R$, writing $\xi$ for their values. Let $\mathcal D(\xi)$ consist of the triples $(a,c,w)$ meeting the first line of~\eqref{eq:row} apart from $r$, and satisfying $4ac\mid BCG+Sw$, $(w,B)=1$. These use only $\xi$. For fixed $r$, the remaining condition specifies one residue modulo $r$ for each row with $(a,c,w)\in\mathcal D(\xi)$. The residues are distinct. Indeed $w<r$ is determined by $B$ modulo $r$, and~\eqref{eq:row} then determines $a^2c\le P^3<w$ since $(4Lr,w)=1$. Squarefreeness of $c$ separates $a,c$. By the Chinese remainder theorem the weighted hit count $Z$, giving each hit weight $\tau(c)$, is conditionally a sum of independent variables in $[0,V^2]$, one per $r$.
+
+\sect{The conditional mean}
+Let $\mu(\xi)$ be the conditional mean of $Z$. Each row with exterior triple in $\mathcal D(\xi)$ contributes $\tau(c)/r$. We claim uniformly that
+\begin{equation}\label{eq:means}
+ \mu(\xi)=\log(6/5)\sum_{(a,c,w)\in\mathcal D(\xi)}\frac{\tau(c)}{\varphi(w)}+O(V^{-2}),
+\end{equation}
+where $\varphi$ denotes Euler's totient. To see this, write $Q=U^{6\gamma}$ and let $E_w$ be the maximum over reduced classes modulo $w$ of the absolute difference between the sum of $1/r$ for $r\in\mathcal R$ in that class and $\log(6/5)/\varphi(w)$. Then
+\[
+ \sum_{w\le Q} E_w\ll V^{-40},\qquad E_w\ll V/w.
+\]
+Indeed Bombieri--Vinogradov~\cite[p.~3]{bv} applies at every $U^{5/4}\le t\le U^{3/2}$ with a fixed power to spare. The sum of the maximal errors for the von Mangoldt weight is $O(tV^{-42})$. Removing higher prime powers adds $O(Q\sqrt{t}\log^2 t)$ in total, and partial summation with $1/(t\log t)$ gives the first assertion. The main integral is $\log(6/5)$. The second bound follows by counting all integers in each class and using $w/\varphi(w)\ll\log(2w)$.
+
+Let $D_w$ count the pairs with $(a,c,w)\in\mathcal D(\xi)$. Two pairs constrain $w$ to at most one class modulo $4[ac,a'c']$, where the brackets mean least common multiple. The modulus is at most $4P^4$, smaller than the lower endpoint for $w$. By harmonic summation,
+\[
+ \sum_w\frac{D_w^2}{w}
+ \ll V\sum_{a,c,a',c'\le P}\frac1{[ac,a'c']}
+ \le V\sum_{s\le P^4}\frac{\tau(s)^4}s\ll V^{17}.
+\]
+The last bound uses Euler factors $1+16/p+O(p^{-2})$. Each triple specifies one reduced class of $r$ modulo $w$. Thus the error in~\eqref{eq:means} is at most $V^2\sum D_wE_w\le V^2(\sum E_w\sum D_w^2E_w)^{1/2}\ll V^{-9}$.
+
+\newpage
+\sect{Upper and lower estimates}
+For any class modulo $\ell$ the sum of $1/w$ in the range in~\eqref{eq:row} is $(\gamma\log U)/\ell+O(U^{-5\gamma})$, by partial summation. Write $\beta=\varphi(2n)/(2n)$. Mertens' estimates give $s/\varphi(s)\ll\log V$ for $s\le 2X$ by splitting the prime divisors at $V$. For each $a,c$, the possible $w$ lie in one class modulo $4ac$ since $(S,4ac)=1$. Thus~\eqref{eq:means} and $\sum_{c\le P}\tau(c)/c\ll V^2$ give $\mu(\xi)\ll V^4\log V$ for every $\xi$.
+
+Now take admissible $B$, write $n=TB$ and restrict to $(ac,2n)=1$. The class of $w$ modulo $4ac$ is reduced. Inclusion and exclusion for $(w,n)=1$ gives
+\[
+ \sum_{w:(a,c,w)\in\mathcal D(\xi(B))}\frac1w
+ = \frac{\gamma\log U}{4ac}\prod_{p\mid n,\ p\nmid 4ac}(1-1/p)
+   +O(\tau(n)U^{-5\gamma})
+ \gg\frac{\beta V}{ac}.
+\]
+Here $ac\le U^\gamma$, so the error is negligible. Also $\sum_{a\le P,(a,2n)=1}1/a\gg \beta V$, by factoring each integer up to $P$ into its part supported on primes of $2n$ and its coprime part.
+
+To estimate the $c$-sum expand $\prod_{p\le P^{1/100},\ p\nmid 2n}(1+2/p)\gg \beta^2 V^2$. The bound follows from Mertens' product and $(1+2/p)(1-1/p)^2=1+O(p^{-2})$. With probability proportional to the terms $2^{\omega(c)}/c$, each prime occurs with probability $2/(p+2)$. The expected values of $\log c$ and $\log\tau(c)$ are at most $(\log P)/50+O(1)$ and $2(\log2)\log V+O(1)$ respectively. Since $1/50+\log 2<1$, Markov's inequality leaves a positive proportion of the weight on $\mathcal C$. Hence
+\[
+ \sum_{c\in\mathcal C,\ (c,2n)=1}\frac{\tau(c)}c\gg\beta^2 V^2,
+ \qquad \mu(\xi(B))\gg \beta^4 V^4
+\]
+by~\eqref{eq:means}.
+
+\sect{An eighth moment}
+A summand $Y\in[0,V^2]$ has absolute centered moment of order $s\ge2$ at most $V^{2(s-1)}\mathbb E Y$, by bounding the variance by $V^2\mathbb E Y$. In the centered eighth moment each contributing index occurs at least twice, so conditional independence gives
+\[
+ \mathbb E[(Z-\mu)^8\mid\xi]\ll\sum_{i=1}^4 V^{2(8-i)}\mu^i\ll V^{24+o(1)}.
+\]
+We may transfer this moment to the interval for $B$ with error $O(U^{24})$. To check this, write $Z-\mu$ as a linear combination of residue class indicators. For a row, expand $(w,B)=1$ by M\"obius inversion, with at most $\tau(w)$ terms. In $\mu$ omit $r$ from the progression modulus and retain the weight $\tau(c)$ with an extra factor $1/r$. There are at most $U^{3/2}P^2U^{6\gamma}$ rows, so even using $\tau(w)\le w$ and $\tau(c)\le V^2$ the total absolute coefficient sum is at most $U^3$. Each product in the expansion of the eighth power is empty or a single class with modulus dividing the ambient least common multiple. Its count differs from interval length times its uniform mean by at most one.
+
+Consequently the number of admissible $B$ for which $Z<\mu/2$ is
+\[
+ \ll (X/T)V^{-8+o(1)}+U^{24}.
+\]
+The six factors of $T$ have at most $U^6$ choices with total harmonic weight $O(V^6)$. Summing yields $O(XV^{-2+o(1)}+U^{30})=o(X)$ exceptional integers across all assignments.
+
+\newpage
+\sect{Choosing the assignments}
+For $X/2<n\le X$, select the primes
+\[
+ V^2\le p\le X^{1/(\log V)^2},\qquad p\mid n,\qquad p^2\nmid n .
+\]
+For almost all $n$ their number $s(n)$ is $(1+o(1))\log V$. Indeed without the last condition the mean is $\sum_p1/p+o(1)=\log V+O(\log\log V)$ over that prime range. The variance is $O(\log V)$ since all pairwise counting errors are $O(1)$ and there are only $X^{o(1)}$ pairs. Apply Chebyshev's inequality and exclude the $O(X/V^2+X^{o(1)})$ integers divisible by a square of a prime in the range. The power of two in $n$ is at most $V^2$ outside another $O(X/V^2)$ exceptions.
+
+Assign the selected primes independently to the seven factors of $n$, put its full power of two in $D$, and put all other prime powers in $B$. Then $T\le V^2 X^{s(n)/(\log V)^2}=X^{o(1)}\le U^{1/1000}$ and $B$ is admissible for each assignment. Outside the exceptional sets already bounded, each assignment has weighted count $Z\gg\beta^4 V^4\gg V^4/(\log V)^4$. This already counts the divisors in~\eqref{eq:decomp}.
+
+Taking $d_0=1$ gives $7^{s(n)}$ assignments. Allowing any subset of the selected primes in $D$ to divide $d_0$ gives $8^{s(n)}$ choices including this extra decision. Lemma~\ref{lem:distinct} separates all of the resulting numerators. We obtain
+\[
+ A_\eta^*(n)\ge 7^{s(n)}V^{4-o(1)},\qquad
+ A_\eta(n)\ge 8^{s(n)}V^{4-o(1)} .
+\]
+This proves~\eqref{eq:typical} on the dyadic interval, hence up to $X$ by summation.
+
+\sect{Prime denominators}
+Use just $T=1$ and $B=p$. Then $\beta=(p-1)/(2p)\gg1$. The one-assignment estimate excludes $O(XV^{-8+o(1)}+U^{24})$ integers, giving the prime assertion of Theorem~\ref{thm:lower} by dyadic summation.
+
+For comparison let $A_3(p)$ count all positive numerators with three terms, allowing repeats. Luca and Pappalardi~\cite{lupa} and Mond and Portier~\cite[Theorem~1.2]{mp} give
+\[
+ X(\log X)^3\ll\sum_{p\le X} A_3(p)\ll X(\log X)^3(\log\log X)^2.
+\]
+By Markov's inequality and the prime number theorem, $A_\eta^*(p)\le A_3(p)\le (\log p)^{4+\eps}$ for almost all primes. Thus both counts have logarithmic exponent four there. The results are in density and leave the Erd\H{o}s--Straus conjecture open.
+
+\section{Distinct numerators on short intervals of primes}\label{sec:prime}
+We now use two additional inputs from the companion paper~\cite{typical}. Its comparison with primes allows conditioning on failed searches. Its collision estimate lets us keep disjoint solutions for $4/p$ while producing many more fractions by scaling them. Theorem~\ref{thm:lower} above is independent of these inputs.
+
+Take $V=\log X$ and choose a prime $p$ uniformly in $(X-h_0,X]$, where $X^{1-\delta}\le h_0\le X/2$. Alternatively restrict to $p\equiv1\pmod{840}$ at which neither of the following conditions holds for any $1\le s\le B_0$.
+\[
+ \begin{aligned}
+ &p\equiv-w\pmod{4s} &&\text{for some }D'\mid s,\ w\mid 4sD'+1,\\
+ &p\equiv-4e\pmod{4s-1} &&\text{for some }e\mid s^2 .
+ \end{aligned}
+\]
+Here $B_0\ge210$ is an integer with $\log B_0\le\kappa V^{1/4}$. These are the two samples of~\cite[Theorem~2]{typical}, with sufficiently small absolute $\delta,\kappa>0$.
+
+\newpage
+\begin{thm}\label{thm:weight}
+There are absolute positive constants $\alpha,b_0,c_0,c_1,c_2,C$ such that the following holds in either sample. Choose either column of the table and use integers $k$ in the indicated range, with
+\[
+ U=X^{\alpha/k},\qquad L=\log U\ge1,\qquad \sigma=4-2\log 2,\qquad E_L=\exp(b_0\sqrt{\log L}).
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& More numerators & Smaller exceptional set\\
+\midrule
+Moment range & $1\le k\le c_0 L^\sigma E_L$ & $1\le k\le c_0 L^3$\\
+Number of numerators & $\ge c_1 L^4$ & $\ge c_1 L^{3+\log 2}E_L$\\
+Exceptional probability & $\ll(Ck/(L^\sigma E_L))^k+X^{-c_2}$ & $\ll(Ck/L^3)^k+X^{-c_2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Outside the indicated exception there are at least $c_1L^3$ solutions of $4/p$ of each type and a set of distinct squarefree integers $U<m<U^2$ of the indicated size. For each $m$, some Type~I triple has all three entries divisible by $m$. Scaling its denominators by $1/m$ and $4/m$ gives representations of $4m/p$ and $m/p$. All denominators in all these representations, including the original triples for $4/p$, are distinct.
+
+Here Type~I means exactly one denominator divisible by $p$, and Type~II means two. We may take $c_0$ small enough that both bases in the probability estimates are at most $1/2$.
+\end{thm}
+
+For fixed $k$ the first column gives $\gg_k(\log X)^4$ numerators with exceptional proportion $O_k((\log X)^{-k\sigma})$. The first range includes $k\le c V^{\sigma/(1+\sigma)}\exp(c\sqrt{\log V})$ for small $c>0$, by substitution. At $k\asymp V^{3/4}$ in the second range there are $\gg V^{(3+\log 2)/4}\exp(c\sqrt{\log V})$ numerators with exceptional proportion $\ll\exp(-cV^{3/4})$. The range of $m$ varies with $k$.
+
+\sect{Product rows}
+We keep $\gamma=1/200$, $P=U^{\gamma/2}$ and $\mathcal R$ from Section~\ref{sec:typical}. Use all $a,c\le P$ with $c$ squarefree, including even values, and $r\in\mathcal R$. In the notation of~\cite[\S3]{typical} the variable called $b$ there is $c$ here. A successful row satisfies
+\begin{equation}\label{eq:prime-row}
+ d=ra^2c,\quad wv=4d+1,\quad U^{5\gamma}<w\le U^{6\gamma},\quad 4rac\mid p+w .
+\end{equation}
+With $j=(pv+1)/4$ the Type~I triple is
+\[
+ (x_1,y_1,z_1)=\left(\frac{p+w}4,\ \frac{(p+w)j}{4d},\ pj\right).
+\]
+This is~\eqref{eq:triple} divided by four with $T=1$, $B=p$, $h=rc$, $E=p+w$ and $F=pv+1$. Only $z_1$ is divisible by $p$, as $p>U^{20}$ and $4j\equiv1\pmod p$. Each $u\mid c$ gives a common divisor $m=ru$ by~\eqref{eq:decomp} and the divisibility in Section~\ref{sec:recover}. At most one row succeeds at a fixed $r$, by the distinct-residue argument in Section~\ref{sec:typical}. Thus $m$ determines $r$ as its largest prime, then its row and $u$. The two sets of numerators $m$ and $4m$ are disjoint by squarefreeness.
+
+\sect{Multiplicity before scaling}
+For the general construction let $(x',y',z')$ be~\eqref{eq:triple} divided by four. Then
+\[
+ 4x'-n=DALS^2w,\qquad \frac{x'z'}{ny'}=\frac{Ld}{AC^2G}.
+\]
+The parts supported on primes of $n$ recover the seven factors by the valuation table in Section~\ref{sec:recover}, with the second sign reversed. This also fixes $w$ and $d=a^2h$, hence $a,h$ by squarefreeness. Only the choices $h=Rb$ and $d_0\mid D$ can vary. In~\eqref{eq:prime-row} the multiplicity is exactly $\tau(c)$, since $h=rc$ fixes $r,c$ and every $u\mid c$ is allowed.
+
+\newpage
+\sect{Disjointness after scaling}
+In both columns $L\to\infty$ uniformly, since bounded $L$ would bound $k$ and hence $V=kL/\alpha$. Thus $L^\sigma E_L\le L^3$ and $k\le(c_0\alpha^3)^{1/4}V^{3/4}$. Taking $c_0$ small puts us in the range of~\cite[Theorem~2]{typical}, with $L\gg V^{1/4}$.
+
+Take any collection of disjoint Type~I product and Type~II split triples from~\cite[\S3]{typical}. The split triples $(x_2,y_2,z_2)$ satisfy
+\[
+ x_1<x_2<p\le y_2\le pU^2,\qquad z_2\gg p^2/P,\qquad p\mid z_2
+\]
+by~\cite[Lemma~4]{typical}. For each product row append both triples $(\ell/m)(x_1,y_1,z_1)$ with $\ell=1,4$ for every $m=ru$, $u\mid c$. Their coordinates have respective sizes
+\[
+ \asymp p/m,\qquad \asymp p^2/(mw),\qquad
+ \asymp p^2 d/(mw).
+\]
+The first lies below every original denominator. The second lies above $pU^2$ and below every original $y_1\asymp p^2/w$. The third lies above all scaled second coordinates since $1\le d/m\le P^3$, and below every $z_2$ and $z_1$, since $P^3 U^{-5\gamma}=o(1/P)$ and $z_1\gg p^2 U^{5/4-6\gamma}$. Only the third is divisible by $p$, separating it from original $y_1$'s.
+
+Within the three new coordinate ranges the leading coefficients in $p$ are, respectively,
+\[
+ \frac\ell{4m},\qquad \frac{\ell v}{16dm},\qquad \frac{\ell v}{4m}.
+\]
+In each reduced denominator the largest prime is $r$, since $(v,d)=1$ and $r$ exceeds $a,c,2$. This identifies the row, after which $\ell/m$ identifies both $\ell$ and $m$ since $4\nmid m$. Thus the coefficients are distinct in each range. Their spacings are at least $(16U^4)^{-2}$. The errors are $O(U)$ in the first coordinate and $O(p)$ in the quadratic coordinates by $wv=4d+1$. Since $p>U^{20}$, equality is impossible.
+
+\sect{Uniform weighted means}
+Let $G_0$ be the unit group modulo the least common multiple of the integers through $\lfloor4U^2\rfloor$, with uniform measure. Write $\xi$ for the prime-power coordinates outside $\mathcal R$. As in Section~\ref{sec:typical} a successful row requires $w\equiv-\xi\pmod{4ac}$ and the one residue $-w$ at $r$. Use a nonnegative weight $g(c)$ per hit with $g(c)\le\tau(c)^2$. Write $Z_g$ for the resulting sum and $M_g$ for its conditional mean given $\xi$. Put $\Lambda=\log(6/5)$ and $T_q=1+1/(q(q-1))$ for odd primes $q$, $T_2=1$. We have uniformly
+\begin{equation}\label{eq:wg-mean}
+ M_g=\frac{\Lambda\gamma L}{4}
+ \sum_{\substack{a,c\le P\\ c\ {\rm squarefree}}}
+ \frac{g(c)}{ac}\prod_{q\nmid ac}T_q +o(1).
+\end{equation}
+Indeed the argument for~\eqref{eq:means} now uses weights $1/(r-1)$, with maximal error sum $\ll L^{-300}$ by~\cite[Lemma~5]{typical}. In the repeated-modulus estimate each pair has weight at most $\tau([ac,a'c'])^4$, so the bound becomes
+\[
+ \ll L\sum_{s\le P^4}\tau(s)^8/s\ll L^{257}.
+\]
+Thus Cauchy--Schwarz again gives an error $o(1)$.
+
+\newpage
+For the sum over $w$, expand $w/\varphi(w)=\sum_{j\mid w}\mu_{\rm M}(j)^2/\varphi(j)$ with $\mu_{\rm M}$ the M\"obius function. The progression is reduced modulo $4ac$, so a factor $j$ coprime to $4ac$ gives a class modulo $4acj$ of harmonic weight $\gamma L/(4acj)+O(U^{-5\gamma})$. Summation gives~\eqref{eq:wg-mean} since $\sum_{j\le y}1/\varphi(j)\ll\log(2y)$ by the same expansion, and $\sum_{j>y}1/(j\varphi(j))\ll\log(2y)/y$. The total error is $o(1)$ as $P^2=U^\gamma$.
+
+\sect{The full count in this family}
+There is an explicit mean for the number $Z_\tau$ of squarefree $m$ before requiring disjointness of the original triples. Namely, in either prime sample,
+\begin{equation}\label{eq:constant}
+ \mathbb E\left|Z_\tau(p)-\frac{\Lambda\gamma^4}{72\zeta(2)^2}L^4\right|^2\ll L^6 .
+\end{equation}
+This concerns only~\eqref{eq:prime-row}. To see the main term, write the arithmetic weight $\mathbf1_{c\ {\rm squarefree}}\tau(c)\prod_{q\nmid ac}T_q$ as
+\[
+ \sum_{i\mid a,\,j\mid c} b(i,j)\tau(c/j).
+\]
+The generating function of the coefficients at $q$ is
+\[
+ (1-x)(1-y)^2\left(T_q-1+\frac{1+2y}{1-x}\right).
+\]
+Indeed the expression in parentheses accounts for all valuations of $a$ and the two possible valuations of $c$, with $T_q$ at the origin. The product of constant coefficients converges. The linear coefficients are $O(q^{-2})$, and all higher coefficients are bounded and supported in bounded degree. Thus $\sum |b(i,j)|/(ij)^{2/3}<\infty$. Using $\sum_{n\le y}\tau(n)/n=\tfrac12\log^2 y+O(\log(2y))$ by summing over factor pairs, the sum in~\eqref{eq:wg-mean} equals
+\[
+ \frac{(\log P)^3}2
+ \prod_q(1-1/q)^3\left(T_q+\frac3{q-1}\right)+O(L^2).
+\]
+Indeed extending the harmonic main terms over all $i,j$ costs $O(L^2)$ by absolute convergence with logarithmic weights. The local factors are $1/2$ at two and $(1-q^{-2})^2$ elsewhere, giving $8/(9\zeta(2)^2)$. This proves the claimed constant for $M_\tau$. Conditional independence at different $r$ gives variance at most $M_{\tau^2}\ll L^6$ by~\eqref{eq:wg-mean} and $\sum_{c\le P}\tau(c)^2/c\ll L^4$.
+
+\sect{Transfer to primes}
+Let $S\ge0$ on $G_0$ be a linear combination of products of at most $2k$ factors, each depending on one residue modulo an integer $\le4U^2$ dividing the ambient modulus. We use
+\begin{equation}\label{eq:transfer}
+ \mathbb E S(p)\ll \sup_\xi\mathbb E(S\mid\xi)
+\end{equation}
+in both samples. This is~\cite[Lemma~8]{typical}. Indeed the primitive conductors in the character expansion are at most $(4U^2)^{2k}\le X^{\delta/2}$ on choosing $\alpha<\min(\delta/10,1/21)$ as there. Each $M_g$ uses only the exterior condition, weighted by $g(c)/(r-1)$. Applying~\eqref{eq:transfer} to $(Z_\tau-M_\tau)^2$ proves~\eqref{eq:constant}.
+
+\newpage
+\sect{Retaining enough weight}
+For the first column of Theorem~\ref{thm:weight} use $g(c)=\tau(c)\mathbf1_{\tau(c)\le L^{2\log 2}/E_L}$. For the second use $g(c)=\mathbf1_{\tau(c)\ge L^{\log 2}E_L}$. Then respectively
+\[
+ M_g\asymp L^4,\quad g(c)\le H_1=L^{2\log 2}/E_L,
+ \qquad\text{or}\qquad
+ M_g\asymp L^3,\quad g(c)\le H_2=1.
+\]
+The upper bounds follow from~\eqref{eq:wg-mean}. For the lower bounds take $j=2,1$ respectively, and expand $\prod_{q\le P^\rho}(1+j/q)\asymp_\rho L^j$ with a sufficiently small fixed $\rho>0$. In the probability distribution proportional to $j^{\omega(c)}/c$ each prime occurs independently with probability $j/(q+j)$. Hence $\omega(c)$ has mean $j\log L+O_\rho(1)$ and variance $\sim j\log L$. Its centered fourth moment is $O((\log L)^2)$ by independence, since only terms with each index occurring at least twice contribute.
+
+Write $Y$ for the centered variable. H\"older's inequality gives $\mathbb E|Y|\ge(\mathbb E Y^2)^{3/2}/(\mathbb E Y^4)^{1/2}\gg\sqrt{\log L}$. The expectations of its positive and negative parts are equal. By Cauchy--Schwarz each event $\pm Y>b\sqrt{\log L}$ has probability at least $b$ for an absolute $b>0$ and large $L$. Also $\mathbb E\log c\le j\rho\log P+O(1)$, so choosing $\rho$ small retains a positive proportion on each side with $c\le P$. Use the negative side for $j=2$ and the positive side for $j=1$. As $\tau(c)=2^{\omega(c)}$, taking $0<b_0<b\log 2$ gives $\sum g(c)/c\gg L^j$ on squarefree $c\le P$, proving both assertions.
+
+\sect{High moments and collisions}
+Write $H=H_i$ in column $i$ and $N=L^\sigma E_L,L^3$ respectively. Given $\xi$, the count $Z_g/H$ is a sum of independent variables in $[0,1]$ of total mean $\asymp N$. Its centered moment of order $2k$ is at most $(CkN)^k$ for $1\le k\le N$. Indeed by convexity each summand $Y$ satisfies $\mathbb E e^{tY}\le1+(e^t-1)\mathbb E Y$. For $|t|\le1$ the centered sum has exponential moment $\le\exp(CNt^2)$. Taking $t=\pm\sqrt{k/N}$ and bounding the term of degree $2k$ in the hyperbolic cosine proves the claim. The moment expands into products as in~\eqref{eq:transfer}. Consequently $Z_g\gg HN$ outside an exceptional probability $\ll (Ck/N)^k$.
+
+Apply also the unweighted estimates of~\cite[\S11]{typical} with this $k$. Outside a further exception $\ll(Ck/L^3)^k+X^{-c_2}$ both original families have $\gg L^3$ hits, and deleting at most $2k$ product rows makes the entire collection disjoint. Indeed the collision statistic there counts lists of $k$ colliding pairs with distinct associated primes. Its expectation is $\ll U^{-c k}$ by~\cite[Lemmas~7 and~8]{typical}, and each successive deletion of a colliding pair uses two new primes.
+
+Choose $c_0$ small enough that $2kH$ is at most half our lower bound for $Z_g$, and the remaining product count is still $\gg L^3$. The surviving rows give at least their total weight in distinct $m$ in the first column and at least $L^{\log 2}E_L$ times that weight in the second. The disjointness argument above completes Theorem~\ref{thm:weight}.
+
+\section{Local probabilities in the two prime families}\label{sec:poisson}
+We keep both prime samples of Section~\ref{sec:prime}, now allowing a variable $U$ with $L=\log U\to\infty$ and, in the restricted sample, $4B_0\le U$. Let $C_1$ count the rows~\eqref{eq:prime-row} with weight one. To specify the second family in~\cite[\S3]{typical}, put $H_*=U^{\gamma/10}$. Let $C_2$ count
+\[
+ P<a',b'\le P^2,\quad (a',b')=1,\quad u\le H_*,\quad
+ ru=4a'b't-1,\quad p b'\equiv-a'\pmod{ru}
+\]
+with $r\in\mathcal R$. These are counts before any deletions. A zero count excludes only the specified family. Other representations of $4/p$ can still occur.
+
+\newpage
+\begin{thm}\label{thm:poisson}
+Let $\lambda_1$ be the main term of~\eqref{eq:wg-mean} with $g=1$ and put
+\[
+ \lambda_2=\frac{3\Lambda(\log P)^2}{8}\sum_{\substack{u\le H_*\\u\ {\rm odd}}}
+ \frac{\varphi(u)}{u^2}\prod_{q\nmid 2u}(1+q^{-2}).
+\]
+For each fixed $A>0$, uniformly for integers $0\le j_i\le A\lambda_i$ and $L\le c_A V^{1/4}$ with $c_A>0$ sufficiently small, the probability in either sample satisfies
+\begin{equation}\label{eq:poisson}
+ \Pr(C_1=j_1,\ C_2=j_2)=(1+o_A(1))
+ \prod_{i=1}^2 e^{-\lambda_i}\frac{\lambda_i^{j_i}}{j_i!}.
+\end{equation}
+In particular, throughout the stated range,
+\[
+ \log\Pr(C_1=C_2=0)=-\frac{33\Lambda\gamma^3}{560\zeta(3)}L^3+O(L^2).
+\]
+\end{thm}
+
+The two conditional means on $G_0$ are $\lambda_i+o(1)$ uniformly in $\xi$, by~\eqref{eq:wg-mean} and the calculation before the final harmonic average of~\cite[\S8]{typical}. By~\cite[\S\S\mbox{7--8}]{typical} these $\lambda_i$ are $30$ and $3$ times $\Lambda\gamma^3L^3/(560\zeta(3))$, respectively, up to $O(L^2)$. Keeping the sums for $\lambda_i$ matters for relative errors.
+
+\sect{Rare events on the residue group}
+At most one row in the union of the families can succeed at $r$. For split rows use~\cite[\S5]{typical}. Indeed $a'/b'$ is determined by its residue at $r$ since $P^4<r$, and $ru\equiv-1\pmod{4a'b'}$ fixes $u<4a'b'$. A simultaneous product and split would give $wb'\equiv a'\pmod r$ with $a'<wb'<r$. The probability $\rho_r$ of any success at $r$ is bounded by
+\[
+ \rho_r\le\frac{P^2 U^{6\gamma}+P^4 H_*}{r-1}\ll U^{-1}.
+\]
+
+We give the argument also for a single subfamily of the products with conditional mean $\lambda_1+o(1)$ for some $\lambda_1\to\infty$ independent of $\xi$. In either setting write $\lambda=\sum_i\lambda_i$, $J=\sum_i j_i$ and let $\theta$ denote the product in~\eqref{eq:poisson} over the families in use. The relative estimate requires only $L\lambda\le c'_A V$ in addition to the sample conditions. For the two full families this follows from $L\le c_A V^{1/4}$.
+
+Let $H$ indicate the specified counts and write $\mathbb E_\xi$ for conditional expectation. If $\rho_{i,r}$ is the probability of a success of kind $i$ at $r$, put $d_{i,r}=\rho_{i,r}/(1-\rho_r)$. Independence gives
+\[
+ \mathbb E_\xi H=\frac{\prod_r(1-\rho_r)}{\prod_i j_i!}
+ \sum_{\text{all }r_{i,s}\text{ distinct}}
+ \prod_i\prod_{s=1}^{j_i}d_{i,r_{i,s}}=(1+o(1))\theta .
+\]
+Indeed $\prod_r(1-\rho_r)=e^{-\lambda+o(1)}$ and $\sum_r d_{i,r}=\lambda_i+o(1)$. Dropping distinctness changes the sum by relative $O(J^2 U^{-1})$, by the union bound for repeated independent draws with masses proportional to $d_{i,r}$. Also $j_i=O_A(\lambda_i)$.
+
+\newpage
+\sect{Polynomial bounds for the event}
+Put $T=\sum_i C_i$, $D=\prod_i\binom{C_i}{j_i}$, and take the least even integer $t\ge10\lambda$. The Bonferroni inequalities give
+\[
+ H^+-D_t\le H\le H^+,\qquad
+ H^+=D\sum_{a=0}^t(-1)^a\binom{T-J}{a},\qquad D_t=D\binom{T-J}{t},
+\]
+with zero values for $T<J$. Each term selects the $j_i$ specified successes and additional distinct successes. Hence
+\[
+ \mathbb E_\xi D_t
+ \le \left(\prod_i\frac{(\lambda_i+o(1))^{j_i}}{j_i!}\right)
+       \frac{(\lambda+o(1))^t}{t!}=o(\theta).
+\]
+These polynomials are linear combinations of products of at most $J+t$ row indicators. Their primitive conductors are at most $(4U^2)^{J+t}$.
+
+\sect{A bound uniform in the character}
+For every character $\chi$ of $G_0$ we have, uniformly,
+\begin{equation}\label{eq:char-cell}
+ \left|\mathbb E_\xi\big((H-\theta)\overline\chi\big)\right|=o(\theta).
+\end{equation}
+For an exterior character this follows from the preceding calculation of $\mathbb E_\xi H$. Otherwise average first at a prime $r\in\mathcal R$ where the local character is nontrivial. On no success its sum divided by $r-1$ has magnitude at most $\rho_r$, by orthogonality. On each kind of success it has magnitude at most $\rho_r$ as well. On deleting $r$, the probabilities of the required counts or of reducing one positive $j_i$ by one are $O_A(\theta)$ by the same calculation as before, since $j_i/\lambda_i\le A$. Thus the left side is $O_A(\rho_r\theta)$. The mean bound for $D_t$ yields~\eqref{eq:char-cell} also for $H^+$ and $H^-=H^+-D_t$ in place of $H$.
+
+\sect{Relative errors at primes}
+It is essential to keep the Fourier coefficients in the prime estimate. Use~\cite[\S10]{typical} with conductor cutoff $Q=X^\delta$. Let $F$ indicate the sampling condition ($F=1$ in the unrestricted sample), and put
+\[
+ \nu(f)=\frac{\sum_{X-h_0<p\le X}(\log p) f(p)}
+ {\lfloor X\rfloor-\lfloor X-h_0\rfloor}.
+\]
+Write $\mathbb E_0$ for the uniform mean on $G_0$. The primitive-character bound in the proof of the prime comparison in~\cite[\S10]{typical} gives
+\begin{equation}\label{eq:raw-mv}
+ |\nu(f)-\mathbb E_0 Wf|\le \frac{\Delta}{16}\max_\chi|\mathbb E_0(f\overline\chi)|
+\end{equation}
+for functions with primitive conductors at most $Q$. Here $W$ is $1$ or $1-\tau_0\chi_*$ for a real character $\chi_*$ and $0\le\tau_0\le1$, and $0<\Delta/2\le W\le2$. Indeed the sum of absolute errors over the inducing primitive characters is bounded by $\Delta/16$ after normalization. Multiply by the largest Fourier coefficient before using the triangle inequality. In particular for $f\ge0$ the error is at most $\mathbb E_0 Wf/8$.
+
+Let $m_F=\mathbb E_0 WF$. In the restricted sample~\cite[\S10]{typical} gives $m_F\ge e^{-K(\log B_0)^3}$ with an absolute $K$. Use its exterior approximations $P^-\le F\le P^+$ with
+\[
+ \mathbb E_0(P^+-P^-)\le\exp\big(-(K+1)(\log B_0)^3-\sqrt V\big)=o(m_F).
+\]
+The added $\sqrt V$ in the exponent increases the bound on the logarithm of the conductor by $O(\sqrt V\log B_0)=o(V)$, so the conductors are still at most $Q^{1/2}$ after decreasing $\kappa$ if necessary. These inputs apply since $4B_0\le U$ and $4U^2<X/2$. In the unrestricted sample set $P^\pm=1$. By~\eqref{eq:raw-mv} on the gap we have $\nu(P^\pm)=\nu(F)+o(m_F)$ and $\nu(F)\asymp m_F$.
+
+\newpage
+Choose $c'_A$ sufficiently small that $(4U^2)^{J+t}\le Q^{1/2}$. For either choice $P_*$ of $P^\pm$ and either choice $H^\circ$ of $H^\pm$, apply~\eqref{eq:raw-mv} to $f=P_*(H^\circ-\theta)$. By~\eqref{eq:char-cell} all Fourier coefficients have magnitude at most $o(\theta)\mathbb E_0|P_*|$. Thus the error is $o(\theta m_F)$ since $\Delta\mathbb E_0|P_*|\le2\mathbb E_0 W|P_*|\ll m_F$. If $W$ is exterior, conditioning gives $\mathbb E_0 Wf=o(\theta m_F)$ as well. Otherwise $\chi_*$ is nontrivial at some $r\in\mathcal R$, so $m_F=\mathbb E_0 F$ and $\mathbb E_0 |P_*|\ll m_F$. The same conclusion follows from the two coefficients in $W$.
+
+Consequently $\nu(P_*H^\circ)=\theta\nu(F)+o(\theta m_F)$. Use
+\[
+ P^-H^+-P^+(H^+-H^-)\le FH\le P^+H^+.
+\]
+Both bounds have prime sum $(1+o(1))\theta\nu(F)$. Removing the logarithmic weights costs a relative $O(1/V)$, proving Theorem~\ref{thm:poisson}.
+
+\section{Intermediate counts and the probability of a deficit}\label{sec:interior}
+Fix $1<u<2$, let $U=X^{\alpha/k}$ as in Theorem~\ref{thm:weight}, and set
+\[
+ J=\lfloor u\log L\rfloor,\qquad
+ N=\frac{L^{2+u-u\log u}}{\sqrt{\log L}},\qquad R=2^J N .
+\]
+Assume $1\le k\le c_0 L^3$. Then $L\ge(\alpha V/c_0)^{1/4}$, so $4B_0\le U$ in the restricted sample for sufficiently small $\kappa$. The estimates hold in both samples, with constants allowed to depend on $u$.
+
+\begin{cor}\label{cor:interp}
+For $k\le cN$ the disjoint collections of Theorem~\ref{thm:weight} exist with $\gg R$ squarefree numerators outside an exceptional proportion
+\[
+ \ll(Ck/N)^k+X^{-c_2}.
+\]
+For $k\ge C' N$, with $C'$ sufficiently large, and a sufficiently small fixed $b>0$ we have
+\begin{equation}\label{eq:sharp}
+ e^{-C''N}\le \Pr\big(Z_\tau(p)\le b R\big)\le e^{-c'N}
+\end{equation}
+for positive constants $C'',c'$. Here $Z_\tau$ counts the squarefree numerators only from~\eqref{eq:prime-row}, before deletions.
+\end{cor}
+
+\sect{Counting rows of specified weight}
+With $S=\sum_{q\le P}1/q=\log L+O(1)$ the harmonic mass of squarefree $c\le P$ with $\omega(c)=j$ is at most $S^j/j!$. For $j=J$ this is sharp up to constants. To see this choose $J$ primes independently in $q_0<q\le P^\rho$ with probabilities proportional to $1/q$, taking $q_0$ large and $\rho>0$ small, both fixed. The normalizing sum is $S+O(1)$, so its $J$th power is comparable to $S^J$.
+
+\newpage
+The chance of any repetition is $O_u(\sum_{q>q_0}q^{-2})$ and the expected log product is $O_u(\rho\log P)$. Thus a positive proportion have distinct primes and product at most $P$. Divide by $J!$ to remove the ordering. From~\eqref{eq:wg-mean} and Stirling's formula, the conditional mean count of rows at level $J$ is therefore
+\[
+ \asymp L^2 S^J/J!\asymp N .
+\]
+The same centered moment argument as for Theorem~\ref{thm:weight}, with $g(c)=\mathbf1_{\omega(c)=J}$, gives $\gg N$ such rows, with the indicated error. Deleting at most $2k$ product rows still leaves $\gg N$, each supplying $2^J$ numerators. This proves the first assertion. Using instead the moment of order $2\lfloor cN\rfloor$ for $k\ge C'N$ proves the upper bound in~\eqref{eq:sharp}, since $Z_\tau$ is at least $2^J$ times the count on this level.
+
+\sect{Lower bound for the deficit probability}
+Take a large fixed integer $a_0$. Let $T$ count successful rows with $\omega(c)\ge J-a_0$, and let $Y$ sum the weights $\tau(c)$ of all remaining successes. Write $\lambda$ for the main term of~\eqref{eq:wg-mean} for $T$. By that formula and the preceding harmonic bounds,
+\[
+ N\ll_u\lambda\ll_{u,a_0}N,\qquad
+ \mathbb E_\xi Y\ll_u L^2\sum_{j<J-a_0}\frac{(2S)^j}{j!}
+ \ll_u (u/2)^{a_0} R .
+\]
+Indeed the terms $S^j/j!$ decrease geometrically from $J-a_0$ onwards since $u>1$, and the terms $(2S)^j/j!$ decrease geometrically going backwards from $J$ since $u<2$.
+
+Apply the one-family comparison of Section~\ref{sec:poisson} to $H=\mathbf1_{T=0}$. Taking $C'$ large in terms of $u,a_0$ ensures $L\lambda\le c'_1 V$ and $t+1\le 2k$ for the even Bonferroni order $t$ there. We have $\Pr(H=1)\sim e^{-\lambda}$. In addition
+\[
+ \mathbb E_\xi(H^+ Y)\le(1+o(1))e^{-\lambda}\mathbb E_\xi Y .
+\]
+Indeed each row of $Y$ rules out a hit counted by $T$ at the same prime. Conditioning on that row changes the probability of $H$ by a factor $1+O(U^{-1})$, and can only decrease the expected value of the error $\binom Tt$ by independence at the other primes. Apply~\eqref{eq:transfer} to $H^+ Y$. In the prime sample the probability of $H=1$ and $Y>bR$ is at most $O_u(b^{-1}(u/2)^{a_0}e^{-\lambda})$ by Markov's inequality. Choose $a_0$ sufficiently large. On $H=1$ we have $Z_\tau=Y$, which proves the lower bound in~\eqref{eq:sharp}.
+
+\section{Deterministic enumeration}\label{sec:det}
+Return to Section~\ref{sec:algorithm}. Bernstein~\cite[Theorems~18.2 and~21.3]{bern} finds a coprime base of a set of integers and factors each input over the base in time essentially linear in the input length. For $K$ positive integers of size $X^{O(1)}$, we can therefore list all their divisors through $Z$ in time $(K+Z)X^{o(1)}$, for $K,Z\le X^{O(1)}$.
+
+Indeed remove duplicates by sorting, retaining their indices. Adjoin all primes through $Z$, generated by sieving. Each such prime must be a base element. All remaining nonunit base elements have only prime factors greater than $Z$. Hence we know the powers of all primes through $Z$ in each integer. The divisor bound permits listing all products of these powers within the time stated. For inputs at most $Z^2$ this gives full factorization, since any remaining cofactor greater than one must be prime.
+
+\newpage
+\sect{Choosing a count}
+Put $J_0=(Rk)^{1/4}$, $M=RJ_0/k$ and $J_3=kP_3=\sqrt{W/Y}$. Our budget per block is $MX^{o(1)}$. This allows $O(\Err M)$ integers to be fully factored if their sizes are $O(M^2)$, or to have their divisors through $O(M)$ listed at any polynomial size. Note $R\ll M^2$ since $k\le6R$.
+
+If $W\le J_0$, count $BCG$ in its progression as at the start of Section~\ref{sec:third}. This costs $\ll\Err RW/k\le\Err M$, and both numbers to factor are $O(R)$. If $W>M$, use the first count. Its fixed product $I=\langle DALSHGv\rangle$ and the factor $f$ in~\eqref{eq:ef} satisfy
+\[
+ WI\asymp\langle DALSHGACt\rangle\ll R^2/k,\qquad
+ Wf\le8W\langle kHtv/C\rangle\ll\langle kAHt^2\rangle\ll R^2/k.
+\]
+Here $\langle kHat\rangle\asymp R/\langle DALS\rangle$ and $R^2/k\ll M^2$. Hence $I\ll M$ and we need only divisors $f\ll M$ of~\eqref{eq:ef}. The primitive pair count adds at most $O(\Err R/k)$ work.
+
+Now $J_0<W\le M$. If $kP_2\le J_0$, use the second count, which factors $ACt+LBa\ll RP_2\le M$. If $J_3\le J_0$, the third count has $WY>1$ and requires only divisors $w<2W\le 2M$ in~\eqref{eq:short}. Otherwise~\eqref{eq:product} gives $I\asymp RP_1\ll M$, and $\langle v\rangle\asymp\langle kAHat\rangle/J_3^2\ll\sqrt{R/k}$.
+If $\langle Bv\rangle>J_0$, use the first count. Indeed put $E_0=\langle kHav/B\rangle$ and $F_0=\langle kHtv/C\rangle$. By~\eqref{eq:scales},
+\[
+ J_3^4 E_0 F_0 W\langle Bv\rangle
+ = W^3\left\langle\frac{k^4 H^4 a^3 t v^3}{C^3}\right\rangle
+ \asymp\left\langle\frac{(kHat)^4 A^3}{a}\right\rangle\ll R^4=J_0^6 M^2 .
+\]
+Thus $E_0F_0\ll M^2$. By~\eqref{eq:indices}, $e\le8E_0$ and $f\le8F_0$. Skip values of~\eqref{eq:ef} above $64 E_0 F_0$ before factoring.
+
+Finally, if $\langle Bv\rangle\le J_0$, fix $D,A,L,S,H,a,t,v,B$ at cost $O(RJ_0/k)$. Factor the positive values of $kHatv-LSBa=C(BGv+ASt)$ to recover $C,G$. They are $O(R\sqrt{R/k})=O(M^2)$. All cases meet the budget. Trial division of $m$ costs $\sqrt m X^{o(1)}$ within the claimed time. Sum as in Section~\ref{sec:finish}. For all numerators use $m=1$ and expand~\eqref{eq:scale}, batching the gcds, each at most $3X$. This proves Corollary~\ref{cor:alg}.
+
+\begingroup\small
+\begin{thebibliography}{10}
+\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{band} C. Banderier, C. A. G\'omez Ruiz, F. Luca, F. Pappalardi and E. Trevi\~no. \href{https://doi.org/10.33044/revuma.1798}{\emph{On Egyptian fractions of length 3.}} Rev. Un. Mat. Argentina \textbf{62} (2021), 257--274.
+\bibitem{bern} D. J. Bernstein. \href{https://cr.yp.to/lineartime/dcba-20040404.pdf}{\emph{Factoring into coprimes in essentially linear time.}} J. Algorithms \textbf{54} (2005), 1--30.
+\bibitem{ep} C. Elsholtz and S. Planitzer. \emph{The number of solutions of the Erd\H{o}s--Straus equation and sums of $k$ unit fractions.} Proc. Roy. Soc. Edinburgh Sect. A \textbf{150} (2020), 1401--1427. \href{https://arxiv.org/pdf/1805.02945}{arXiv:1805.02945}.
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{hb} D. R. Heath-Brown. \href{https://arxiv.org/pdf/math/0210333}{\emph{The density of rational points on Cayley's cubic surface.}} Bonner Math. Schriften \textbf{360} (2003).
+\bibitem{hu} X. Hu. \href{https://hexagonmath.org/pdf/2612.02171}{\emph{Counting Egyptian fractions over all numerators via a truncated Vojta inequality.}} Hexagon:2612.02171v1 (2026).
+\bibitem{ll} N. Lebowitz-Lockard. \href{https://doi.org/10.1007/s40993-023-00504-3}{\emph{Egyptian fractions of bounded length.}} Res. Number Theory \textbf{10} (2024), article 16. Theorem numbering follows the \href{https://noahlockard.wordpress.com/wp-content/uploads/2022/06/bounded-egypt.pdf}{author's preprint}.
+\bibitem{lupa} F. Luca and F. Pappalardi. \href{https://arxiv.org/pdf/1905.06151}{\emph{On ternary Egyptian fractions with prime denominator.}} arXiv:1905.06151.
+\bibitem{mp} A. Mond and J. Portier. \href{https://doi.org/10.1007/s40993-022-00339-4}{\emph{Ternary Egyptian fractions with prime denominator.}} Res. Number Theory \textbf{8} (2022), article 41. \href{https://arxiv.org/pdf/2201.11805}{arXiv:2201.11805}.
+\bibitem{vojta} OpenAI. \href{https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf}{\emph{Vojta's conjecture and strong Bombieri--Lang.}} Preprint, 11 December 2026.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{alloc} \emph{Seven allocations of prime factors in the Erd\H{o}s--Straus equation.} Companion working draft, 15 December 2026.
+\bibitem{typical} \emph{Disjoint Erd\H{o}s--Straus solutions for almost all primes.} Companion working draft, 15 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}
