@@ -14,6 +14,8 @@ We use the [Elsholtz–Tao formulation](https://arxiv.org/abs/1107.1010), which 
 
 **The conjecture remains open in this project.** For each prime p in the six remaining residue classes modulo 840, it suffices to find one integer s with 0 < 2s < p where either of two divisor tests works. One uses 4s−1 and the other uses 4s. Lean proves both directions, including the reduction from all integers to these primes.
 
+[How long can both searches fail?](research/joint-depth.md) Lean proves that we can prescribe **both first indices** for a family of index pairs, in either order, while forcing many solutions with no shared denominator. The [paper](output/pdf/joint-depth.pdf) also estimates the proportion of primes missing both tests as the cutoff grows. The quantitative claim uses analytic estimates outside Lean.
+
 We can also prescribe a long delay. For every T with 4T−1 prime and greater than 7, infinitely many primes p ≡ 1 modulo 840 first pass either test at exactly T. These primes have solutions. This rules out a fixed cutoff for these two tests. The missing step is to force a hit somewhere in the allowed range for *every* remaining prime.
 
 [Either test can be the first to succeed](research/products.md#when-the-product-succeeds-first), at arbitrarily large steps. In fact, [every finite pattern](ErdosStraus/AdjacentDensity.lean) of the two tests through B seen at a prime p > 4B congruent to 1 modulo 840 recurs on a positive proportion of primes. This remains true with any fixed number of later disjoint pairs of solutions.

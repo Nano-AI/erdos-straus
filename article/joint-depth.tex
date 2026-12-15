@@ -1,0 +1,578 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Simultaneous delays for two Erdős--Straus searches},
+  pdfauthor={\ArticleAuthor},pdfsubject={Cubic logarithmic density bounds among residue classes and primes}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Simultaneous delays for two searches\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Analytic number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\Wt}{\mathcal W}
+\newcommand{\smooth}{\mathcal S}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Jac}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\rad}{\operatorname{rad}}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.035}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Simultaneous delays for two\\
+Erd\H{o}s--Straus searches\par}
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} Two searches for unit fraction representations of $4/p$ use consecutive moduli $4s-1$ and $4s$. The proportion of reduced classes satisfying $p\equiv1\pmod{840}$ and failing both tests through index $B$ is $\exp(-\Theta((\log B)^3))$. We prove the same order in the exponent among primes in long intervals ending at $X$ when $\log B\le\kappa_0(\log X)^{1/4}$. For either ordering of the two searches, the same bounds hold if both must first succeed between $B$ and $(1+\varepsilon)B$. We use Murakami's approximation by functions of bounded conductor and Gallagher's mean prime number theorem. A lower bound on either sign of a real character handles a possible exceptional zero.
+\end{quotation}
+
+\section{Two searches and their first successes}
+For a prime $p\equiv1\pmod4$ we seek positive integers satisfying
+\begin{equation}\label{eq:es}
+  \frac4p=\frac1x+\frac1y+\frac1z,\qquad x\le y\le z .
+\end{equation}
+A Type~I solution has one denominator divisible by $p$, and a Type~II solution has two. At each index $s\ge1$, test for positive integer parameters as follows.
+\begin{center}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Test & Parameters & Congruence\\
+\midrule
+Product & $D\mid s,\ w\mid4sD+1$ & $p\equiv-w\pmod{4s}$\\
+Split & $e\mid s^2$ & $p\equiv-4e\pmod{4s-1}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Let $i(p),j(p)$ be the first successful product and split indices, respectively, with $\infty$ allowed. No ordering restrictions enter the tests. For integers $B\ge210$ put
+\[
+ L=\log B,\quad M_B=\lcm(1,\ldots,4B),\quad G_B=(\Z/M_B\Z)^\times.
+\]
+On $G_B$ let $F_B$ indicate the classes equal to $1$ modulo $840$ that fail both tests for all $s\le B$. Write $\mu_B=\E_{G_B} F_B$ under uniform probability. For primes $p>4B$ in that progression, $F_B(p)=1$ precisely when $\min(i(p),j(p))>B$.
+
+\begin{thm}[Simultaneous delay]\label{thm:main}
+There are absolute $A>a>0$ such that for all large $B$,
+\[
+   e^{-A L^3}\le\mu_B\le e^{-a L^3}.
+\]
+There are absolute constants $\delta,\kappa_0>0$ such that for $X\to\infty$, uniformly in
+\begin{equation}\label{eq:range}
+ X^{1-\delta}\le h\le X/2,\qquad B\to\infty,\qquad L\le\kappa_0(\log X)^{1/4},
+\end{equation}
+the count $N_B(X,h)$ of primes $p\in(X-h,X]$ with $F_B(p)=1$ satisfies
+\begin{equation}\label{eq:prime}
+ \frac{h}{\log X}e^{-A L^3}\ \le\ N_B(X,h)\ \le\ \frac{h}{\log X}e^{-a L^3}.
+\end{equation}
+For each fixed $\varepsilon>0$ the lower bound holds even after imposing either chosen order
+\[
+ B<i(p)<j(p)\le(1+\varepsilon)B\qquad\text{or}\qquad
+ B<j(p)<i(p)\le(1+\varepsilon)B .
+\]
+\end{thm}
+Here and below we may enlarge $A$, decrease $a$ and shrink $\kappa_0$ by absolute factors. The threshold for $B$ in the last assertion may depend on $\varepsilon$.
+
+\newpage
+\section{Solutions after the delay}
+The two refinements below concern different proportions of the delayed primes. Throughout, disjointness means that no denominator occurs twice, including across solutions.
+
+\begin{thm}[Many solutions]\label{thm:many}
+In the range~\eqref{eq:range} the following statements hold.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item For either prescribed ordering in Theorem~\ref{thm:main}, its lower bound still holds if we require at least $2^{\lfloor L^2\rfloor-1}$ pairs of solutions, one of each type per pair, all disjoint. Within each pair the first denominator $X_1$ of Type~I and the second denominator $ps$ of Type~II satisfy $4X_1-p=4s-1$. We may also require $w=3$, $D=1$ at the first product hit and $i(p)$ to equal the least Type~I parameter $d$ defined below.
+\item For absolute $C>1$ and $c>0$, all but a proportion at most $e^{-cL^3}$ of the $N_B(X,h)$ primes admit at least $cL^3$ disjoint Type~II solutions from indices $B<s\le B^C$.
+\end{enumerate}
+\end{thm}
+
+\noindent\lead{Context.}
+Murakami~\cite[Theorem 5.3]{mur} proves the cubic logarithmic exponent for avoiding the split classes alone. His Theorem~8.3 assumes Dirichlet GRH and gives a relative asymptotic for that search in $(X/2,X]$ at a small constant times the quarter power of $\log X$. Our prime bounds are unconditional but have different constants in the two exponents. We use his Lemmas~A.1 and~A.2 and the proof of his Lemma~8.1, and for Theorem~\ref{thm:many}(2) also his Lemma~4.2. The product classes require additional estimates for divisors of $4D^2M+1$.
+
+\smallskip\noindent\lead{Arithmetic of the tests.}
+Suppose $p>4s^2+1$. For a product hit put $d=sD$ and
+\[
+ x=(p+w)/4,\quad k=(x+pd)/w,\quad y=xk/d,\quad z=pk.
+\]
+Here $w<p$, $s\mid x$ and $d\mid x^2$. The identity $4k=p(4d+1)/w+1$ gives integrality since $w$ and $(4d+1)/w$ are both $3$ modulo $4$. As $(w,d)=1$, the equality $wxk=x^2+pdx$ gives $d\mid xk$. We have $x<p$, $k>d$ and $p\nmid xk$, so the triple is strictly ordered and of Type~I. For a split hit put $R=4s-1$, $f=s^2/e$ and
+\begin{equation}\label{eq:typeII}
+ x=(ps+e)/R,\qquad y=ps,\qquad z=pZ,\quad Z=(pf+s)/R .
+\end{equation}
+Both numerators vanish modulo $R$ since $ef=s^2$ and $4s\equiv1\pmod R$. The bound on $p$ implies $x<p$ and $Z>s$. Substitution proves~\eqref{eq:es} for each triple.
+
+Conversely, in a Type~I solution write the multiple of $p$ as $pk$ and the other denominator besides $x$ as $u$. Since $p/4<x\le3p/4$, setting $w=4x-p$ gives $(wk-x)u=pxk$. As $p\nmid u$, we have $wk=x+pd$, $du=xk$ for some $d>0$, giving $u<pk$ and $x^2=d(wu-px)$. Also $w\mid p(4d+1)$ and $(p,w)=1$. Taking the least $s$ with $d\mid s^2$ gives $s\mid x$, $s\mid d$ and $D=d/s\mid s$ by prime valuations.
+
+In Type~II, $y=ps$ and $z=pZ$ give $eZ=sx$ for $e=ws-x>0$. Since $x=ws-e$ and $(e,w)=1$, we have $e\mid s^2$, and $p+4e=Rw$. See also~\cite[Propositions 2.2--2.3 and 2.6--2.7]{et} and~\cite[\S\S3--4]{interval}. In particular a prime with a long delay in both tests may still have a solution at the smallest possible first denominator $(p+3)/4$.
+
+\smallskip\noindent\lead{Examples.}
+Both primes are $1$ modulo $840$. Exhausting the tests through the indicated indices gives the following first hits, with $w=3$ and $D=1$ for the product.
+\begin{center}
+\begin{tabular*}{0.91\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Prime $p$ & Product $i(p)$ & Split $j(p)$ & $4j(p)-1$ & $e$\\
+\midrule
+$26\,786\,761$ & $17$ & $18$ & $71$ & $12$\\
+$23\,385\,443\,761$ & $53$ & $48$ & $191$ & $32$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\newpage
+\section{The residue classes and their moments}
+Write $\tau(n)$ for the number of divisors and $\omega(n)$ for the number of distinct prime factors. Define sets of reduced classes, counted without multiplicities, by
+\begin{align*}
+ \Wt_{4s}   &=\{-w\bmod 4s:D\mid s,\ w\mid4sD+1,\ w\equiv3\pmod4\},\\
+ \Wt_{4s-1} &=\{-4e\bmod(4s-1):e\mid s^2\}.
+\end{align*}
+Other sets are empty. The restriction on $w$ is automatic on $1\bmod 840$. Put $H_R=|\Wt_R|$. Reducing $e/s=a/b$ to lowest terms gives $s=abt$ and $e=a^2t$ for some $t\ge1$, since $e\mid s^2$. Conversely any $ab\mid s$ gives $e=as/b\mid s^2$. Thus
+\begin{equation}\label{eq:wit}
+ \Wt_{4s-1}=\{-ab^{-1}\bmod(4s-1):ab\mid s\}.
+\end{equation}
+These are precisely Murakami's witness classes~\cite[p.~2]{mur}. His Theorem~5.3 with modulus cutoff $4B$ gives the upper bound on $\mu_B$, since imposing product avoidance only decreases the mean.
+
+\begin{lem}[Square obstruction]\label{lem:square}
+No member of $\Wt_R$ is a square unit modulo $R$.
+\end{lem}
+\begin{proof}
+For $R=4s-1$ each prime $\ell\mid s$ has Jacobi symbol $(\ell/R)=1$. For odd $\ell$ this follows from quadratic reciprocity and $R\equiv-1\pmod\ell$, and for $\ell=2$ from $R\equiv7\pmod8$. Hence $(-4e/R)=-1$, as in~\cite[Lemma 4.5]{mur}.
+
+If $-w$ is a square modulo $4s$, then for every odd $\ell\mid s$ we have $(\ell/w)=(-w/\ell)=1$ since $w\equiv3\pmod4$. For $2\mid s$ we also have $w\equiv7\pmod8$. Thus $(sD/w)=1$, contradicting $4sD\equiv-1\pmod w$ and $(-1/w)=-1$.
+\end{proof}
+
+\begin{lem}[Harmonic moments]\label{lem:higher}
+For fixed integers $k\ge0$, $j\ge1$, some $A_{k,j}$ satisfies
+\[
+ \sum_{R\le U}\frac{\tau(R)^k H_R^j}{R}\ll_{k,j}(\log(2U))^{A_{k,j}}\qquad(U\ge1).
+\]
+\end{lem}
+\begin{proof}
+We use $\sum_{n\le U}\tau(n)^m/n\ll_m(\log(2U))^{O_m(1)}$ for fixed $m$, by the Euler product and Mertens' estimate. Since $H_{4s-1}\le\tau(s^2)\le\tau(s)^2$, Cauchy--Schwarz separates the factors at $s$ and $4s-1$ and proves the split bound.
+
+For products, $H_{4s}^j\le\tau(s)^{j-1}\sum_{MD=s}\tau(4MD^2+1)^j$. In a dyadic box fix the variable in the shorter range and let the other vary over $V\le v<2V$. Here $n=4MD^2+1\ll V^3$. For $V\ge2$ we have
+\[
+ \tau(n)^m\ll_m\sum_{d\mid n,\ d\le V}\tau(d)^{O_m(1)} .
+\]
+Indeed only boundedly many prime factors exceed $V$. Pack the rest, with repetition, into successive products at most $V$, starting a new product only when the next prime would exceed the bound. Adjacent products multiply to more than $V$, so there are $O(1)$ products. Use submultiplicativity and the largest of their divisor counts, allowing $d=1$.
+
+For odd $d$, $d\mid n$ gives at most $2^{\omega(d)}$ classes for $v$ modulo $d$. Roots are simple at odd primes, and even $d$ never occurs. Summing over $v$ therefore costs
+\[
+ \ll_m V\sum_{d\le V}\frac{2^{\omega(d)}\tau(d)^{O_m(1)}}d
+ \ll_m V(\log(2V))^{O_m(1)} .
+\]
+Divide by $MD$ and sum over the boxes. Cauchy--Schwarz with $m=2j$ separates the remaining powers of $\tau(4MD)\le3\tau(M)\tau(D)$, as required.
+\end{proof}
+
+\newpage
+\section{A weighted first moment}
+For the cost of imposing many exclusions, the exponent of the logarithm matters. The weights below allow a small loss at each prime dividing a modulus.
+
+\begin{lem}\label{lem:weighted}
+For each fixed $K>0$ and $f(n)=\prod_{\ell\mid n}(1+K\ell^{-1/4})$, where $\ell$ denotes a prime,
+\begin{equation}\label{eq:weighted}
+ \sum_{R\le U}\frac{f(R)H_R}{R}\ll_K(\log(2U))^3.
+\end{equation}
+\end{lem}
+\begin{proof}
+Write $f(n)=\sum_{d\mid n}g(d)$, with $g(d)=\mu(d)^2 K^{\omega(d)}d^{-1/4}$ and $\mu$ the M\"obius function. We use $\tau(n)^m\ll_{m,\eta}n^\eta$ for any fixed $\eta>0$.
+
+\smallskip\noindent\lead{Split classes.}
+We have $\tau(s^2)\le\tau_3(s)=\sum_{abc=s}1$, by comparing prime powers. In a dyadic box for $a,b,c$, fix the two variables in the shorter ranges with product $m$ and vary the remaining $v$ in $[V,2V)$. Expand $f(4mv-1)$. The terms with $d>V$ total
+\[
+ \ll_K V^{-1/4}\tau(4mv-1)^{O_K(1)}\ll_K1
+\]
+for each triple since $4mv-1\ll V^3$. Each $d\le V$ selects at most one class of $v$ and contributes at most $O(Vg(d)/d)$ to the sum over $v$. The series $\sum_d g(d)/d$ converges. Thus the weight $1/(4abc-1)$ leaves $O_K(1)$ per box and there are $O((\log(2U))^3)$ boxes.
+
+\smallskip\noindent\lead{Product classes.}
+For $A\le M<2A$, $H\le D<2H$, expand $f(4MD)\le f(4)f(M)f(D)$ over $i\mid M$, $j\mid D$. Terms with $ij>(AH)^{1/2}$ contribute at most
+\[
+ \ll_K (AH)^{-1/8}\tau(MD)^{O_K(1)}\tau(4MD^2+1)\ll_K1
+\]
+per pair, including the divisor weight. For smaller $ij$ put $M=im$, $D=jn$. By Elsholtz and Tao~\cite[Proposition 1.4]{et},
+\[
+ \sum_{m\le2A/i,\ n\le2H/j}\tau(4ij^2mn^2+1)
+ \ll \frac{AH}{ij}\log(2AH)\log(2ij).
+\]
+Indeed $4ij^2\le4AH$ is polynomial in the reduced area $AH/(ij)\ge(AH)^{1/2}$, and we may enlarge either endpoint to $2$. Since $\sum_{i,j}g(i)g(j)\log(2ij)/(ij)$ converges, the harmonic contribution is $O_K(\log(2AH))$ per box. Summing the $O((\log(2U))^2)$ boxes proves~\eqref{eq:weighted}.
+\end{proof}
+
+\noindent\lead{Character sums in the divisor estimate.}
+For clarity, in the notation of Elsholtz and Tao~\cite[(7.11)]{et}, the small and large $q$ ranges may be handled as follows. For nonsquare $q\le A$ coprime to $2k$, the Jacobi symbol $(-ka/q)$ restricted to odd $a$ has mean zero over a period $2q$. The resulting $O(q)$ partial sums contribute $O(A\log B)$ in total. Square $q$ contribute at most $O(A\log B\sum_{m\ge1}m^{-2})$ by the trivial bound. For $q>kA$ and fixed $a$, the function $q\mapsto(-ka/q)$, set to zero on even $q$, is an odd character modulo $8ka$ by quadratic reciprocity. Its partial sums are $O(ka)$, so summation by parts with the decreasing weight $\log(B/q)/q$ gives $O(\log B)$ for each $a\le A$. In the middle range $A<q\le kA$ absolute values suffice.
+
+\newpage
+\section{Choosing residues one prime at a time}\label{sec:process}
+We need a lower bound stable under imposing an extra character condition. For an integer $Y\ge840$ retain any subfamily of the sets $\Wt_R$ with $R\le Y$, possibly deleting individual classes. Choose $M$ with $840\mid M$, $R\mid M$ for every retained $R$, and $M\mid\lcm(1,\ldots,Y)$. Write $G=(\Z/M\Z)^\times$. Let $F$ indicate $1\bmod840$ and avoidance of the retained classes.
+
+\begin{prop}[Uniform lower bound]\label{prop:crt}
+There exist absolute constants $y_0,A_0$ such that
+\[
+ \E_G F\ge e^{-A_0(\log Y)^3},\qquad
+ \E_G(F\ind_{\chi=\sigma})\ge e^{-A_0(\log Y)^3}\quad(\sigma=\pm1)
+\]
+for any real character $\chi$ of $G$ whose conductor has a prime divisor $>y_0$.
+\end{prop}
+
+\noindent\lead{Construction of a measure.}
+By the Chinese remainder theorem (CRT), a uniform unit has independent coordinates at the prime powers dividing $M$. Choose a large fixed $y_0\ge 16$. At primes $\ell\le y_0$ choose uniform square units, conditional on $1\bmod840$. By Lemma~\ref{lem:square} this avoids every class supported on these primes. Process the remaining prime powers in increasing prime order. For each retained $R$ whose largest prime factor is $\ell$, write $R=\ell^a u$. All coordinates of the current prefix $z$ modulo $u$ are known. Form
+\begin{equation}\label{eq:load}
+ X_\ell(z)=\sum_{\substack{R=\ell^a u\le Y\\a\ge1,\ P^+(u)<\ell}}
+ \frac{\#\{w\in\Wt_R:\ w\equiv z\pmod u,\ w\text{ retained}\}}{\varphi(\ell^a)} ,
+\end{equation}
+where $P^+(1)=1$. This bounds the fraction of the current coordinate excluded by the new tests. Discard the entire prefix if $X_\ell>\ell^{-1/4}$. Otherwise choose uniformly among the allowed values of the new coordinate.
+
+We keep the resulting subprobability measure, without rescaling after discards. Write $\E_*$ for integration over the living prefixes just before the prime in question. For a divisor $d$ of the product of the prime powers already chosen, the mass of any one class modulo $d$ is bounded by both
+\begin{equation}\label{eq:prefix}
+ K(d)=C_0\frac{2^{\omega(d)}}{\varphi(d)},\qquad
+ \frac{C(y_0)}{\varphi(d)}\prod_{\ell\mid d}(1+2\ell^{-1/4}).
+\end{equation}
+Indeed the square units have index two at odd prime powers and at most four at powers of two. Conditioning on $1\bmod840$ costs at most $\varphi(840)$, independently of $y_0$. Subsequently the density relative to a uniform coordinate is at most $(1-\ell^{-1/4})^{-1}\le1+2\ell^{-1/4}\le2$. These bounds also hold after projecting to smaller powers. Multiplying along the specified coordinates proves~\eqref{eq:prefix} with absolute $C_0$, since all unspecified choices have total mass at most one.
+
+\smallskip\noindent\lead{Expected cost.}
+Apply the second estimate in~\eqref{eq:prefix} with $d=u$ to each class in~\eqref{eq:load}. Since $(\ell,u)=1$, Lemma~\ref{lem:weighted} gives
+\begin{equation}\label{eq:firstload}
+ \sum_{\ell>y_0}\E_* X_\ell
+ \ll_{y_0}\sum_{R\le Y}\frac{H_R}{\varphi(R)}
+           \prod_{\ell\mid R}(1+2\ell^{-1/4})
+ \ll_{y_0}(\log Y)^3 ,
+\end{equation}
+absorbing $R/\varphi(R)$ by increasing the constant $K$ in that lemma.
+
+\newpage
+\section{Bounding the discarded mass}
+The expectation in~\eqref{eq:firstload} suffices to control the cost of a typical completed path. To show that paths reach the end with positive mass we need a bound independent of $Y$ at each prime.
+
+\begin{lem}\label{lem:fourth}
+For an absolute $C_1$ and every $\ell>y_0$ in the construction,
+\[
+ \E_* X_\ell^4\ll\ell^{-3}(\log\ell)^{C_1}.
+\]
+The implied constant is independent of $Y$ and $y_0$.
+\end{lem}
+\begin{proof}
+Four compatible tests on earlier coordinates specify one class modulo the least common multiple of their four $u$'s. For an incompatible tuple the mass is zero. Using the first bound of~\eqref{eq:prefix} at the least common multiple and adding nonnegative terms gives
+\[
+ \E_* X_\ell^4\le
+ \sum_{P^+(d)<\ell}K(d)
+   \left(\sum_{\substack{u\mid d,\ a\ge1\\ \ell^a u\le Y}}
+          \frac{H_{\ell^a u}}{\varphi(\ell^a)}\right)^4.
+\]
+The total weight in the inner sum without $H$ is $O(\tau(d)/\ell)$. By H\"older the fourth power is at most a constant times
+\[
+ \frac{\tau(d)^3}{\ell^3}
+ \sum_{\substack{u\mid d,\ a\ge1\\ \ell^a u\le Y}}\frac{H_{\ell^a u}^4}{\varphi(\ell^a)}.
+\]
+Now $K(d)\le C_0\tau(d)^2/d$. Summing over $d=uv$ uses
+$\sum_{P^+(v)<\ell}\tau(v)^5/v\ll(\log\ell)^{O(1)}$ by Euler products. Hence
+\begin{equation}\label{eq:smooth}
+ \E_* X_\ell^4\ll
+ \frac{(\log\ell)^{O(1)}}{\ell^3}
+ \sum_{P^+(R)\le\ell}\frac{\tau(R)^5H_R^4}{R}.
+\end{equation}
+To bound the last sum, take $\alpha=1/\log\ell$. Rankin's inequality gives
+\[
+ \sum_{\substack{P^+(R)\le\ell\\R>U}}\frac1R
+ \le U^{-\alpha}\prod_{q\le\ell}(1-q^{-1+\alpha})^{-1}
+ \ll U^{-\alpha}\log\ell ,
+\]
+where the product is over primes. Indeed $q^\alpha-1\ll\alpha\log q$, and $\sum_{q\le\ell}(\log q)/q\ll\log\ell$, so the product is within a constant factor of Mertens' product.
+
+On $e^{j(\log\ell)^2}<R\le e^{(j+1)(\log\ell)^2}$, Cauchy--Schwarz, the last bound and Lemma~\ref{lem:higher} with $(k,j)$ there equal to $(10,8)$ give a contribution to the sum in~\eqref{eq:smooth} of at most
+\[
+ \ll ((j+1)\log\ell)^{O(1)}\ell^{-j/2}.
+\]
+Summing over $j\ge0$ proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:crt}]
+Markov's inequality bounds the total discarded mass by $\sum_{\ell>y_0}\ell\,\E_*X_\ell^4$. Fix $y_0$ so this is below $1/32$ and $y_0^{-1/4}\le1/8$. By~\eqref{eq:firstload} completed paths with $\sum_\ell X_\ell\le C_2(\log Y)^3$ have mass at least $15/16$ for a sufficiently large absolute $C_2$. Indeed later discards can only reduce the mass integrated at earlier steps.
+
+\newpage
+For a specified sign, take the last coordinate on which $\chi$ is nontrivial. Before deleting forbidden values, each sign of the final character has probability $1/2$ for every prefix. On each prefix continuing at this step both signs therefore have conditional mass at least $1/2-1/8$. At least $31/32$ of the original mass reaches and continues at this step. Later discards and excessive total cost together lose at most $1/16$. Thus either sign retains at least $1/4$ of the original mass on completed paths of bounded cost.
+
+For each such path, its uniform probability divided by its probability in the construction is at least
+\[
+ c(y_0)\prod_{\ell>y_0}(1-X_\ell)
+ \ge c(y_0)\exp(-2C_2(\log Y)^3).
+\]
+The initial constant is positive because the square and progression restrictions involve only a fixed set of primes and have bounded index. All completed paths satisfy $F=1$. This proves both assertions and in particular the lower bound on $\mu_B$ with $Y=4B$.
+\end{proof}
+
+\section{Approximation with bounded conductors}
+For a function $P$ on $G$ use normalized multiplicative Fourier coefficients $\widehat P(\chi)=\E_G P\bar\chi$ and $P=\sum_\chi\widehat P(\chi)\chi$. The conductor is that of the unique inducing primitive Dirichlet character. We use the following consequence of Murakami's finite-alphabet results.
+
+\begin{lem}\label{lem:approx}
+For $F$ as in Section~\ref{sec:process} and $0<\xi<1$ there are real functions
+\[
+ P^-\le F\le P^+,\qquad \E_G(P^+-P^-)\le\xi
+\]
+whose nonzero Fourier coefficients have
+\begin{equation}\label{eq:support}
+ \log\cond(\chi)\ll\log Y\big(\log Y+\log(1/\xi)\big).
+\end{equation}
+\end{lem}
+\begin{proof}
+We give the reduction to~\cite[Lemmas A.1--A.2]{mur}, following the proof of Lemma~8.1 there. Write a uniform unit in base $\ell$ at each $\ell^a\parallel M$. Group the digits into consecutive blocks ending at positions $1,2,4,\ldots$, truncating at $a$. The first digit is nonzero. These blocks are independent uniform alphabets. Charge a block ending at $b$ the cost $b\log\ell$. Each residue test modulo $R$ specifies membership on blocks of total cost at most $4\log R$, by summing the endpoints meeting each digit prefix. A function on blocks of total cost $D$ factors through a modulus with logarithm at most $D$, by taking the largest used endpoint at each prime. Fourier support is therefore restricted to log conductors at most $D$, also for sums of such functions.
+
+Let $C_1,\ldots,C_m$ be the forbidden class indicators, including all unwanted classes modulo $840$, so $m\ll Y^2$. For a union of $m$ conjunctions of cost at most $W$, Murakami's Lemma~A.1 gives a pointwise minorant of its complement with mean deficit at most $\eta$, expressible as a sum of functions on blocks of cost at most
+\[
+ O\big(W(1+\log(m+2)+\log(1/\eta))\big).
+\]
+Take $W=4\log Y$, $\eta=\xi/2$ to obtain $P^-$. For the other direction put $F_j=\prod_{i\le j}(1-C_i)$ with $F_0=1$, and take minorants $A_j\le F_j$ of mean deficit at most $\xi/(2m)$. Since $1-F=\sum_i C_iF_{i-1}$, the function $P^+=1-\sum_i C_iA_{i-1}$ has mean excess at most $\xi/2$ and majorizes $F$. Multiplication by $C_i$ adds at most $W$ to the cost. This gives~\eqref{eq:support}.
+\end{proof}
+
+\newpage
+\section{A prime estimate with one possible exceptional character}
+Write $I=(X-h,X]$, $H_I=\#(I\cap\Z)$ and $\vartheta_I(\chi)=\sum_{p\in I}\chi(p)\log p$ over primes. We use Gallagher's theorem~\cite{gallagher} in the form of Montgomery and Vaughan~\cite[Lemmas 4.1, 4.3 and (4.1)--(4.2)]{mv}. For $\exp(\sqrt{\log X})\le P\le X^{c_4}$ there is at most one exceptional primitive character $\chi_*$ of conductor at most $P$. It is real quadratic with a real zero $\beta$ satisfying $0<1-\beta\ll1/\log P$. Put $J_I=\sum_{n\in I\cap\Z}n^{\beta-1}$ when it exists. Then
+\begin{equation}\label{eq:mv}
+ \sum_{q\le P}\ \sideset{}{^*}\sum_{\chi\bmod q}
+ \left|\vartheta_I(\chi)-\ind_{\chi=\ind}H_I+\ind_{\chi=\chi_*}J_I\right|
+ \ll (h+X/P)\exp\left(-c_3\frac{\log X}{\log P}\right).
+\end{equation}
+The star restricts the sum to primitive characters, with $\ind$ the character of conductor one. The exceptional term is omitted if absent. Here $c_3,c_4>0$ are absolute. Use the maxima in~\cite[(4.2)]{mv} with outer parameter $N=X$, right endpoint $\lfloor X\rfloor$ and integer length $H_I=\lfloor X\rfloor-\lfloor X-h\rfloor$. The normalizing denominator is $H_I+X/P\ll h+X/P$.
+
+Choose a sufficiently small fixed $\delta>0$, and put $P=X^\delta$. In~\eqref{eq:range} the right side of~\eqref{eq:mv} is then at most $H_I/32$ for large $X$. The same $P$ and possible exception apply to every $h$. All prime divisors of the CRT moduli below are less than $X/2$. Distinct characters of a fixed CRT group induce distinct primitive characters and agree with them at every prime of $I$. Hence for any function $V$ on that group supported in conductor at most $P$,
+\begin{equation}\label{eq:transfer}
+ \sum_{p\in I}V(p)\log p
+ =H_I\E V-J_I\widehat V(\chi_*)+E,\qquad
+ |E|\le \frac{H_I}{32}\E|V|.
+\end{equation}
+Here $\widehat V(\chi_*)=0$ if the exceptional character does not lift to the group. Indeed, bound each coefficient by $\E|V|$ and sum the prime errors using~\eqref{eq:mv}. This use of the maximum Fourier coefficient is the reason a sum of absolute Fourier coefficients is unnecessary.
+
+\begin{prop}[Transfer with extra congruences]\label{prop:transfer}
+Let $F,G,M$ be as in Section~\ref{sec:process}, with $\log Y\le K L$ for a fixed $K\ge2$. At a modulus $T$ coprime to $M$, impose a single reduced class with indicator $A_T$, where $\log T\le K L^3$ and $T=1$ is allowed. If $\chi_*$ exists, assume the largest prime factor of its conductor does not divide $T$. For $\kappa_0$ sufficiently small in terms of $K$,
+\begin{equation}\label{eq:pinned}
+ \#\{p\in I\text{ prime}:F(p)A_T(p)=1\}
+ \gg\frac{h}{\varphi(T)\log X}\exp(-A_0(\log Y)^3).
+\end{equation}
+For any fixed $D>A_0$ we also have, shrinking $\kappa_0$ in terms of $K,D$,
+\begin{equation}\label{eq:upper}
+ \#\{p\in I\text{ prime}:F(p)=1\}
+ \ll\frac{h}{\log X}\left(\E F+\exp(-D(\log Y)^3)\right).
+\end{equation}
+\end{prop}
+
+\newpage
+\begin{proof}
+Use Lemma~\ref{lem:approx} with $\xi=\exp(-D(\log Y)^3)$, taking $D\ge A_0+1$ without loss. Work on the unit group modulo $MT$. We have $\log\cond(\chi)\ll_{K,D}L^4$ on the support of $P^\pm$. Multiplication by $A_T$ adds at most $\log T$ since the conductor of a product divides the least common multiple of the conductors. Choose $\kappa_0$ so that all conductors after multiplication are at most $P^{1/3}$. This is possible since $L^4\le\kappa_0^4\log X$.
+
+\smallskip\noindent\lead{Upper bound.}
+Apply~\eqref{eq:transfer} to $P^+$, which is nonnegative. Since $0\le J_I\le H_I$, the weighted sum is at most $(2+1/32)H_I(\E F+\xi)$. All weights $\log p$ are comparable to $\log X$, proving~\eqref{eq:upper}.
+
+\smallskip\noindent\lead{Lower bound.}
+Put $V_0=A_T P^-$. If $\chi_*$ does not occur in its Fourier support, set $U=1$. Otherwise lift $\chi_*$ to the CRT group and set
+\[
+ U=\frac{1-\chi_*}{2}.
+\]
+In this second case its conductor is at most $P^{1/3}$. The largest prime divisor of the conductor exceeds $y_0$ for all large $X$. Indeed a primitive quadratic conductor has odd part squarefree and two-part at most $8$, since squares among odd prime-power units have index two and every unit $1\bmod8$ is a square at higher powers of two. For bounded prime support only finitely many characters can arise, and none has a zero at $1$. The exceptional interval shrinks to $1$. By the assumption on $T$, this large prime belongs to $M$. Thus on the imposed class modulo $T$, $U$ selects one of the two signs of a real character of $G$ to which Proposition~\ref{prop:crt} applies.
+
+By independence of the two moduli, in both cases
+\[
+ m=\E(UA_TF)\ge\frac{e^{-A_0(\log Y)^3}}{\varphi(T)},\qquad
+ \E|UA_T(F-P^-)|\le\frac{\xi}{\varphi(T)}\le m/16.
+\]
+Now $V=UV_0\le A_T F$, $\E V\ge15m/16$ and $\E|V|\le17m/16$. All conductors are at most $P^{2/3}$. When we have used the sign restriction,
+\[
+ \widehat V(\chi_*)=-\E V
+\]
+exactly, since $V$ vanishes on the positive sign. The exceptional contribution to~\eqref{eq:transfer} is then nonnegative. In the other case it is zero. This gives a weighted sum at least $H_I m/2$, proving~\eqref{eq:pinned}.
+\end{proof}
+
+\noindent\lead{Why the quarter power occurs.}
+The CRT lower bound requires an absolute approximation error smaller than $\exp(-A_0(\log Y)^3)$. At this accuracy~\eqref{eq:support} costs $O((\log Y)^4)$ in log conductor. Gallagher's estimate allows a small constant times $\log X$, which is enough throughout~\eqref{eq:range}. This comparison only describes the range of the argument.
+
+\smallskip\noindent\lead{Application to the original cutoff.}
+With $Y=4B$, $T=1$ and both families present, Proposition~\ref{prop:transfer} and the CRT bounds give~\eqref{eq:prime}. The argument gives no relative asymptotic for the prime count. For $h=X/2$ and $B=\lfloor\exp(\kappa(\log X)^{1/4})\rfloor$, $0<\kappa\le\kappa_0$ fixed, the proportion among all primes in the interval is
+\[
+ \exp\big(-\Theta_\kappa((\log X)^{3/4})\big).
+\]
+The denominator here is comparable to $X/\log X$ by the prime number theorem. More generally~\eqref{eq:transfer} with $V=1$ gives a denominator comparable to $h/\log X$ throughout~\eqref{eq:range}.
+
+\newpage
+\section{Prescribing which search succeeds first}\label{sec:pin}
+Fix $\varepsilon>0$ and put $\eta=\min(\varepsilon/2,1/4)$. Put $k=\lfloor L^2\rfloor$. Choose a prime $r\equiv5\pmod{12}$ and distinct primes $q_1<\cdots<q_k$ with $q_i\equiv23\pmod{24}$ so that
+\begin{equation}\label{eq:windows}
+  B<r<(1+\eta)B,\qquad B<q_i/4<(1+\eta)B .
+\end{equation}
+Choose $r$ in the lower third of this open interval and all $q_i/4$ in the upper third, or conversely. The prime number theorem for fixed progressions gives $\gg_\eta B/\log B$ choices in each interval. We omit the largest prime factor of the exceptional conductor, if present. There is room for these choices even if $B$ grows arbitrarily slowly with $X$. In particular $3r<q_1<5r$, and $r,(q_1+1)/4$ are distinct, in the desired order and both at most $(1+\varepsilon)B$ for large $B$.
+
+Let $Q=\prod_i q_i$. We impose
+\begin{equation}\label{eq:pins}
+ p\equiv-3\pmod r,\qquad 3p+2\equiv0\pmod Q.
+\end{equation}
+These are a single reduced class modulo $T=rQ$, with $\log T=O(L^3)$. Take as base exclusions all product moduli $4s<4r$ and split moduli $4s-1<q_1$, except $3r$. Include the condition $1\bmod840$. No $q_i$ divides a base modulus, since $q_i>r$ and every split modulus is smaller than $q_1$. Neither does $r$. In fact $r$ cannot divide $4s$ for $s<r$, and the only multiple of $r$ congruent to $3$ modulo $4$ below $q_1$ is $3r$. Thus the least common multiple $M$ of the base moduli and $840$ is coprime to $T$.
+
+\begin{lem}\label{lem:exception}
+For every prime $r>5$ with $r\equiv5\pmod{12}$, $p\equiv-3\pmod r$ precludes a split hit at $4s-1=3r$.
+\end{lem}
+\begin{proof}
+By~\eqref{eq:wit} a hit requires $ab\mid s=(3r+1)/4$ and $a\equiv3b\pmod r$. Since $a,b\le s<r$, write $3b-a=jr$ with $j=0,1,2$. The case $j=0$ would give $3\mid s$, impossible. If $j=1$, then $b>r/3$ and $a\le s/b<3$, while $a\equiv-r\equiv1\pmod3$. Thus $a=1$, and $4s=9b-2$ forces $b\mid2$, a contradiction. Finally $j=2$ gives $b>2r/3$, $a<2$ and $a\equiv-2r\equiv2\pmod3$, also impossible.
+\end{proof}
+
+With $Y=\lceil5B\rceil$ and an absolute $K$ covering both size bounds, Proposition~\ref{prop:transfer} yields at least $(h/\log X)e^{-O(L^3)}$ primes satisfying the base conditions and~\eqref{eq:pins}, since $\varphi(T)\le T$. The missing exclusion holds by Lemma~\ref{lem:exception}. At $s=r$ the product test succeeds with $D=1$, $w=3$, because $3\mid4r+1$ and $4r\mid p+3$. At $s=(q_i+1)/4$ the split test succeeds with $a=2$, $b=3$ in~\eqref{eq:wit}, since $6\mid s$ and $q_i\mid3p+2$. Consequently
+\[
+ i(p)=r,\qquad j(p)=(q_1+1)/4.
+\]
+Moreover the least Type~I product parameter $d$ is $r$. Any smaller $d$ would give $s\le d$ in Section~2. This completes Theorem~\ref{thm:main}.
+
+\smallskip\noindent\lead{The same order constraints on residue classes.}
+Put $B'=\lfloor(1+\varepsilon)B\rfloor$. Both orders can also be counted separately on $G_{B'}$. Indeed $MT\mid M_{B'}$, so projecting a uniform unit to the base and prescribed coordinates gives independent uniform units. By Proposition~\ref{prop:crt} each prescribed order together with $1\bmod840$ has probability at least $e^{-O(L^3)}/\varphi(T)=e^{-O(L^3)}$. Its probability is at most $\mu_B$ by projection to $G_B$.
+
+\newpage
+\section{Pairs from the prescribed congruences}\label{sec:pairs}
+We prove Theorem~\ref{thm:many}(1) on the same set of primes as in Section~\ref{sec:pin}. The construction uses the paired formulas of Dahan~\cite[Theorems 3.9 and 3.14]{dahan} and the separation argument of~\cite[\S4]{pairs}. Each odd-cardinality subset of the primes $q_i$ gives a different product $q$ satisfying
+\[
+ q\mid N,\qquad q\equiv23\pmod{24},\qquad q\le Q,\qquad N=3p+2.
+\]
+Since $\log Q=O(L^3)=o(\log X)$ we have $p>4Q^2$. Define $b=N/q$, $d=(q+1)/24$, $e=(p+q)/24$. The two triples are
+\begin{align*}
+ (X_1,Y_1,Z_1)&=(6e,\,2be,\,3pbe),\\
+ (x,y,z)&=(2bd,\,6pd,\,3pbd).
+\end{align*}
+Indeed $24be=N+pb$ and $24bd=N+b$ give~\eqref{eq:es} upon clearing denominators. Since $p\nmid bde$, the types are as asserted. Their link is $4X_1-p=q=4(y/p)-1$.
+
+To check separation, scale each denominator by $24$ and list the six expressions in order.
+\begin{center}
+\begin{tabular*}{0.91\linewidth}{@{\extracolsep{\fill}}cccccc@{}}
+\toprule
+$24X_1$ & $24x$ & $24y$ & $24Y_1$ & $24z$ & $24Z_1$\\
+\midrule
+$6(p+q)$ & $2(N+b)$ & $6p(q+1)$ & $2(N+pb)$ & $3p(N+b)$ & $3p(N+pb)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Every cofactor satisfies $12Q<3p/Q<b<p$. Thus $3(q+1)<b$ even for different products, proving $X_1<x$ and $y<Y_1$ across the whole family. Also $x<p\le y$ and
+\[
+ 24Y_1<2(N+p^2)<3pN<24z.
+\]
+Finally $b<pb'$ for any two cofactors, giving $z<Z_1$. The first and third columns strictly increase with $q$, and the other four strictly decrease. Hence the $2^{k-1}$ odd subsets yield $6\cdot2^{k-1}$ distinct denominators. This proves part~(1).
+
+\section{Typical behavior after a delay}\label{sec:late}
+We now turn to the full set counted by $N_B(X,h)$, without the congruences~\eqref{eq:pins}. We use a family of split witnesses of Murakami~\cite[(15) and Lemma 4.2]{mur}. For a large integer $Y$ fix the small absolute $\gamma>0$ in that lemma. Select the primes $q$ with $Y^{3/4}\le q\le Y^{7/8}$. For each $q$ use the witnesses
+\begin{equation}\label{eq:rect}
+ R=qu=4abt-1,\qquad
+ u\le Y^{\gamma/10}\text{ odd},\quad
+ Y^{\gamma/2}\le a,b\le Y^\gamma,\quad(a,b)=1 ,
+\end{equation}
+with $t\ge1$ and class $-ab^{-1}$ modulo $R$. All these $R$ are at most $Y$. For a uniform unit modulo $\lcm(1,\ldots,Y)$, fix the coordinates outside the selected primes. A witness at $q$ is now a condition on the coordinate at $q$ alone, since all prime divisors of $u$ are outside the selected interval. Write $\rho_q$ for the conditional probability of at least one such witness at $q$. Murakami's unconditional lemma gives, uniformly in those fixed coordinates,
+\[
+ \sum_q\rho_q\ge c_0(\log Y)^3
+\]
+for some absolute $c_0>0$. The events at distinct $q$ are conditionally independent.
+
+\newpage
+\noindent\lead{A lower tail on primes.}
+Take $Y=\lfloor B^C\rfloor$ for a fixed large $C$. For an integer $n$ coprime to $\lcm(1,\ldots,Y)$, let $Z(n)$ count the selected primes $q$ with at least one witness~\eqref{eq:rect}. Keep each selected prime independently with probability $1/2$ and exclude all its witness classes if kept. Write $F_{\mathcal A}$ for avoidance of the resulting random subfamily together with $1\bmod840$. For every $n$,
+\[
+ \E_{\mathcal A} F_{\mathcal A}(n)=\ind_{n\equiv1\bmod840}2^{-Z(n)}.
+\]
+Conditioning as above and then averaging over the exterior coordinates gives
+\[
+ \E_{\mathcal A}\E_G F_{\mathcal A}
+ \le \sup\prod_q (1-\rho_q/2)
+ \le \exp\left(-\tfrac12 c_0(\log Y)^3\right),
+\]
+where the supremum is over the exterior coordinates. Here $G$ is the full unit group for cutoff $Y$. Apply~\eqref{eq:upper} to each subfamily with $D>A_0+c_0$. Averaging, the sum of $2^{-Z(p)}$ over primes $1\bmod840$ in $I$ is at most a constant times $(h/\log X)\exp(-c_0(\log Y)^3/2)$. For $\lambda=c_0/(4\log 2)$ each term with $Z(p)\le\lambda(\log Y)^3$ is at least $\exp(-c_0(\log Y)^3/4)$. Hence
+\[
+ \#\{p\in I\text{ prime}:p\equiv1\pmod{840},\ Z(p)\le\lambda(\log Y)^3\}
+ \ll\frac{h}{\log X}\exp\left(-\tfrac14 c_0(\log Y)^3\right).
+\]
+First fix $A$ in~\eqref{eq:prime}, then choose $C>2$ with $c_0C^3/4>A+2$. Shrink $\kappa_0$ so Proposition~\ref{prop:transfer} applies with $K\ge C$. Dividing by~\eqref{eq:prime} shows that the exceptional proportion among the delayed primes is at most $e^{-L^3}$ for large $B$.
+
+\smallskip\noindent\lead{Disjoint denominators.}
+Choose one witness for each successful $q$. The moduli $R$ are distinct, since the product of two selected primes exceeds $Y$. For each let $s=(R+1)/4$, $e=a^2t$ and $f=b^2t$. Then $B<s\le B^C$, and~\eqref{eq:typeII} gives a solution. Here $p>4Y^4$ for large $X$, since $\log Y=O((\log X)^{1/4})$. In particular
+\[
+ x<p\le y\le pY < p^2/Y \le z .
+\]
+The $y$'s are distinct since the $s$'s are. The slopes $s/R$ of $x$ are distinct reduced fractions, as are the slopes $f/R$ of $z/p$ since $(f,R)=1$. Distinct slopes differ by at least $1/Y^2$, while the constant terms $e/R$ and $s/R$ have size at most $Y^2$. Thus no two values in either column can coincide. This proves Theorem~\ref{thm:many}(2).
+
+\section{Density at fixed first indices}\label{sec:fixed}
+For comparison, fix a prime $r>5$ with $r\equiv5\pmod{12}$ and an index $t$ such that $4t-1$ is a prime congruent to $23$ modulo $24$ in $(3r,5r)$. The primes with
+\[
+ p\equiv1\pmod{840},\qquad i(p)=r,\qquad j(p)=t
+\]
+have a positive limiting proportion among all primes. This proportion is unchanged if we also require any fixed number of disjoint pairs with Type~II indices above $\max(r,t)$.
+
+Indeed the prescribed first indices depend on only finitely many congruences. Proposition~\ref{prop:fixed} below provides a reduced class realizing them. The prime number theorem in fixed progressions gives a positive density. For each fixed number of pairs and each fixed lower bound on their indices, the primes $1\bmod24$ lacking such pairs have relative density zero by~\cite[\S6]{pairs}. Removing them proves the assertion. The threshold for this limiting statement may depend on all the fixed parameters.
+
+\newpage
+\section{Formal verification and limits}
+\begin{prop}[Fixed first indices]\label{prop:fixed}
+Let $r>5$ be a prime with $r\equiv5\pmod{12}$ and let $S$ be any finite nonempty set of primes $q\equiv23\pmod{24}$. Suppose
+\[
+ 3r<4t-1=\min S<5r .
+\]
+There are arbitrarily large primes $p\equiv1\pmod{840}$ with $i(p)=r$, $j(p)=t$, and least Type~I product parameter $d=r$. They may be required to have $\prod_{q\in S}q\mid3p+2$ and $2^{|S|-1}$ disjoint pairs of the form in Section~\ref{sec:pairs}.
+\end{prop}
+\begin{proof}
+Impose~\eqref{eq:pins} with $Q=\prod_{q\in S}q$ and require $p\equiv1$ modulo $840$ and all base moduli of Section~\ref{sec:pin} for $q_1=4t-1$. The coprimality argument there applies since $\min S>3r$. Lemmas~\ref{lem:square} and~\ref{lem:exception} exclude all earlier hits. Dirichlet's theorem gives arbitrarily large primes in this reduced class, and the paired construction applies for $p>4Q^2$.
+\end{proof}
+
+The following declarations are in the namespace \texttt{ErdosStraus.Joint}.
+\begin{center}\small
+\begin{tabular*}{0.97\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Arithmetic statement & Lean declarations\\
+\midrule
+Square obstruction & \texttt{no\_product\_square}, \texttt{no\_split\_square}\\
+Examples in Section~2 & \texttt{Check.product\_first}, \texttt{Check.split\_first}\\
+Exclusion at $3r$ & \texttt{excluded\_split}\\
+First indices and least product & \texttt{first\_steps}, \texttt{least\_product}\\
+Odd subsets and disjoint pairs & \texttt{many\_divisors}, \texttt{many\_pairs}\\
+Proposition~\ref{prop:fixed} & \texttt{prescribed}\\
+Fixed-index density in Section~\ref{sec:fixed} & \texttt{prescribed\_density}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent\texttt{JointProcess}, \texttt{JointSurvival}, \texttt{JointCylinder} and \texttt{JointLCM} verify the finite survival bound for either sign under the moment hypotheses and the reduction to least common multiples. \texttt{JointFourier}, \texttt{JointTransfer} and \texttt{JointGallagher} verify the finite Fourier argument, including that each primitive character occurs at most once for a fixed CRT modulus.
+
+The asymptotic sums, approximants and prime estimates remain analytic inputs. The growing-cutoff results are paper proofs. Existence for every prime remains open. This draft and its proofs used AI assistance. We make no priority claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{mur} T. Murakami. \emph{The sharp factor two in rare Bernoulli product approximation and Erd\H{o}s--Straus witness avoidance.} \href{https://hexagonmath.org/pdf/2612.01937}{Hexagon 2612.01937v1}, draft v0.7.1, 13 December 2026.
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{interval} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/interval-sieve.pdf}{\emph{A quasi-linear interval sieve for the Erd\H{o}s--Straus equation.}} Companion note, 14 December 2026.
+\bibitem{gallagher} P. X. Gallagher. \href{https://doi.org/10.1007/BF01403187}{\emph{A large sieve density estimate near $\sigma=1$.}} Invent. Math. \textbf{11} (1970), 329--339.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan. \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa27/aa27126.pdf\#page=3}{\emph{The exceptional set in Goldbach's problem.}} Acta Arith. \textbf{27} (1975), 353--370, especially pp.~356--357.
+\bibitem{dahan} B. Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2\#page=15}{arXiv:2608.24035v2} (2026).
+\bibitem{pairs} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/paired-primes.pdf}{\emph{Delayed Type II solutions and disjoint pairs in the Erd\H{o}s--Straus equation.}} Companion note, 14 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

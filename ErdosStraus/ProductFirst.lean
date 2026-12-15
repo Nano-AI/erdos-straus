@@ -16,7 +16,7 @@ open scoped Topology
 
 /-- At 4s−1 = 3T the two possible small divisors are 3j+2 and 7j+3.
 Neither divides (9j+4)² for j positive. -/
-private theorem exceptional_split {T p s : ℕ} (ht : T.Prime) (gt : 5 < T)
+theorem exceptional_split {T p s : ℕ} (ht : T.Prime) (gt : 5 < T)
     (cong : T%12 = 5) (gap : 4*s-1 = 3*T) (pv : T ∣ p+3) : ¬SplitHit p s := by
   let j := T/12
   have jt : T = 12*j+5 := by unfold j; omega

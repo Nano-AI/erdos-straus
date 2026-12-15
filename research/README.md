@@ -4,6 +4,8 @@ The goal is to show that **each** remaining prime p has a triple. This goal is s
 
 [Two tests at consecutive moduli](products.md) give a Lean equivalence for the whole problem. Every increasing Type I solution for a prime p ≡ 1 modulo 4 has a unique product parameter. Combining the resulting test with the Type II construction gives a single search index s. For any T with 4T−1 prime and greater than 7 we can force the first success to occur at T. This delay theorem is unconditional and concerns these two tests only.
 
+[Joint delays](joint-depth.md) gives examples and the proof of prescribing both first hits. The accompanying [paper](../output/pdf/joint-depth.pdf) estimates the proportion of primes that miss both tests through a growing cutoff. The fixed-index theorem, the finite survival argument and the finite Fourier calculation have Lean proofs.
+
 [Divisor cycles](orbits.md) give an exact rule for a specified first denominator when a repeated factor covers a sufficiently short cycle. This strengthens the earlier counting method at p = 1,201. The [cycle note](../output/pdf/divisor-cycles.pdf) includes the classification at shifts 31 and 223, a general prime-factor test, and the example showing where the power-of-two requirement matters.
 
 [The Lean density proof](../ErdosStraus/PrimePairs.lean) uses the prime number theorem in fixed progressions and a finite variance calculation. It proves that possible prime exceptions have relative density zero. It also gives [exact limits for fixed B and K](../ErdosStraus/ExactDensity.lean). The separate quantitative bounds in [abundance.md](abundance.md) use additional estimates.

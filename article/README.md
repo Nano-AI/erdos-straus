@@ -20,6 +20,12 @@ The second part compares different first denominators. [A descent](../ErdosStrau
 
 [Interval.lean](../ErdosStraus/Interval.lean) combines the Type I and Type II progressions in a bijection with all sorted triples at each prime congruent to 1 modulo 4. [BatchTree.lean](../ErdosStraus/BatchTree.lean) verifies the group test, traversal and divisor generation rules. The deterministic quasi-linear bit bound is a paper argument. The implementation uses C++17 with GMP. The [tests](../test_interval.py) compile it separately and report a skip if the compiler or GMP is unavailable.
 
+## Simultaneous delays
+
+[PDF](../output/pdf/joint-depth.pdf) · [LaTeX](joint-depth.tex) · [Proof guide](../research/joint-depth.md)
+
+[JointDepth.lean](../Certificates/JointDepth.lean) checks the arithmetic, both prescribed first indices, the density with fixed parameters and four numerical examples. [JointAnalytic.lean](../Certificates/JointAnalytic.lean) checks the abstract finite sieve and character-sum transfer with explicit hypotheses. Estimating the inputs and deducing the bounds with growing cutoff are paper arguments.
+
 ## Rebuild
 
 Run these commands from the repository root with the pinned Lean and Mathlib 4.36.0 toolchain, Python 3.9 or later, and a full TeX Live distribution. The PDFs were compiled with pdfLaTeX and latexmk on TeX Live 2026. On a fresh checkout, `lake exe cache get` fetches Mathlib's precompiled dependencies.
@@ -31,13 +37,16 @@ lake env lean Certificates/PairedCheck.lean
 lake env lean Certificates/DivisorOrbit.lean
 lake env lean Certificates/Products.lean
 lake env lean Certificates/Interval.lean
-python3 -B -m unittest -v test_article test_cycles test_products test_interval
+lake env lean Certificates/JointDepth.lean
+lake env lean Certificates/JointAnalytic.lean
+python3 -B -m unittest -v test_article test_cycles test_products test_interval test_joint
 mkdir -p tmp/latex output/pdf
 latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
   -outdir=tmp/latex article/paired-primes.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/divisor-cycles.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/interval-sieve.tex
-cp tmp/latex/paired-primes.pdf tmp/latex/divisor-cycles.pdf tmp/latex/interval-sieve.pdf output/pdf/
+latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/joint-depth.tex
+cp tmp/latex/paired-primes.pdf tmp/latex/divisor-cycles.pdf tmp/latex/interval-sieve.pdf tmp/latex/joint-depth.pdf output/pdf/
 ```
 
 All drafts omit the byline. Set `\ArticleAuthor` near the top of the source to supply one. The article and Lean code were developed with AI assistance.
