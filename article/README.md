@@ -1,5 +1,16 @@
 # Erdős–Straus papers and verification guide
 
+## Transferring solutions between the two types
+
+[Guide and examples](../research/transfers.md) · [Lean checks](../Certificates/Transfers.lean) · [Tests](../test_transfers.py)
+
+| Paper | Source | Scope |
+| --- | --- | --- |
+| [Transfers between the two types](../output/pdf/transfers.pdf) | [LaTeX](transfers.tex) | Lean covers normalization, the descent, the quadratic sign and the criterion for an integral complement. The classification by Lucas sequences and the averages are paper proofs. |
+| [Different factorizations](../output/pdf/mixed.pdf) | [LaTeX](mixed.tex) | Lean bounds the number of oriented rows through T by Oε(T^(2/3+ε)). The improvements to 3/5 and 11/19 and the distribution arguments are on paper. |
+| [Sparse families of progressions](../output/pdf/sparse.pdf) | [LaTeX](sparse.tex) | Lean verifies the arithmetic reduction, the [fixed patterns](../ErdosStraus/MixedCRT.lean), [disjointness](../ErdosStraus/MixedPacking.lean) and [joint prime densities](../ErdosStraus/MixedDensity.lean). The growing-list and sieve estimates are paper proofs. |
+| [Spacing of shared products](../output/pdf/spacing.pdf) | [LaTeX](spacing.tex) | Paper argument for the 9/28 exponent in the count for pairwise coprime products. |
+
 ## Powers, denominator formulas and exchanges
 
 | Paper | Source | Scope |
@@ -87,11 +98,13 @@ lake env lean Certificates/Coordinate.lean
 lake env lean Certificates/Exchange.lean
 lake env lean Certificates/Powers.lean
 lake env lean Certificates/Towers.lean
+lake env lean Certificates/Transfers.lean
 python3 -B -m unittest -v
 mkdir -p tmp/latex output/pdf
 for paper in paired-primes divisor-cycles interval-sieve joint-depth \
              short-windows typical-primes type-I-mean obstruction allocations differences pointwise \
-             listing characters composite-upper powers descent coordinate cubic exchanges towers tail; do
+             listing characters composite-upper powers descent coordinate cubic exchanges towers tail \
+             transfers mixed sparse spacing; do
   latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
     -outdir=tmp/latex "article/$paper.tex" || exit 1
   cp "tmp/latex/$paper.pdf" output/pdf/

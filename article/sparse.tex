@@ -1,0 +1,675 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/sparse.tex
+% cp tmp/latex/sparse.pdf output/pdf/sparse.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Avoiding a shared product},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, half-dimensional sieve},pdfsubject={A limitation of matching the two types at primes}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Avoiding a shared product\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else The half-dimensional sieve\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.085}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\Aset}{\mathcal A}
+\newcommand{\Bmass}{\mathcal B}
+\newcommand{\Tset}{\mathcal T}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Avoiding a shared product in the\\
+Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We seek representations of $4/p$ of opposite types using coprime factorizations of the same integer. Among primes $p\equiv1\bmod840$ failing Obláth's criterion, a positive proportion admit no such pair. For every fixed $K$, a positive proportion admit $K$ disjoint pairs. In each reduced progression inside $1\bmod4$, every pattern of the two tests occurs on a common list of $\gg\log X/\log\log X$ products as the prime varies in $(X/2,X]$. We use a half-dimensional sieve and a polynomial construction.
+\end{quotation}
+
+\section{Two representations and a common parameter}
+For a prime $p\equiv1\bmod840$, consider positive integer solutions of
+\begin{equation}\label{eq:es}
+ \frac4p=\frac1x+\frac1y+\frac1z .
+\end{equation}
+Following Elsholtz and Tao~\cite{et}, call a solution Type~I if exactly one denominator is divisible by $p$ and Type~II if exactly two are. These cases exhaust the possibilities by clearing denominators and using $\min(x,y,z)\le 3p/4$.
+
+Say that a positive integer $t$ gives a \emph{hit} of the indicated type if the following conditions hold for some positive parameters in the corresponding row.
+\begin{equation}\label{eq:hits}
+\begin{array}{c@{\qquad}l@{\qquad}l@{\qquad}l}
+ \II & t=bc,\ (b,c)=1 & h\mid b+c & 4t\mid p+h\\
+ \I & t=de,\ (d,e)=1 & k\mid d+e & 4t\mid 1+pk
+\end{array}
+\end{equation}
+Here $(b,c)$ denotes the greatest common divisor. We call $t$ a \emph{shared product} if both rows hold, allowing different factorizations. Section~\ref{sec:parameters} relates the rows to all solutions.
+
+Let $\Pset(X)$ consist of the primes $X/2<p\le X$ with $p\equiv1\bmod840$ for which $p+1$ has no prime divisor congruent to $3\bmod4$. These are precisely the primes in the indicated progression and interval missed by the classical criterion attributed to Obláth~\cite[Theorem~3.1]{dahan}. Indeed if $q\mid p+1$ and $q\equiv3\bmod4$, set $t=(p+1)/q$ and take the pair $1,t$ with $h=k=t+1$ in both rows. We then have $p+h=t(q+1)$ and $1+pk=t(p+q)$, both divisible by $4t$.
+
+\begin{thm}\label{thm:both}
+Each of the following two subsets of $\Pset(X)$ has cardinality $\asymp X/(\log X)^{3/2}$.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item Primes with a shared product.
+\item Primes with no shared product.
+\end{enumerate}
+For every fixed integer $K\ge1$ we may additionally require $K$ solutions of each type at $2K$ distinct prime values of $t$. In the first subset we may also require $K$ further pairs at $K$ distinct shared products. All denominators chosen together ($12K$ or $6K$) can be taken pairwise distinct even after removing every factor of $p$.
+\end{thm}
+
+Thus both subsets have positive lower relative density within this restricted family. Even a prime with many solutions of both types can fail the common-parameter requirement. Section~\ref{sec:squares} extends the result to every square unit class, including all six such classes modulo $840$.
+
+\newpage
+\section{The two rows and their overlap}\label{sec:parameters}
+We record the normalization from the companion note~\cite[\S2]{transfers}. For a Type~II hit put $a=(b+c)/h$, $g=(p+h)/(4t)$. For a Type~I hit put $a'=(d+e)/k$, $g'=(1+pk)/(4t)$. The respective triples are
+\begin{equation}\label{eq:triples}
+ (gt,\ pgab,\ pgac),\qquad (pg't,\ g'a'd,\ g'a'e).
+\end{equation}
+Substitution proves~\eqref{eq:es}. All three entries cannot be divisible by $p$, so the first triple has Type~II and $p\nmid a'$ in the second. Also $p\nmid g'de$ since $4g'de=1+pk$. Thus the second triple has Type~I.
+
+\sect{Recovery}
+In any solution each denominator divisible by $p$ has valuation one. In Type~I this follows by clearing denominators. In Type~II write the solution as $x,py,pz$. If $p\mid y$, then $p\mid z$ by clearing denominators. This would give $p(4x-p)\le2x$, contrary to $x\ge(p+3)/4$.
+
+Remove the factors of $p$ and the common gcd $g$ of the remaining entries. At any prime other than $p$, the largest positive exponent in the three entries occurs twice. Indeed a unique maximum would prevent cancellation after multiplication by the least common multiple, and the minimum exponent is zero. Grouping prime powers by the two positions where they occur gives $bc,ab,ac$ for pairwise coprime $a,b,c$, with the first position the one distinguished by its divisibility by $p$. Thus the normalized entries determine $t=bc$ uniquely. Reinserting the factors in~\eqref{eq:es} yields
+\[
+ 4gabc=pa+b+c\quad(\II),\qquad
+ 4gabc=a+p(b+c)\quad(\I).
+\]
+In either case $a\mid b+c$, giving the corresponding row of~\eqref{eq:hits} upon relabeling.
+
+\sect{A necessary sign}
+A Type~II hit has $h\equiv3\bmod4$ and $(h,t)=1$. As $bc\equiv-b^2\bmod h$, the Jacobi symbol $(t/h)$ is $-1$. At each odd prime $\ell\mid t$, quadratic reciprocity gives
+\[
+ \leg{\ell}{p}=\leg p\ell=\leg{-h}\ell=\leg\ell h .
+\]
+If $2\mid t$ then $h\equiv-p\bmod8$ and the symbols also agree at two. Hence
+\begin{equation}\label{eq:sign}
+ \leg tp=-1,\qquad 4t\le p+h\le p+t+1.
+\end{equation}
+This is the sign obstruction of~\cite[\S3]{transfers}. For a shared product,
+\begin{equation}\label{eq:joint}
+ hk=1+Lt,\qquad 4\mid L,\qquad L\ge4 ,
+\end{equation}
+since $h,k\equiv3\bmod4$ and $hk\equiv1\bmod4t$.
+
+\sect{Equal unordered pairs}
+Following~\cite[\S5]{transfers}, let $b\le c$ and $b+c=ah=a'k$. Set
+\[
+ h'=La'b-h,\quad k'=Lab-k,\quad c'=ah'-b=a'k'-b .
+\]
+Then $h'k=k'h=Lb^2-1$ lies strictly between zero and $hk$. Thus $h',k'$ are positive and strictly smaller than $h,k$, respectively. Direct expansion gives $h'k'=1+Lbc'$, so $c'\ge0$. As long as $c'>0$ we may reorder $b,c'$ and repeat. Eventually $c'=0$, so $h'=k'=1$. The equality $h'k=k'h$ gives $h=k$ back through the descent.
+
+It follows that $p^2\equiv h^2\equiv1\bmod t$. By~\eqref{eq:sign} and $p\equiv1\bmod8$, some odd prime $q\mid t$ has $(p/q)=-1$. Then $p\equiv-1\bmod q$ and $q\equiv3\bmod4$, impossible in $\Pset(X)$.
+
+\newpage
+\section{A sparse family of progressions}\label{sec:sparse}
+Consider ordered sextuples $b,c,d,e,h,k$ as in~\eqref{eq:hits} with distinct unordered factor pairs. Retain the factorizations, the two divisibility conditions on $h,k$ and~\eqref{eq:joint}, dropping the conditions involving $p$. The companion estimate~\cite[Theorem~1]{mixed} bounds their number for $t\le U$ by $O_\eps(U^{11/19+\eps})$, with $O_\eps(U^{3/5+\eps})$ obtained without the Fourier estimate there. The following shorter argument suffices for Theorem~\ref{thm:both}.
+
+\begin{lem}\label{lem:sparse}
+The number of these sextuples is $O_\eps(U^{2/3+\eps})$.
+\end{lem}
+\begin{proof}
+Order the pairs so that $b\le c$, $d\le e$ and $b<d$, swapping $h,k$ with the pairs when necessary. This costs at most a factor of eight. Put
+\[
+ a=(b+c)/h,\qquad A=a(d+e)/k .
+\]
+Since $A(1+Lt)=(b+c)(d+e)\le4ce$, we have $ALbd<4t$ and $Abd<t$. Multiplying the identity by $bd$ gives
+\[
+ Abd(1+Lt)=(b^2+t)(d^2+t).
+\]
+Both $b+c$ and $d+e$ are coprime to $t$, so $(A,t)=1$. Also $t\mid bd(bd-A)$. If $A>bd$, the opposite difference is strictly between zero and $t$, which is impossible. Equality would force $b=d=1$ since $(A,t)=1$, giving identical unordered pairs. Hence $A<bd$.
+
+If $d^3\ge t$, then $baL\le bAL<4t/d\le4U^{2/3}$. There are $O(U^{2/3}\log^2(2U))$ choices of $b,a,L$ by harmonic summation. As $c=ah-b$, we have $h\mid Lb^2-1$. This nonzero integer has size $O(U^3)$. Each $h$ fixes $c,t,k$, and then $d,e$ cost one more divisor bound.
+
+If $d^3<t$, put $j=bd(bd-A)/t$. This positive integer satisfies
+\[
+ bj<\frac{b^3d^2}{t}<t^{2/3},\qquad
+ ALbd=t+b^2+d^2+j .
+\]
+Thus $d\mid b^2+j$. Substituting $jt=b^2d^2-Abd$ also gives
+\[
+ Abd(1+jL)=(b^2+j)(d^2+j).
+\]
+Choose $b,j$ in $O(U^{2/3}\log(2U))$ ways, then $d$ and $A$ by these divisor conditions. Now $t$ is fixed, hence so are $c,e$, and $h,k$ divide the respective sums. In both cases all integers used for divisor bounds have at most polynomial size in $U$, proving the estimate.
+\end{proof}
+
+\sect{From arithmetic to progressions}
+For each sextuple the only class needed is $p\equiv-h\bmod4t$, since~\eqref{eq:joint} then gives $1+pk\equiv0\bmod4t$. It has the negative sign in~\eqref{eq:sign} whenever occupied by a prime $p\equiv1\bmod840$. Also $t\le(p+1)/3$. It remains to show that such a sparse list of classes leaves enough primes in $\Pset(X)$.
+
+The main issue is overlap with small primes. Prescribing one fixed residue at each small prime could make a single compatible progression much more likely. We instead keep all classes that satisfy a quadratic condition and allow one further residue to be excluded at selected primes. This controls the cost of conditioning even if the modulus of a progression has many small prime factors.
+
+
+\newpage
+\section{A general avoidance theorem}\label{sec:avoid}
+Write $\pi(Y)$ for the number of primes up to $Y$. Choose any subset $S$ of the primes $7<q\le Y$ with $q\equiv1\bmod4$. Let $\Pset_{Y,S}(X)$ consist of the primes of $\Pset(X)$ with
+\begin{equation}\label{eq:cut}
+ \ell(p)>Y,\qquad q\nmid W=\frac{p+1}2\quad(q\in S),
+\end{equation}
+where $\ell(p)$ is the least positive quadratic nonresidue modulo $p$. Define
+\[
+ \Pi_S=\prod_{q\in S}\left(1-\frac{2}{q-1}\right),\qquad
+ \Bmass_{Y,S}(X)=2^{-\pi(Y)}\sqrt{\log Y}\,\Pi_S\,\frac{X}{(\log X)^{3/2}} .
+\]
+
+\begin{thm}\label{thm:general}
+Let $\Tset$ be a list of pairs $(t,a)$ with $t\ge1$ integral and $a$ a residue class modulo $4t$. Assume
+\begin{align}
+ \#\{(t,a)\in\Tset:t\le U\}&\ll_\eta U^{\beta+\eta}\quad\text{for every }\eta>0,
+ \qquad 0\le\beta<1,\label{eq:sparsity}\\
+ p\equiv1\bmod840,\quad p\equiv a\bmod4t
+ &\ \Longrightarrow\ \leg tp=-1\quad\text{for primes }p .\label{eq:negative}
+\end{align}
+The count includes multiplicity. Fix $C,\kappa>0$ with $\kappa\beta<1$. Call a prime covered if $p\equiv a\bmod4t$ for some pair in the list with $t\le Cp^\kappa$.
+
+For each fixed $A>0$, uniformly for $7\le Y\le A\log\log X$ and all such $S$ as $X\to\infty$,
+\begin{align}
+ \#\Pset_{Y,S}(X)&\asymp \Bmass_{Y,S}(X),\label{eq:mass}\\
+ \#\{p\in\Pset_{Y,S}(X):p\ \text{covered}\}
+ &\ll_\eps Y^{\beta-1+\eps}\Bmass_{Y,S}(X)\qquad(\eps>0).\label{eq:loss}
+\end{align}
+Constants may depend on the fixed data. Thus for any $Y$ tending to infinity in this range, the covered fraction tends to zero.
+\end{thm}
+
+For $S=\varnothing$ we have $\Pi_S=1$. Taking $S$ as large as possible forces $W$ to have no prime divisor up to $Y$, since $p\equiv1\bmod840$ and $p\in\Pset(X)$. Then $\Pi_S\asymp1/\log Y$ by Mertens' theorem in progressions.
+
+At a sufficiently large \emph{fixed} $Y$ the same estimates give $\gg X/(\log X)^{3/2}$ uncovered primes. The proof first counts primes with the restrictions~\eqref{eq:cut}. Only the upper bound~\eqref{eq:loss} uses the sparse family.
+
+\sect{An upper sieve used throughout}
+If at most $D$ residue classes are forbidden at each prime $q>2D$, with actual count $\nu(q)$, the number of integers in an interval of length $N$ avoiding them for $q\le N^\theta$ is
+\begin{equation}\label{eq:selberg}
+ \ll_D N\!\prod_{2D<q\le N^\theta}\left(1-\frac{\nu(q)}q\right)
+\end{equation}
+for any sufficiently small fixed $\theta>0$ depending on $D$. Omitted primes have $\nu(q)=0$.
+
+Indeed take $z=N^{1/5}$ in Selberg's upper sieve~\cite[p.~2]{elkies}. The error is at most a constant times $\sum_{d\le z^2}(3D)^{\omega(d)}\ll_D z^{2+o(1)}$, where $\omega(d)$ counts distinct prime factors. The main term has denominator the sum of $\prod_{q\mid d}\nu(q)/(q-\nu(q))$ over squarefree $d\le z$ supported on the sieving primes. Without $d\le z$ this is the reciprocal product in~\eqref{eq:selberg}. Under its normalized weights the mean of $\log d$ is at most $D\theta\log N+O_D(1)$ by Mertens' theorem. At least half the mass remains for small enough $\theta$. The error is absorbed since the product is $\gg_D(\log N)^{-D}$.
+
+\newpage
+\section{Conditioning on small primes}\label{sec:condition}
+Our lower bound adapts the half-dimensional sieve and switching argument in~\cite[\S6]{coordinate}, with the local factors retained. Define
+\[
+ P=8\prod_{3\le q\le Y}q ,
+\]
+where $q$ denotes a prime. Let $\Aset$ be the classes $a$ modulo $P$ with $a\equiv1\bmod840$, $a$ a nonzero square at each odd prime $q\le Y$, and $a\not\equiv-1\bmod q$ for $q\in S$. By quadratic reciprocity and $p\equiv1\bmod8$, a prime $p>Y$ meets~\eqref{eq:cut} and $p\equiv1\bmod840$ precisely when its class belongs to $\Aset$. The odd residues at $3,5,7$ are fixed to one. At $q>7$ the number of options is $(q-1)/2$ unless $q\in S$, when it is $(q-3)/2$. Therefore
+\begin{equation}\label{eq:classes}
+ \frac{|\Aset|}{P}\asymp 2^{-\pi(Y)}\Pi_S/\log Y.
+\end{equation}
+Indeed taking all the square classes costs $(1-1/q)/2$ per prime $q>7$. The factor $\Pi_S$ accounts exactly for the extra exclusions.
+
+\sect{Upper bound in one class}
+Fix a modulus $J\le X^{1/3}$ and any one class modulo $J$. To count $p\in\Pset(X)$ in this class, apply~\eqref{eq:selberg} to the progression index. At a prime $q>4$ not dividing $J$ we exclude zero for $p$, and also $-1$ for $p$ if $q\equiv3\bmod4$. Thus the count is
+\begin{equation}\label{eq:localupper}
+ \ll \frac{X}{J(\log X)^{3/2}}\,\Lambda(J),\qquad
+ \Lambda(J)=\prod_{\substack{q\mid J\\ q>4}}
+ \left(1-\frac{1+\mathbf1_{q\equiv3\bmod4}}q\right)^{-1}.
+\end{equation}
+Here $\log(X/J)\asymp\log X$. In particular $\Lambda(P)\asymp(\log Y)^{3/2}$, giving the upper bound in~\eqref{eq:mass} by summation over $\Aset$. The unrestricted estimate $\#\Pset(X)\ll X/(\log X)^{3/2}$ follows with $J=1$.
+
+\sect{Lower sieve}
+For one $a\in\Aset$, consider primes $X/2<p\le X$ in that class. Then $W\equiv1\bmod4$. No prime $q\equiv3\bmod4$ up to $Y$ divides $W$, since $-1$ is a nonsquare there. For fixed $0<\delta<1/20$ put
+\[
+ z=X^{1/2-\delta},\quad Q=X^{1/2-\delta/2},\quad
+ s=\frac{\log Q}{\log z},\quad
+ \mathcal X=\frac1{\varphi(P)}\int_{X/2}^X\frac{dt}{\log t} .
+\]
+Sieve out primes $q\equiv3\bmod4$ with $Y<q<z$ dividing $W$. For squarefree $d$ supported on these primes the condition $d\mid W$ gives one reduced class modulo $Pd$. Its prime count is $\mathcal X/\varphi(d)+r(d)$ with
+\begin{equation}\label{eq:bv}
+ \sum_{\substack{d<Q\\d\ \mathrm{as\ above}}}|r(d)|
+ \ll_{A,\delta} X(\log X)^{-A-5}.
+\end{equation}
+This is Bombieri--Vinogradov~\cite[\S1]{bv} by partial summation. Indeed $P\le(\log X)^{A+1}$ for large $X$ by the prime number theorem and $PQ\le X^{1/2-\delta/4}$. Each $Pd$ occurs once. Removing higher prime powers costs at most $O(Q\sqrt X\log^2 X)$ in total.
+
+\newpage
+\section{Removing the last two prime factors}\label{sec:switch}
+The half-dimensional lower sieve~\cite[Lemma~2]{mato} gives at least
+\[
+ \mathcal X\,V(z)(f(s)+o(1))-O\left(\sum_{d<Q}|r(d)|\right)
+\]
+survivors, with the sum as in~\eqref{eq:bv} and
+\[
+ V(z)=\prod_{\substack{Y<q<z\\q\equiv3\bmod4}}
+ \left(1-\frac1{q-1}\right)\asymp\sqrt{\frac{\log Y}{\log X}},
+ \quad
+ f(s)=\sqrt{\frac{e^\gamma}{\pi s}}\int_1^s\frac{dt}{\sqrt{t(t-1)}}\gg\sqrt\delta .
+\]
+Here $\gamma$ denotes Euler's constant.
+
+For the dimension condition, the inverse product over any interval $w\le q<z$ is bounded by $(\log z/\log w)^{1/2}(1+O(1/\log w))$ by Mertens' theorem in progressions. Deleting primes $q\le Y$ only decreases this bound. Thus the dimension constant is absolute, and the sieve error tends to zero uniformly in $Y$ at fixed $\delta$. Since $P/\varphi(P)\asymp\log Y$, the survivor count is at least
+\begin{equation}\label{eq:survival}
+ c_0\sqrt\delta\,\frac{X(\log Y)^{3/2}}{P(\log X)^{3/2}}
+\end{equation}
+for an absolute $c_0>0$ and all sufficiently large $X$ in terms of $A,\delta$.
+
+\sect{The remaining obstruction}
+If a survivor still has a prime factor $3\bmod4$ in $W$, it has exactly two counted with multiplicity, since $W\equiv1\bmod4$ and $z^3>W$. Write
+\[
+ W=mhr,\qquad h,r\ge z\ \text{prime},\quad
+ m\le X^{2\delta},\quad q\mid m\Longrightarrow q\equiv1\bmod4 .
+\]
+Put $g=((a+1)/2,P)$. This is an odd squarefree number determined by the class $a$, since $a\equiv1\bmod8$. We have $(m,P)=g$ as $h,r>Y$. For fixed $m,h$ the relation $2mhr\equiv a+1\bmod P$ puts $r$ in one class modulo $P/(2g)$, since $(2mh,P)=2g$.
+
+Write $R=X/(mh)$. We need only consider $R\ge z$, and $R/4<r\le R$. Apply~\eqref{eq:selberg} to this class for $r$, requiring both $r$ and $2mhr-1$ prime. At every $q>4$ outside $Pmh$ these conditions exclude two different roots. The count is
+\[
+ \ll \frac{gX}{Pmh(\log X)^2}
+ \left(\frac{P}{\varphi(P)}\right)^2\left(\frac m{\varphi(m)}\right)^2 ,
+\]
+since $\log(R/P)\asymp\log X$, $h/\varphi(h)\le2$, and omitting $q$ costs $(1-1/q)^{-2}(1+O(q^{-2}))$. For fixed $\delta$ and large $X$ we have
+\[
+ \sum_{\substack{z\le h\le X/z\\ h\ \mathrm{prime}}}\frac1h\ll\delta,\qquad
+ \sum_{\substack{m\ \mathrm{as\ above}\\(m,P)=g}}\frac1m\left(\frac m{\varphi(m)}\right)^2
+ \ll\frac1g\left(\frac g{\varphi(g)}\right)^3\sqrt{\frac{\delta\log X}{\log Y}}.
+\]
+Indeed each $q\mid g$ must occur in $m$ with positive exponent, contributing $q^{-1}(1-1/q)^{-3}$ to the Euler bound. The remaining primes $Y<q\le X^{2\delta}$, $q\equiv1\bmod4$, have factors $1+1/q+O(q^{-2})$. Thus the factor $g$ from the shorter modulus cancels.
+
+\newpage
+\sect{Averaging over the classes}
+For uniform $a\in\Aset$, divisibility of $g$ by different primes is independent. At $7<q\le Y$, $q\equiv1\bmod4$, $q\notin S$ its probability is $2/(q-1)$, and elsewhere zero. Consequently
+\[
+ \frac1{|\Aset|}\sum_{a\in\Aset}\left(\frac g{\varphi(g)}\right)^3
+ \le \prod_{q>7}\left(1+\frac2{q-1}\big((1-1/q)^{-3}-1\big)\right)\ll1.
+\]
+On averaging over $a$ the total removal per class is at most $C_0\delta^{3/2} X(\log Y)^{3/2}/(P(\log X)^{3/2})$ with $C_0$ absolute. Choose $\delta$ so that $C_0\delta<c_0/2$. Summing over $\Aset$ proves the lower bound in~\eqref{eq:mass} by~\eqref{eq:classes}.
+
+\section{Summing the covering progressions}\label{sec:tail}
+We finish the proof of Theorem~\ref{thm:general}. If all prime factors of $t$ are at most $Y$, then $t$ is a square modulo each $p\in\Pset_{Y,S}(X)$ by~\eqref{eq:cut}. In view of~\eqref{eq:negative}, we can restrict attention to $t>Y$.
+
+\sect{Compatibility with the fixed conditions}
+Fix $(t,a)\in\Tset$ with $Y<t\le X^{1/4}$ and set
+\[
+ G=(P,4t),\qquad J=[P,4t]=4Pt/G .
+\]
+Brackets denote the least common multiple. At most
+\begin{equation}\label{eq:compat}
+ O\left(\frac{|\Aset|}{G}\,3^{\omega(t)}\right)
+\end{equation}
+classes of $\Aset$ are compatible with $a$ modulo $G$. Indeed each $q>7$ dividing $G$ fixes one of at least $q/3$ options, independently by the Chinese remainder theorem. The part of $G$ supported on $2,3,5,7$ is bounded by $840$.
+
+Each compatible class specifies one class modulo $J$, with $J\le X^{1/3}$ for large $X$. Since $\Lambda(J)\ll\Lambda(P)(t/\varphi(t))^2$, equations~\eqref{eq:localupper} and~\eqref{eq:compat} bound its contribution summed over $\Aset$ by
+\[
+ \ll \Bmass_{Y,S}(X)\,\frac{3^{\omega(t)}}t\left(\frac t{\varphi(t)}\right)^2 .
+\]
+The reciprocal of $G$ in~\eqref{eq:compat} cancels the factor $G$ in $1/J$.
+
+On a block $U<t\le 2U$, the sum of the weights multiplying $\Bmass_{Y,S}(X)$ is $O_\eta(U^{\beta-1+2\eta})$ by~\eqref{eq:sparsity} and the elementary bound $3^{\omega(t)}(t/\varphi(t))^2\ll_\eta t^\eta$. Choose $\eta>0$ with $2\eta<\min(1-\beta,\eps)$ and $\kappa(\beta+\eta)<1$. Dyadic summation from $Y$ gives the right side of~\eqref{eq:loss}.
+
+\sect{The largest moduli}
+For $X^{1/4}<t\le CX^\kappa$ the elementary bound $1+X/(4t)$ per class suffices. Even counting all integers, the total is
+\[
+ \ll_{\eta,C} X^{\kappa(\beta+\eta)}
+   +X^{1-(1-\beta-\eta)/4}.
+\]
+Both exponents are below one, even allowing one point per class for moduli exceeding $X$. As $Y\le A\log\log X$ we have $2^{\pi(Y)}=(\log X)^{o(1)}$ uniformly, so this is negligible in~\eqref{eq:loss}.
+
+\sect{Application to the two factorizations}
+For distinct factorizations, Section~\ref{sec:sparse} gives the required list, with $\kappa=C=1$ and $\beta=2/3$ by Lemma~\ref{lem:sparse}. Equal factorizations are already impossible on $\Pset(X)$. The proportion in $\Pset_{Y,S}(X)$ admitting a shared product is therefore $O_\eps(Y^{-1/3+\eps})$. Using~\cite[Theorem~1]{mixed} improves this to $O_\eps(Y^{-8/19+\eps})$. For sufficiently large fixed $Y$ the first estimate proves the lower bound in Theorem~\ref{thm:both} for primes with no shared product.
+
+
+\newpage
+\section{Forcing many shared products}\label{sec:many}
+The recurrence in~\cite[\S10]{mixed} forces many pairs in one progression. We use polynomial parameters to prescribe the progression and control the odd primes forced to divide $p+1$.
+
+\begin{prop}\label{prop:positive}
+Fix a positive multiple $M$ of four and a unit class $w\bmod M$ with $w\equiv1\bmod4$. For each fixed $K\ge1$ a reduced subprogression forces $K$ pairwise coprime shared products with all $6K$ parts prime to $p$ distinct for large primes $p$. If
+\begin{equation}\label{eq:allowed}
+ w\equiv1\bmod(8,M),\qquad
+ \text{no prime }3\bmod4\text{ divides }(w+1,M),
+\end{equation}
+then $\gg_{M,K}X/(\log X)^{3/2}$ such primes in $(X/2,X]$ also fail Obláth's criterion.
+\end{prop}
+
+\sect{Polynomial parameters}
+For a positive multiple $a$ of $28M$ set
+\begin{equation}\label{eq:poly}
+ \begin{gathered}
+ s=a^2+a-1,\quad u=(a+1)s-a,\quad L=(a+2)^2,\\
+ r=a^2L-a-1,\quad t=rsu,\quad h=(rs+u)/a,\quad k=(ru+s)/a.
+ \end{gathered}
+\end{equation}
+Here $s,u,r\equiv-1\bmod a$, so $(a,t)=1$. In particular $(s,u)=(s,a)=1$. The identities
+\[
+ su-1=a^2(a-1)L,\qquad (a-1)r=su-a^2
+\]
+give $(r,su)=1$. Thus $(rs,u)$ and $(ru,s)$ are distinct coprime factorizations of $t$. Also
+\[
+ h=aLs-1,\qquad k=aLu-(a+2)s+a+1,
+\]
+so both are integers congruent to $-1\bmod4$. Since $s^2+u^2=(a+1)su-(a-1)$, multiplication gives
+\[
+ a^2hk=(r^2+1)su+r(s^2+u^2)=a^2(1+Lt).
+\]
+Consequently $p\equiv-h\bmod4t$ gives both tests in~\eqref{eq:hits}.
+
+\sect{No local obstruction}
+We claim $(h-1,t)=1$. Otherwise a prime $q\mid t$ has $h\equiv k\equiv1\bmod q$. It cannot divide $s$ since $h=aLs-1$ and $t$ is odd. If $q\mid u$ then $s\equiv a$, so $u\equiv a^2$, impossible. If $q\mid r$ then $s\equiv u\equiv a$, giving $a^2\equiv a$, hence $a\equiv1$. But $r\equiv7\bmod q$ would force $q=7$, contrary to $7\mid a$.
+
+\sect{Combining the rows}
+Take increasing $a_i$ of this form, each a multiple of all preceding products. Then $t_i\equiv-1$ modulo those products. By the Chinese remainder theorem the conditions $p\equiv w\bmod M$ and $p\equiv-h_i\bmod4t_i$ give one reduced class modulo $P_0=M\prod_{i=1}^K t_i$. No prime dividing any $t_i$ divides $p+1$.
+
+Under~\eqref{eq:allowed} we may first refine the progression to $1\bmod8$, replacing $M$ by $[M,8]$. Section~\ref{sec:positive} then supplies the stated prime count. This restriction is necessary since $p\equiv5\bmod8$ gives $(p+1)/2\equiv3\bmod4$.
+
+\sect{Disjointness}
+By~\eqref{eq:triples}, multiplying the six entries by four and stripping $p$ gives
+\begin{equation}\label{eq:affine}
+ (p+h)\left\{1,\frac a{rs},\frac au\right\},\qquad
+ (1+pk)\left\{1,\frac a{ru},\frac as\right\}
+\end{equation}
+for large $p$. The three coefficients within each set differ. The roots $-h,-1/k$ distinguish the sets even across rows, since $h$ and $k=(r/a)u+s/a$ increase strictly. Thus all $6K$ affine functions differ, proving disjointness for large $p$.
+
+\newpage
+\section{A fixed progression and two examples}\label{sec:positive}
+For a single shared product the example from~\cite[\S9]{transfers} suffices. Set
+\[
+ p_0=391\,441,\qquad t=1748=19\cdot92=4\cdot437,\qquad
+ h=111,\qquad k=63 .
+\]
+Both pairs are coprime, $111=19+92$, $7\cdot63=4+437$ and $hk=1+4t$. We have
+\[
+ \frac{p_0+h}{4t}=56,\qquad
+ \frac{1+p_0k}{4t}=3527,\qquad
+ \frac{p_0+1}2=17\cdot29\cdot397 .
+\]
+Here $p_0\equiv1\bmod840$ and all the displayed odd prime factors of $(p_0+1)/2$ are $1\bmod4$. Primality of $p_0$ and these factors can be checked by trial division through $625$.
+
+Use the single progression
+\[
+ P_0=[840,4t]=734\,160,\qquad p\equiv p_0\bmod P_0 .
+\]
+Here and in Proposition~\ref{prop:positive} take a reduced class $p_0\equiv1\bmod8$ modulo $P_0$, with $8\mid P_0$ and no prime $3\bmod4$ dividing $(p_0+1,P_0)$. Apply Sections~\ref{sec:condition}--\ref{sec:switch}, sieving by all primes $3\bmod4$ outside $P_0$. Now $V(z)\asymp_{P_0}(\log X)^{-1/2}$ and the lower bound is $\gg_{P_0}\sqrt{\delta}\, X/(\log X)^{3/2}$. In the switch drop the progression restriction on $r$ entirely. The sum over $m$ is $\ll\sqrt{\delta\log X}$ even allowing all integers supported on primes $1\bmod4$. Hence the removal is $\ll\delta^{3/2}X/(\log X)^{3/2}$. Choose $\delta$ sufficiently small in terms of $P_0$.
+
+\sect{A small example with no shared product}
+At $p=2521$ we have $p\equiv1\bmod840$ and $(p+1)/2=13\cdot97$. For $1\le t\le840$, the possible $(t,h)$ in Type~II are $(58,31),(318,23),(644,55)$, while the possible $(t,k)$ in Type~I are $(29,15),(326,15)$. To reproduce the lists, for each $t$ take the least positive residues of $-p,-p^{-1}$ modulo $4t$. Keep a residue if it divides $b+t/b$ for some $b\mid t$ with $b\le\sqrt t$ and $(b,t/b)=1$. This suffices since $b+t/b\le t+1<4t$. By~\eqref{eq:sign} a larger $t$ cannot give a shared product.
+
+\section{Many separate hits with distinct denominators}\label{sec:hits}
+We prove the last assertion of Theorem~\ref{thm:both} by a direct upper sieve independent of the sparse estimate. Fix $K\ge1$. In this section $c$ denotes a shift. Choose a finite set $\mathcal C$ of primes $c\equiv3\bmod4$ with
+\[
+ \sum_{c\in\mathcal C}\frac1{c-1}>K+1,\qquad C=\max\mathcal C.
+\]
+This is possible by divergence of the prime reciprocal sum in this class. For $p\equiv1\bmod840$ set
+\[
+ U_c=\frac{p+c}4,\qquad V_c=\frac{cp+1}4 .
+\]
+In each of the two lists of integers $(U_c)$ and $(V_c)$ we seek at least $K$ distinct shifts $c$ for which the indicated integer has a prime divisor $d$ satisfying
+\begin{equation}\label{eq:d}
+ 10C^2<d\le X^{1/8},\qquad d\equiv-1\bmod c.
+\end{equation}
+Take $t=1\cdot d$, with $h=c$ for $U_c$ and $k=c$ for $V_c$ in~\eqref{eq:hits}. All chosen primes differ. A prime used twice would divide the shift difference within one list, since $d<p$, or $cc'-1$ across lists. Both are impossible by~\eqref{eq:d}.
+
+\newpage
+\sect{The cost of missing many shifts}
+If one list has fewer than $K$ successful shifts, it misses a fixed subset $\mathcal S\subseteq\mathcal C$ with $\sum_{c\in\mathcal S}1/(c-1)>1$, up to a finite union over choices of $\mathcal S$. Apply~\eqref{eq:selberg} in the integer variable $p\in(X/2,X]$, with $\theta<1/8$. At each prime $d>10C^2$ up to the sieve limit, exclude zero and, for each $c\in\mathcal S$ with $d\equiv-1\bmod c$, the class $-c$ for the first list or $-c^{-1}$ for the second. The classes are distinct for that list. Mertens' theorem in the fixed progressions gives
+\[
+ \ll_{\mathcal C}\frac{X}{(\log X)^{1+\sum_{c\in\mathcal S}1/(c-1)}}
+ \ll_K\frac{X}{(\log X)^2}
+\]
+exceptions, with $\mathcal C$ chosen in terms of $K$. This is negligible for both lower bounds just proved.
+
+\sect{Checking all six positions}
+For each selected $c$ in a list choose one $d$ as in~\eqref{eq:d}. The respective triples in~\eqref{eq:triples} are
+\begin{equation}\label{eq:separate}
+\begin{array}{c@{\quad}ccc}
+ \II & U_c & Y_c=pU_c(1+1/d)/c & Z_c=pU_c(d+1)/c\\[2pt]
+ \I & pV_c & B_c=V_c(1+1/d)/c & D_c=V_c(d+1)/c .
+\end{array}
+\end{equation}
+For large $X$ these six sets of entries are ordered as follows, with each inequality holding between the whole sets.
+\[
+ U_c \ <\ B_c\ <\ D_c\ <\ Y_c\ <\ pV_c\ <\ Z_c .
+\]
+Indeed $p+C<p+p/d<4B_c<2p$, $4D_c=d(4B_c)$ lies between $10C^2p$ and $2pX^{1/8}$, and $4Y_c/p^2$ lies between $1/C$ and $1$ for large $X$. Also $4pV_c/p^2=c+1/p$ and $4Z_c/p^2>10C$.
+
+Within each position $U_c$ and $pV_c$ are injective in the shift. In $4B_c=(p+1/c)(1+1/d)$ the leading terms $p(1+1/d)$ are separated by at least $pX^{-1/4}$ and the errors are bounded. In $4D_c$ the leading terms $p(d+1)$ have gaps at least $p$ and the errors are $O(X^{1/8})$. For $4Y_c/p^2$ the distance to $1/c$ is less than $1/(10C^2)$ for large $X$, while distinct $1/c$ have gaps at least $1/C^2$. Finally equality of two $Z_c$ would give
+\[
+ p\{c'(d+1)-c(d'+1)\}=cc'(d'-d).
+\]
+The right side has absolute value below $p$, forcing $d=d'$ and then $c=c'$.
+
+\sect{Removing the factors of $p$}
+The same choices work. Within each position the power of $p$ removed is constant. The first four sets in increasing order after removal are $Y_c/p$, $U_c$, $B_c$ and $V_c$, by the preceding bounds. Both $Z_c/p$ and $D_c$ exceed every $V_c$. To compare these last two sets use
+\[
+ 4Z_c/p=(p+c)(d+1)/c,\qquad
+ 4D_{c'}=(p+1/c')(d'+1).
+\]
+The coefficients of $p$ are integers and the other terms are $O_C(X^{1/8})$. Equality would force $(d+1)/c=d'+1$, then $c=1/c'$, which is impossible.
+
+To combine this construction with Section~\ref{sec:many}, first obtain $7K$ separate solutions of each type. Discard those sharing a part prime to $p$ with the $K$ prescribed pairs. Each of the $6K$ parts in those pairs removes at most one solution, leaving at least $K$ of each type. The shared products are composite and the separate ones prime. This proves Theorem~\ref{thm:both}.
+
+\sect{Growing counts}
+Theorem~1 of the companion note~\cite{typical} allows the further requirement of $\gg(\log X)^3$ mutually disjoint solutions of each type, without prescribing their products. Indeed its exceptional proportion among all primes in our interval is $O((\log X)^{-2})$ on taking its parameter $J=2$. Even after deleting those primes, both orders of magnitude in Theorem~\ref{thm:both} remain unchanged. This last deduction uses the companion theorem. The fixed-$K$ proof above is independent of it.
+
+\newpage
+\section{Square classes and growing collections}\label{sec:squares}
+\begin{cor}\label{cor:class}
+In Theorem~\ref{thm:both} the condition $p\equiv1\bmod840$ may be replaced by $p\equiv w\bmod M$ for any fixed $M\ge1$ and square unit class $w\bmod M$. In particular all six classes $1,121,169,289,361,529\bmod840$ work.
+\end{cor}
+\begin{proof}
+The upper bound follows from~\eqref{eq:selberg} with the exclusions used for~\eqref{eq:localupper}, even without prescribing a progression. For lower bounds we may suppose $840\mid M$. Indeed a square root of $w$ lifts to a unit modulo $[840,M]$ by imposing one at any new primes, and we may restrict to its square. Necessarily $w\equiv1\bmod8$. A prime $3\bmod4$ dividing $M$ cannot divide $w+1$. Proposition~\ref{prop:positive} therefore supplies the lower bound for shared products.
+
+For avoidance, take $Y>M$, $S=\varnothing$ and replace $P$ in Section~\ref{sec:condition} by $[P,M]$. Use the fixed class $w$ at $M$ and all nonzero squares at the remaining odd primes through $Y$. This changes~\eqref{eq:classes} only by factors bounded above and below in terms of $M$. The lower sieve applies unchanged, with $P\ll_M(\log X)^{A+1}$ in the range of Theorem~\ref{thm:general}. In the switch the odd gcd $g$ may contain powers of primes dividing $M$. At $q^e\parallel g$ the Euler bound for $m$ is now
+\[
+ (1-1/q)^{-2}\sum_{i\ge e}q^{-i}=q^{-e}(1-1/q)^{-3} .
+\]
+This again cancels $g$, and the extra factors in the average over classes are bounded in terms of $M$. Likewise in~\eqref{eq:compat} the entire part supported on primes of $M$ costs at most $M$. The negative sign and the descent in Section~\ref{sec:parameters} require only $p\equiv1\bmod8$. Thus the relative loss is still $O_{M,\eps}(Y^{-1/3+\eps})$. Take $Y$ sufficiently large in terms of $M$, then fixed. Section~\ref{sec:hits} uses only $p\equiv1\bmod4$ and applies on both sides.
+\end{proof}
+
+\begin{thm}\label{thm:quant}
+Let $M,w$ be as in Proposition~\ref{prop:positive}, and let $0<\eps<1$. In the interval $(X/2,X]$ the following lower bounds hold for primes $p\equiv w\bmod M$.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item At least $X^{1-\eps}$ primes admit $\gg_{M,\eps}\log X/\log\log X$ pairwise coprime shared products.
+\item Under~\eqref{eq:allowed}, at least $X/(\log X)^{3/2+\eps}$ primes with $\gg_{M,\eps}\log\log X/\log\log\log X$ such products also fail Obláth's criterion.
+\end{enumerate}
+In each part a single list works for all the counted primes. At each such prime all chosen entries remain distinct after removing their factors of $p$.
+\end{thm}
+
+\sect{Selecting small coprime products}
+Take $a=28M j$ in~\eqref{eq:poly}, for integers $Y<j\le2Y$. The polynomial $t(28Mj)$ has degree nine and constant term $-1$. Its number $\nu(q)$ of roots modulo any prime $q$ is at most $\min(9,q-1)$. At squarefree $d$ the corresponding count of roots is $\nu(d)=\prod_{q\mid d}\nu(q)$, and the number of indices with $d\mid t$ is $Y\nu(d)/d+O(\nu(d))$.
+
+Use the fundamental lemma of sieve theory~\cite[Theorem~3.6(b)]{ford} with level $Y^{1/2}$ and sieving limit $Y^\eta$, rounding down. Its dimension condition holds with $\kappa=9$ by $\nu(q)/q\le\min(9/q,9/10)$ and Mertens' theorem. Choose $\eta>0$ so small that the relative main term error is at most $1/2$ for large $Y$. The absolute remainders sum to $O(Y^{1/2+o(1)})$ as $\nu(d)\le9^{\omega(d)}$. Hence $\gg Y\prod_{q\le Y^\eta}(1-\nu(q)/q)\gg Y/(\log Y)^9$ indices have no prime divisor of $t$ up to $Y^\eta$.
+
+\newpage
+\section{Counting primes with many shared products}\label{sec:quant}
+Each surviving $t\asymp_M Y^9$ has $O_\eta(1)$ prime factors. Each factor excludes $O(Y^{1-\eta})$ other indices by the root bound. Greedy selection gives $\gg_\eta Y^\eta/(\log Y)^9$ pairwise coprime products. Take $Y=K^{3/\eta}$ and choose $K$ of them. As in Proposition~\ref{prop:positive} combine the rows modulo $P_0=M\prod t_i$. Then
+\begin{equation}\label{eq:height}
+ \log P_0\le C_M K\log K,\qquad
+ \sum_{q\mid P_0,\ q\nmid M}\frac1q\ll_\eta K/Y^\eta=o(1).
+\end{equation}
+In~\eqref{eq:affine} the numerator coefficients and denominators are $O_M(Y^7)$ since $h,k,ru$ have degrees five, six and seven. Clearing denominators bounds every intersection by $|p|\ll_M Y^{14}$. Beyond this bound the powers of $p$ removed are exact by the nonzero constant terms.
+
+\sect{Infinitely many primes}
+Strengthen the first congruence to $p\equiv-h_1\bmod4t_1^2$. The class is reduced and forces $p\ge4t_1^2-h_1\gg_M Y^{18}$. By Linnik's theorem~\cite[Theorem~1.1]{xy} and~\eqref{eq:height} some such prime has $\log p\ll_M K\log K$. Thus infinitely many primes admit $\gg_M\log p/\log\log p$ pairs.
+
+\sect{A lower bound in every large interval}
+For the first part of Theorem~\ref{thm:quant} we use Gallagher's estimate in the form of Montgomery and Vaughan~\cite[Lemmas~4.1, 4.3]{mv}. Write $I=(X/2,X]$, $H=\#(I\cap\Z)$ and $P=X^\delta$, $0<\delta<c_4$ fixed. In their notation, after omitting at most one exceptional primitive character,
+\[
+ \sum_{q\le P}\ \sideset{}{^*}\sum_{\chi\bmod q}
+ \left|\sum_{p\in I}\chi(p)\log p-\mathbf1_{q=1}H\right|
+ \le C_0(H+X/P)e^{-c_3/\delta} .
+\]
+The star restricts to primitive characters. Here $c_3,c_4,C_0>0$ are absolute. Use their (4.2) with $N=X$, endpoint $\lfloor X\rfloor$ and length $H$. The condition $P\ge\exp(\sqrt{\log X})$ holds for large $X$. The exceptional conductor tends to infinity when present, by their (4.1).
+
+Choose $\delta<\min(c_4,\eps/2)$ with $2C_0 e^{-c_3/\delta}<1/2$. Take $K=\lfloor c\log X/\log\log X\rfloor$ with $0<c<\delta/(2C_M)$, so $P_0\le P$. If the exceptional conductor divides $P_0$, it has a prime outside $M$ for large $X$. Drop the unique product containing that prime. For the remaining modulus $J$, distinct characters induce distinct primitive characters and agree with them on the primes of $I$. No exceptional character contributes. Orthogonality therefore gives at least $H/(2\varphi(J))$ in logarithmic prime weight in the chosen class. Dividing by $\log X$ proves the first part.
+
+\sect{Keeping the failure of Obláth's criterion}
+Under~\eqref{eq:allowed}, first refine to $1\bmod8$ as in Proposition~\ref{prop:positive}. Take $K=\lfloor c\log\log X/\log\log\log X\rfloor$ with $0<c<\eps/(2C_M)$, so $P_0\le(\log X)^{\eps/2}$. By~\eqref{eq:height}, $P_0/\varphi(P_0)\ll_M1$. Apply Sections~\ref{sec:condition}--\ref{sec:switch} to the combined class, sieving by primes $3\bmod4$ outside $P_0$. For fixed small $\delta$ the lower bound before switching is $\gg \sqrt\delta\,X/(P_0(\log X)^{3/2})$ by~\eqref{eq:bv}, since $V(z)\gg(\log X)^{-1/2}$. Keep the class restriction on $r$ in the switch. Now $g\mid M$ by Proposition~\ref{prop:positive}, and the unrestricted sum over $m$ supported on primes $1\bmod4$ is $\ll\sqrt{\delta\log X}$. Thus the loss is $\ll_M\delta^{3/2}X/(P_0(\log X)^{3/2})$. Choosing $\delta$ small in terms of $M$ proves the second part.
+
+\sect{Optimal orders of the lengths}
+Suppose one list of $K$ pairwise coprime products succeeds in both tests for the prime counts in Theorem~\ref{thm:quant}. All but at most one are odd, requiring different factorizations by~\cite[\S6]{transfers}. In Lemma~\ref{lem:sparse}, $0<bd(bd-A)/t<b^2$ forces $b>1$. Two different coprime factorizations with all factors greater than one need at least three distinct primes. Thus the product $T$ of the list satisfies $T\ge(3K-3)!$.
+
+\newpage
+Each $t$ allows at most $\tau(t)\max_{b\mid t}\tau(b+t/b)=t^{o(1)}$ residues modulo $t$ by the first test. Together they allow $T^{o(1)}$ classes, since the $t$ are distinct. If $T>X$, a subproduct in $(X,X^2]$ exists by~\eqref{eq:sign}, permitting only $X^{o(1)}$ primes. Hence $T\le X$ and the count is $\ll X/T^{1-o(1)}$. In the second case this first gives $T\le(\log X)^{O(1)}$. Then the sieve in~\eqref{eq:localupper}, without any restriction modulo $840$, gives $\ll X/((\log X)^{3/2}T^{1-o(1)})$. By Stirling's formula the respective length bounds are
+\[
+ K\le(\eps/3+o(1))\frac{\log X}{\log\log X},\qquad
+ K\le(\eps/3+o(1))\frac{\log\log X}{\log\log\log X}.
+\]
+Appendix~\ref{app:strict} improves $\eps/3$ to $\eps/(3+\gamma)$ for an absolute $\gamma>0$.
+
+\section{Independent choices at the same products}\label{sec:patterns}
+\begin{cor}\label{cor:patterns}
+For $M,w$ as in Proposition~\ref{prop:positive} and fixed $K\ge1$, there is one list of $K$ pairwise coprime products such that each of the $4^K$ patterns holds throughout a reduced subprogression of $w\bmod M$. Under~\eqref{eq:allowed}, each pattern occurs at $\gg_{M,K} X/(\log X)^{3/2}$ primes in $(X/2,X]$ failing Obláth's criterion.
+
+In each part of Theorem~\ref{thm:quant}, one common list of the stated length works \emph{for each pattern} at the stated prime count. One solution per hit can be chosen with all parts prime to $p$ distinct, for large primes in the fixed case and all counted primes in the growing case.
+\end{cor}
+
+\sect{Four residues}
+Number the positions $0\le i<K$. At position $i$ take $q=4i+3$ and require $q(q-1)\mid a$ in addition to $28M\mid a$. No primality assumption on $q$ is needed. Choose all parameters sufficiently large in terms of $K$. As $t\equiv-1\bmod q(q-1)$, set
+\[
+ d=(t+1)/q,\qquad z=t+d,\qquad qz=1+(q+1)t .
+\]
+Here $1<d<t$ and $t+1<z<4t$. For each $t$ independently impose the indicated residue on $p$.
+\[
+\begin{array}{c|cccc}
+ \text{Successful tests}&\text{both}&\text{neither}&\II\text{ only}&\I\text{ only}\\
+ \hline
+ p\bmod4t&-h&1&-q&-z
+\end{array}
+\]
+Indeed the only possible divisors in~\eqref{eq:hits} are the least positive residues of $-p$ and $-p^{-1}$, since every factor sum is at most $t+1$. In the last two columns the candidates are $q,z$ in opposite orders. The divisor $q$ works with the factors $1,t$. In the second column both candidates are $4t-1$. All four choices are $1\bmod4$ and satisfy $(p(p+1),t)=1$, using $(q-1,t)=1$ and $q(z-1)\equiv1-q\bmod t$. For fixed $K$ take the multiples in Section~\ref{sec:many} with the extra divisibility. The same Chinese remainder and sieve arguments apply to each pattern.
+
+\sect{Growing lists}
+Use $Y=K^{3/\eta}$ as above with $\eta<1/10$. At position $i$ take $a=28Mq(q-1)j$, where $Y<q(q-1)j\le2Y$. The interval length $N_i=Y/(q(q-1))\gg Y/K^2$ exceeds $Y^{4/5}$ for large $K$. The degree and constant term are unchanged. Thus the same sieve with level $Y^{1/2}$ leaves $\gg N_i/(\log Y)^9$ choices, uniformly in $i$. Earlier products forbid at most $O_\eta(K(N_i/Y^\eta+1))$ choices by the root bound, so we can select successively. The modulus bound~\eqref{eq:height} still holds. Any deletion for the exceptional conductor in Section~\ref{sec:quant} depends only on the modulus and leaves a common list for all patterns.
+
+\sect{Separation}
+For a single success the entries scaled as in~\eqref{eq:affine} are $\{1,d,d/t\}$ times $p+q$ or $1+pq$. Their roots distinguish positions and differ from those in~\eqref{eq:affine} since each $q$ is below all $h,k$. As $qd=t+1$, coefficients after clearing denominators are $O_M(Y^9)$, so collisions require $p\ll_M Y^{18}$. For fixed parameters only finitely many primes are excluded.
+
+\newpage
+\appendix
+\section{A strict improvement in the product bound}\label{app:strict}
+The factorial lower bound in Section~\ref{sec:quant} uses only the number of distinct prime factors. We show that it cannot be approached on the logarithmic scale. The argument uses the four-factor identity in~\cite[\S2]{mixed} in the special case of a product of three primes.
+
+\begin{prop}\label{prop:strict}
+There is an absolute $\gamma>0$ with the following property for all sufficiently large $K$. If $t_1,\ldots,t_K$ are pairwise coprime and each is a shared product at some prime $p\equiv1\bmod4$, possibly a different prime for each product, then
+\[
+ \prod_{i=1}^K t_i\ge K^{(3+\gamma)K}.
+\]
+\end{prop}
+
+\sect{Reduction to three primes of comparable size}
+If this failed there would be lists with $K\to\infty$ and $\sum_i\log t_i\le(3+o(1))K\log K$. Remove the possible even product and those having a prime factor below $K/\log K$. This costs $o(K)$ entries by coprimality. Each remaining product contains at least three distinct primes by Section~\ref{sec:quant}. Thus $\log t_i/\log K\ge3-o(1)$. Its mean is at most $3+o(1)$, so all but $o(K)$ entries satisfy $\log t_i/\log K=3+o(1)$ uniformly. Indeed one can discard entries whose excess over the lower bound exceeds the square root of the mean excess.
+
+Consequently $K-o(K)$ products are squarefree with precisely three primes, each $K^{1+o(1)}$. Throughout the proof $V=K^{\alpha+o(1)}$ for positive $V$ denotes both upper and lower bounds, uniform on the retained set. In particular the two smaller factors $b,d$ of Lemma~\ref{lem:sparse} must each be single primes. Write
+\[
+ b=s,\quad d=u,\quad c=uv,\quad e=sv,\quad s<u .
+\]
+Using $A,L$ as in Lemma~\ref{lem:sparse} gives $A<v$ and $(s+uv)(u+sv)=A(1+Lsuv)$. Thus
+\begin{equation}\label{eq:strip}
+ B=AL-v,\qquad j=Bsu-s^2-u^2=\frac{su-A}{v},\qquad
+ v=\frac{Lsu-B}{1+Lj}.
+\end{equation}
+In particular $j=K^{1+o(1)}$ and $3\le B=K^{o(1)}$. Fix $B$. Set
+\[
+ \lambda=\frac{B+\sqrt{B^2-4}}2,\qquad x=\lambda s-u,\qquad y=u-s/\lambda.
+\]
+Then $j=xy$, $y=K^{1+o(1)}$ and $x=K^{o(1)}$.
+
+\sect{Counting parallel lines}
+For a fixed $0<\alpha<1/2$, take coprime integers $P,q$ with $1\le q\le K^\alpha$ and $|\lambda q-P|\ll K^{-\alpha}$ by the pigeonhole principle. The product $(\lambda q-P)(q/\lambda-P)$ is a nonzero integer, since $B^2-4$ is nonsquare. It follows that $q=K^{\alpha+o(1)}$ and $|\lambda q-P|=K^{-\alpha+o(1)}$. The integer
+\[
+ qu-Ps=(\lambda q-P)s-qx
+\]
+has $O((K/q+q)K^{o(1)})=O(K^{1-\alpha+o(1)})$ possible values. On each resulting line write $(s,u)=(s_0,u_0)+z(q,P)$ with $z$ integral. Since $x'=\lambda q-P$ and $x=K^{o(1)}$, the relevant $z$ lie in an interval of length at most $K^{\alpha+o(1)}$.
+
+\newpage
+\sect{A third derivative on each line}
+Take the real interval from the first retained point of a line to the last. The bounds on $s,u,x,y$ persist throughout by linearity. An interval consisting of just one point costs nothing further. Consider
+\[
+ F=\frac{su}{j}=\frac1{\lambda-1/\lambda}
+    \left(\frac{\lambda s}{x}+\frac{s}{\lambda y}\right),\qquad
+ F_L=\frac{Lsu-B}{1+Lj}=F-\frac{B+F}{1+Lj}.
+\]
+Derivatives are with respect to $z$. We claim
+\begin{equation}\label{eq:derivatives}
+ |F'''|=K^{1-3\alpha+o(1)},\qquad |F_L'''|=K^{1-3\alpha+o(1)}
+ \quad(L\ge1).
+\end{equation}
+Indeed
+\[
+ (s/x)'''=6(x')^2\frac{qx-sx'}{x^4}.
+\]
+Here $|sx'|=K^{1-\alpha+o(1)}$ dominates $|qx|=K^{\alpha+o(1)}$. The other term $(s/y)'''$ is $O(K^{3(\alpha-1)+o(1)})$ since $|y'|\ll K^{\alpha+o(1)}$ and $y=K^{1+o(1)}$. This proves the first estimate. For the correction term, each of $s,u,x,y$ has relative first derivative $O(K^{-\alpha+o(1)})$ and higher derivatives zero. By the product and quotient rules the derivatives of orders $i\le3$ of $F$ are $O(K^{1-i\alpha+o(1)})$, and those of $(1+Lxy)^{-1}$ are $O(L^{-1}K^{-1-i\alpha+o(1)})$. Thus the correction has third derivative $O(K^{-3\alpha+o(1)})$, proving~\eqref{eq:derivatives}.
+
+\sect{An integer determinant}
+On a block of length $H\ge1$ suppose four distinct integers $z_i$ have associated integers $v_i$ within $E$ of $f(z_i)$, for $f=F$ or $F_L$. If the determinant with rows $(1,z_i,z_i^2,v_i)$ is nonzero, then
+\[
+ 1\ll H^6\sup|f'''|+H^3 E.
+\]
+Indeed replacing $v_i$ by $f(z_i)$ gives the Vandermonde determinant times a third divided difference, equal to $f'''(\xi)/6$ for some intermediate point. Each error cofactor is a three-point Vandermonde. If the determinant is zero, the third divided difference of the $v_i$ vanishes, hence $\inf|f'''|\le24 E$ since the differences of the $z_i$ are nonzero integers. All derivative bounds may be taken on the interval spanned by the four points.
+
+\sect{The two ranges}
+When $L>K^{0.06}$ use $F$ with $\alpha=0.35$. By~\eqref{eq:strip}, $0<F-v=A/j\le K^{-0.06+o(1)}$, so $v$ is unique for a fixed point. Take $H=K^{0.007}$. The third derivative has size $K^{-0.05+o(1)}$. Both terms of the determinant bound tend to zero, yet the derivative exceeds $24 E$ for $E=K^{-0.06+o(1)}$ bounding the errors. Hence each block has at most three points. Counting lines and blocks gives at most $K^{1-0.007+o(1)}$ products.
+
+When $L\le K^{0.06}$ fix $L$ and use $F_L$ with $\alpha=0.49$, $H=K^{0.07}$ and $E=0$. Now $F_L=v$ at each retained point and $|F_L'''|=K^{-0.47+o(1)}$, so again at most three points occur per block. The count including all $L$ is at most $K^{1-0.07+0.06+o(1)}$. Summing both bounds over $K^{o(1)}$ choices for $B$ contradicts the $K-o(K)$ products required. This proves Proposition~\ref{prop:strict}.
+
+\newpage
+\section*{Interpretation and references}
+Theorem~\ref{thm:both} rules out a proof of existence for all primes based on requiring the two rows of~\eqref{eq:hits} to share a product. Proofs that choose the products independently remain possible.
+
+\sect{Background}
+The transfer note~\cite{transfers} treats equal factorizations and~\cite{mixed} counts different ones. The half-dimensional sieve goes back to Iwaniec~\cite{iwaniec}. We use Matomäki's lower bound~\cite{mato}. The local calculation~\eqref{eq:compat} controls the cost of each progression in terms of its own prime factors.
+
+\sect{Verification}
+In \texttt{ErdosStraus.Placement}, Lean checks the divisor test, sign and equal-pair criterion via \texttt{divisor\_iff}, \texttt{target\_sign} and \texttt{both\_four}.
+
+In \texttt{ErdosStraus.Mixed}, the structure \texttt{Row} uses $b\le c$, $d\le e$, $b<d$ and allows any integer $L\ge4$ in $hk=1+Lt$. Outside Obláth's criterion, \texttt{normalize} and \texttt{shared\_iff} characterize shared products by rows with $4\mid L$ and $p\equiv-h$ or $-k\bmod4t$. For the count $N(U)$ of all rows with $t\le U$, the theorem \texttt{two\_thirds} proves that for every integer $j\ge1$ some constant $C_j$ satisfies
+\[
+ N(U)^{3j}\le C_j U^{2j+1}\qquad (U\in\Z_{\ge1}).
+\]
+This gives Lemma~\ref{lem:sparse} by taking $j$ large and restoring orientations. The results \texttt{Example.large} and \texttt{Example.separate} verify the shared product at $391441$ and its impossibility at $2521$.
+
+In that namespace \texttt{Seed.shared}, \texttt{Seed.coprime\_plus} and \texttt{Seed.exists\_family} verify the two hits, local condition on $p+1$ and coprime list in Section~\ref{sec:many}. In Section~\ref{sec:patterns}, \texttt{Seed.Request.exact}, \texttt{Seed.Labelled.crt} and \texttt{Seed.patterns} cover all four outcomes on a common list and modulus. For fixed $K$, \texttt{Seed.packed\_patterns} proves disjointness after stripping $p$ for large primes in each class. The sieve estimates, prime counts, growing lists and Appendix~\ref{app:strict} remain paper proofs. This AI-assisted draft makes no priority claim.
+
+\begingroup\small\linespread{1.02}\selectfont\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{dahan} B. Dahan. \href{https://arxiv.org/pdf/2608.24035v2\#page=11}{\emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.}} arXiv:2608.24035v2, 2026.
+\bibitem{et} C. Elsholtz and T. Tao. \href{https://arxiv.org/pdf/1107.1010v6}{\emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.}} J. Aust. Math. Soc. \textbf{94} (2013), 50--105.
+\bibitem{elkies} N. D. Elkies. \href{https://people.math.harvard.edu/~elkies/M229.18/sieve.pdf\#page=2}{\emph{The Selberg (quadratic) sieve and some applications.}} Math 229 lecture notes, Harvard University.
+\bibitem{iwaniec} H. Iwaniec. \href{https://doi.org/10.4064/aa-29-1-69-95}{\emph{The half dimensional sieve.}} Acta Arith. \textbf{29} (1976), 69--95.
+\bibitem{mato} K. Matomäki. \href{https://users.utu.fi/ksmato/wp-content/uploads/sites/1432/2025/04/Goldbach_k2pl2p1.pdf\#page=3}{\emph{The binary Goldbach problem with one prime of the form $p=k^2+l^2+1$.}} J. Number Theory \textbf{128} (2008), 1195--1210.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{ford} K. Ford. \href{https://ford126.web.illinois.edu/sieve2023.pdf\#page=38}{\emph{Sieve methods.}} Lecture notes, spring 2023, Theorem~3.6.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan. \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa27/aa27126.pdf\#page=3}{\emph{The exceptional set in Goldbach's problem.}} Acta Arith. \textbf{27} (1975), 353--370.
+\bibitem{xy} T. Xylouris. \href{https://arxiv.org/pdf/0906.2749\#page=9}{\emph{Über die Linniksche Konstante.}} Bonn diploma thesis, 2009.
+\bibitem{transfers} \emph{Transfers between the two types of three-term Egyptian fractions.} Companion working draft, \texttt{transfers.tex}.
+\bibitem{mixed} \emph{Different factorizations in transfers of Egyptian fractions.} Companion working draft, \texttt{mixed.tex}.
+\bibitem{coordinate} \emph{Prescribing one denominator in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{coordinate.tex}.
+\bibitem{typical} \emph{Disjoint Erd\H{o}s--Straus solutions for almost all primes.} Companion working draft, \texttt{typical-primes.tex}.
+\end{thebibliography}
+\endgroup
+\end{document}

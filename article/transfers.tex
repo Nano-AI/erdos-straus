@@ -1,0 +1,408 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/transfers.tex
+% cp tmp/latex/transfers.pdf output/pdf/transfers.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Transfers between the two types of three-term Egyptian fractions},
+  pdfauthor={\ArticleAuthor},pdfsubject={Coprime parameters, complementary solutions and Lucas sequences}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Transfers between the two types\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Diophantine equations}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.105}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Transfers between the two types of\\
+three-term Egyptian fractions\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} For prime denominator $p>11$ we ask when two representations by three unit fractions can use the same coprime parameters. For $m\ge3$ coprime to $p$, each multiset gives at most one unordered representation of $m/p$ of each type. Interchanging all three coefficients gives a pair only for $p\equiv\pm1\bmod m$. We give an exact divisor criterion, classify the pairs by Lucas sequences and determine the maximum number of pairs with all denominators distinct for $4/p$ when $p\equiv1\bmod4$. In this case the criterion recovers precisely the primes covered by Obláth's test.
+\end{quotation}
+
+\section{Two ways to change the type}
+Let $p>11$ be prime, $m\ge3$ and $(p,m)=1$. Consider positive integer representations
+\begin{equation}\label{eq:req}
+ \frac1p=\frac1A+\frac1B+\frac1C .
+\end{equation}
+Call one a \emph{target} for $m$ if $m\mid\gcd(A,B,C)$. Dividing the three denominators by $m$ gives a representation of $m/p$ and the operation is reversible. We count unordered triples, allowing repeated entries. We study the two types in which $p$ divides exactly one denominator (Type~I) or exactly two (Type~II), following Elsholtz and Tao~\cite{et}.
+
+Fix pairwise coprime positive integers $a,b,c$ with $p\nmid abc$. Choose a nonconstant triple $(\alpha,\beta,\gamma)$ of coefficients in $\{1,p\}$ and put
+\begin{equation}\label{eq:general}
+ G=\frac{\alpha a+\beta b+\gamma c}{abc},\qquad
+ (A,B,C)=G\left(\frac{pbc}{\alpha},\frac{pac}{\beta},\frac{pab}{\gamma}\right).
+\end{equation}
+We use this formula when $G$ is integral. The parameter whose coefficient occurs only once is \emph{distinguished}. Interchanging $1$ and $p$ at all three positions preserves that parameter. Call the two choices \emph{complementary}. Changing just one coefficient can also switch types, but changes the distinguished position.
+
+\begin{thm}\label{thm:main}
+A fixed multiset $\{a,b,c\}$ gives at most one unordered target of each type. If two targets of opposite types agree on the two undistinguished parameters, the distinguished parameters also agree. A complementary pair of targets exists for some parameters if and only if
+\begin{equation}\label{eq:main}
+ p\equiv-1\pmod m
+ \qquad\text{or}\qquad
+ p\equiv1\pmod m\ \text{ and some }d\mid p+1\text{ satisfies }d\equiv-1\pmod m .
+\end{equation}
+\end{thm}
+
+For $m=4$ and $p\equiv1\bmod4$ the second alternative is the classical sufficient condition attributed to Obláth~\cite[Theorem~3.1]{dual}. We show that it is necessary even if the complementary choice need only be integral. This restriction concerns one way to obtain a solution. A change at one position can succeed outside these classes.
+
+Theorem~\ref{thm:packing} computes the largest family of complementary pairs with no repeated denominators. Theorem~\ref{thm:avg} shows that this maximum and the total number of complementary pairs have the same leading mean over primes $1\bmod M$, for any fixed multiple $M$ of four. In particular the progression $1\bmod840$ is allowed.
+
+\newpage
+\section{Recovering the parameters}\label{sec:normal}
+\begin{lem}\label{lem:param}
+Formula~\eqref{eq:general} with integral $G$ parametrizes exactly the representations of~\eqref{eq:req} in which $p$ does not divide all three entries. The parameters and coefficients are unique up to simultaneous permutation, and $G=\gcd(A,B,C)$ is prime to $p$.
+\end{lem}
+\begin{proof}
+In~\eqref{eq:req}, at least one denominator is divisible by $p$. If the largest $p$-adic valuation were at least two, it would occur twice by cancellation. The entries would then be $p+t,p^2u,p^2v$ with $t,u,v$ positive, since $p$ does not divide all three. Hence
+\[
+ \frac{pt}{p+t}=\frac1u+\frac1v .
+\]
+For $t=1$ the left side lies strictly between $5/6$ and $1$, impossible for two unit fractions. For $t\ge2$ it exceeds $3/2$, forcing equality to $2$ and then $p-2\mid4$. Thus the largest valuation is one.
+
+Remove the common gcd and the factors $p$ from the entries. At any other prime the largest positive valuation must occur at least twice, again by cancellation, and the smallest valuation is now zero. Each remaining prime power therefore occurs in exactly two entries, with equal exponents. Call the gcds of positions $(2,3),(1,3),(1,2)$ respectively $a,b,c$. They are pairwise coprime and the entries are $bc,ac,ab$. The removed factors $p$ specify the coefficients of~\eqref{eq:general}. Substituting into~\eqref{eq:req} gives its formula for $G$.
+
+Conversely take an integral $G$ and distinguish $a$. The two choices are
+\begin{equation}\label{eq:pair}
+ h=\frac{b+c}{a},\qquad
+ G_{\I,a}=\frac{1+ph}{bc},\qquad G_{\II,a}=\frac{p+h}{bc}.
+\end{equation}
+Either integrality condition makes $h$ integral since $p\nmid a$. Clearly $p\nmid G_{\I,a}$. If $p\mid G_{\II,a}$, then $p\mid b+c$ and $p(bc-1)\le h\le b+c\le bc+1$, impossible for $bc\ge2$ and also excluded for $b=c=1$ by $p\nmid2$. The three factors multiplying $G$ in~\eqref{eq:general} have gcd one. Direct substitution gives~\eqref{eq:req}.
+\end{proof}
+
+\sect{Uniqueness within a type}
+Suppose $a\le b$ and both positions give targets of the same type. The integers $h=(b+c)/a$ and $j=(a+c)/b$ are both congruent to $-p$ modulo $mc$ in Type~II, or both to $-p^{-1}$ in Type~I. As $b\le a+c$, we have
+\[
+ 1\le j\le h\le 1+2c,\qquad ab(h-j)=(b-a)(a+b+c).
+\]
+Thus $h=j$ since $m\ge3$, and $a=b$. Interchanging these equal parameters gives the same unordered triple. This proves the first assertion of Theorem~\ref{thm:main}. The threshold is sharp. For $p=17$ and $(a,b,c)=(1,2,1)$, the Type~II quotients distinguishing $a$ and $b$ are $10$ and $18$, giving different targets for $m=2$.
+
+For $m>3$ the two types exhaust all targets, since three multiples of $pm$ contribute at most $3/(pm)$. For $m=3$ the all-divisible case gives only $(3p,3p,3p)$ and is separate.
+
+\newpage
+\section{The two changes of type}\label{sec:sign}
+Fix an integral choice distinguishing $a$. For $k=1$ or $k=m$, suppose $k\mid G$ for that choice. The complementary choice has quotient divisible by $k$ exactly when
+\begin{equation}\label{eq:direct}
+ kbc\mid p^2-1 .
+\end{equation}
+Indeed $p(p+h)-(1+ph)=p^2-1$ and $p$ is a unit modulo $kbc$. Changing just the coefficient of $c$ adds or subtracts $(p-1)/(ab)$, so the corresponding test is $kab\mid p-1$. The test at $b$ is $kac\mid p-1$.
+
+\sect{Earlier divisor criteria}
+For Type~II at $a$, the integer $s=(pa+b)/c$ satisfies $s\equiv-1\bmod 4ab$ at a target for $4$. Changing the coefficient of $c$ gives Type~I at $b$ and requires $s\equiv-p\bmod 4ab$. These are the congruences in Dahan~\cite[Theorems~3.9 and 3.14]{dual}. His Type~I criterion assumes $p\equiv1\bmod24$, where Corollary~3.15 notes coincidence for $ab\mid6$. See also Jiang~\cite[Theorem~4.1]{jiang} for divisor counts with ordering conventions. Complementation keeps $a$ distinguished and changes the other two coefficients as well.
+
+\begin{prop}\label{prop:sign}
+Let $p\equiv1\bmod4$ and $m=4$. At any target distinguishing $a$,
+\begin{equation}\label{eq:sign}
+ \left(\frac{bc}{p}\right)=-1 .
+\end{equation}
+There exists a target with an integral complement if and only if some prime $q\equiv3\bmod4$ divides $p+1$. In this case there exists a pair with both choices targets.
+\end{prop}
+\begin{proof}
+For Type~II compare Dahan~\cite[Theorem~2.4]{sign}. In either type $h\equiv3\bmod4$ and $(h,bc)=1$. As $bc\equiv-b^2\bmod h$, the Jacobi symbol $(bc/h)$ is $-1$. For each odd prime $q\mid bc$, the congruence $p\equiv-h$ or $-h^{-1}\bmod q$ and reciprocity give
+\[
+ \left(\frac qp\right)=\left(\frac pq\right)=\left(\frac{-h}q\right)=\left(\frac qh\right).
+\]
+If $2\mid bc$, then $h\equiv-p\bmod8$ and $(2/p)=(2/h)$. This proves~\eqref{eq:sign}.
+
+With an integral complement, $bc\mid p^2-1$. The prime $2$ cannot supply the negative sign if $p\equiv1\bmod8$. If $p\equiv5\bmod8$, the integer $(p+1)/2$ already has a prime factor $3\bmod4$. In the former case some odd $q\mid bc$ has $(p/q)=-1$, forcing $p\equiv-1\bmod q$ and $q\equiv3\bmod4$. Conversely take $a=b=1$ and $c=(p+1)/q$. Then $G_{\II,a}=q+1$ and $G_{\I,a}=q+p$ are multiples of four.
+\end{proof}
+
+The necessity argument only needs every odd prime divisor of $bc$ to divide $p^2-1$. If $p\equiv1\bmod8$ and $p+1$ has no prime divisor $3\bmod4$, every target has an odd prime $q\mid bc$ of odd multiplicity with $(q/p)=-1$ and $q\nmid p^2-1$. Thus $q$ is at least the least positive quadratic nonresidue modulo $p$ and the order of $p$ modulo $q$ exceeds two. Euler's criterion shows that this order is divisible by the full power of two in $q-1$.
+
+\sect{An integral complement can fail}
+For $a=7$, $b=1$, $c=48$ we have $h=7$ and $h^2-1=bc$. At $p=569$ we get $G_{\II,a}=12$ and $G_{\I,a}=83$. Only the first gives a target.
+
+\newpage
+\section{How many coefficient choices survive?}\label{sec:count}
+Let $p\equiv1\bmod8$ and suppose $a$ is distinguished at a target for $4$. We count integral quotients, including those not divisible by four. Here the three positions are labelled even if two parameters are equal. Write $[P]$ for the indicator of $P$.
+
+\begin{prop}\label{prop:all}
+Of the six nonconstant coefficient triples, exactly
+\[
+ \big(1+[bc\mid p^2-1]\big)\big(1+[ab\mid p-1]+[ac\mid p-1]\big)
+\]
+give integral quotients. This number belongs to $\{1,2,4\}$. If $p+1$ has no prime divisor $3\bmod4$, the first factor equals one.
+\end{prop}
+\begin{proof}
+Only the two other choices of the same type remain to be checked after Section~\ref{sec:sign}. Distinguishing $b$ instead of $a$ changes $G$ by
+\[
+ \pm\frac{(p-1)(b-a)}{abc}.
+\]
+Since $(ab,b-a)=1$, integrality requires $ab\mid p-1$. Modulo $c$ we have $pa+b\equiv0$ or $a+pb\equiv0$. Thus $(p-1)(b-a)\equiv0\bmod c$ is equivalent to $c\mid p^2-1$. These conditions together are equivalent to $ab\mid p-1$ and $bc\mid p^2-1$. Interchanging $b,c$ gives the remaining test and proves the formula.
+
+The two terms $[ab\mid p-1]$ and $[ac\mid p-1]$ cannot both be one. Otherwise $bc\mid p-1$, all odd prime factors of $bc$ are squares modulo $p$ by reciprocity, and $(2/p)=1$. This contradicts~\eqref{eq:sign}. The final assertion follows from Proposition~\ref{prop:sign}.
+\end{proof}
+
+\sect{Examples}
+The starting choice is Type~II at $a$. A dash denotes a nonintegral quotient.
+\begin{center}
+\setlength{\tabcolsep}{6.5pt}
+\begin{tabular}{rrcccccc}
+\toprule
+$p$ & $(a,b,c)$ & $G_{\II,a}$ & $G_{\I,a}$ & $G_{\I,b}$ & $G_{\II,b}$ & $G_{\I,c}$ & $G_{\II,c}$\\
+\midrule
+$41$ & $(1,4,3)$ & $4$ & $24$ & $14$ & $14$ & --- & ---\\
+$73$ & $(1,2,5)$ & $8$ & --- & $44$ & --- & --- & ---\\
+$409$ & $(3,8,13)$ & $4$ & --- & $21$ & --- & --- & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $p=73$, changing the coefficient of $c$ gives a target despite $p+1=2\cdot37$ failing Obláth's test. At $p=409$ the new quotient is integral but loses divisibility by four.
+
+\sect{Keeping only the two undistinguished parameters}
+Suppose $b+c=ah=a'k$ with positive integers $h,k$. Assume $G_{\II,a}=(p+h)/(bc)$ and $G_{\I,a'}=(1+pk)/(bc)$ are integral and $a\ne a'$. We claim
+\begin{equation}\label{eq:two}
+ L=\frac{hk-1}{bc}=kG_{\II,a}-G_{\I,a'}=1.
+\end{equation}
+Indeed $L$ is a nonnegative integer, positive since $h\ne k$. The descent below proves the claim. In particular the two quotients cannot both be divisible by $m\ge2$. Within either type a target also determines $a$ from $b,c$, since $h$ is fixed modulo $mbc$ and $1\le h\le bc+1$. This proves the second assertion of Theorem~\ref{thm:main}, subject to the descent.
+
+Keeping just the product $bc$ is weaker. At $p=337$ take $a=a'=1$, $(b,c)=(5,18)$ in Type~II and $(b',c')=(2,45)$ in Type~I. Both products are $90$ and the quotients are $4$ and $176$, yet $p+1=2\cdot13^2$ fails Obláth's test. Section~\ref{sec:corrections} gives an example in $1\bmod840$.
+
+\newpage
+\section{Complementary integral quotients}\label{sec:lucas}
+\sect{Descent for two distinguished parameters}
+To prove~\eqref{eq:two}, retain only the equations $b+c=ah=a'k$ and $hk=1+Lbc$, with $b\le c$, $h\ne k$ and $L\ge1$. If $Lb^2>1$, set
+\[
+ h'=La'b-h,\quad k'=Lab-k,\quad c'=(Laa'-2)b-c.
+\]
+Then $h'k=k'h=Lb^2-1$ lies strictly between zero and $hk$. Thus $0<h'<h$, $0<k'<k$ and $h'\ne k'$. Also $ah'=a'k'=b+c'$ and $h'k'=1+Lbc'$, so $c'>0$ as $h',k'$ are distinct positive integers. As $cc'=b^2-aa'$, we have $c'<b$. Reorder and repeat until $L=b=1$. In fact the final pair is $(1,aa'-1)$ since $k=a$, $h=a'$. Reversing the steps recovers every such pair by $(b,c)\mapsto(c,(aa'-2)c-b)$.
+
+\sect{The equal case}
+Write $b\le c$. By~\eqref{eq:pair}, complementary integrality is equivalent to
+\[
+ h=(b+c)/a\in\Z,\qquad p\equiv-h\pmod{bc},\qquad bc\mid h^2-1 .
+\]
+When $h=1$ we simply have $a=b+c$. For $h>1$ put $L=(h^2-1)/(bc)$. Define the Lucas sequence $U_i=U_i(D)$ by
+\begin{equation}\label{eq:luc}
+ U_0=0,\qquad U_1=1,\qquad U_{i+1}=DU_i-U_{i-1}\quad(i\ge1).
+\end{equation}
+
+\begin{lem}\label{lem:class}
+Drop the coprimality conditions. For positive integers $a,b,c$ with $b\le c$, integral $h>1$ and integral $L$, there are exactly two families.
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item $D=a^2L-2\ge2$ and $(b,c)=a(U_i,U_{i+1})$ for $i\ge1$. Also allow $D=1$, $i=1$, giving $a=b=c=1$.
+\item $L=1$, $D=a\ge2$ and $(b,h,c)=(U_i,U_{i+1},U_{i+2})$ for odd $i\ge1$.
+\end{enumerate}
+The indices are unique. Pairwise coprimality only imposes $a=1$ in the first family.
+\end{lem}
+\begin{proof}
+Eliminating $h$ gives the first equation below. Write $c'$ for the other root.
+\begin{equation}\label{eq:vieta}
+ b^2+c^2-(a^2L-2)bc=a^2,\qquad
+ c'=(a^2L-2)b-c=\frac{b^2-a^2}{c}.
+\end{equation}
+For $b>a$ we have $0<c'<b$. The new pair $(c',b)$ satisfies $a\mid b+c'$ since $c'\equiv-b\bmod a$. Also $(b+c')/a>1$, with $L$ unchanged. Descent terminates at $b\le a$.
+
+If $b=a$, then $c=a(a^2L-2)$. If $b<a$, then $c\ge2a-b>a$, so $0<-c'<a$. Since $-c'\equiv b\bmod a$ we get $c'=-b$. Hence $bc=a^2-b^2$ and $h=a/b$. Thus $L=1/b^2$, forcing $b=1$, $c=a^2-1$, $h=a$ and $L=1$.
+
+Reverse the descent by sending $(b,c)$ to $(c,(a^2L-2)c-b)$. The first seed gives~\eqref{eq:luc} scaled by $a$, stopping there if $D=1$. At the second seed the initial pair is $(U_1,U_3)$ with $D=a$, and the identity $U_{i+4}=(D^2-2)U_{i+2}-U_i$ gives precisely the odd indices. The middle term follows from $U_i+U_{i+2}=D U_{i+1}$.
+
+Conversely each reversal preserves~\eqref{eq:vieta} and $a\mid b+c$. It also preserves pairwise coprimality when present, since the new last term is $-b\bmod c$ and $-c\bmod a$. Only the first seed requires $a=1$ for coprimality. For $D\ge2$ the $U_i$ increase strictly since $U_{i+1}-U_i=(D-2)U_i+(U_i-U_{i-1})$. Hence the pairs stay positive and ordered, and $b$ determines the index.
+\end{proof}
+
+For $a=1$, $b<c$ we recover Jara and Rodríguez~\cite[Theorems~2--3]{jr}.
+
+\newpage
+\section{Which complementary choices are both targets?}\label{sec:both}
+By~\eqref{eq:pair} the condition for both quotients to be multiples of $m$ is
+\begin{equation}\label{eq:twotargets}
+ p\equiv-h\pmod{mbc},\qquad mbc\mid h^2-1,
+\end{equation}
+with $h$ integral. If $h=1$, then $p\equiv-1\bmod m$. Conversely $p\equiv-1\bmod m$ always gives $a=2$, $b=c=1$, $h=1$ and $G_{\I,a}=G_{\II,a}=p+1$.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+Suppose $h>1$. We have $m\mid L$, so Lemma~\ref{lem:class} and pairwise coprimality force
+\[
+ a=1,\qquad L=D+2,\qquad b=U_i(D),\qquad c=U_{i+1}(D).
+\]
+Since $D\equiv-2\bmod L$, induction in~\eqref{eq:luc} gives $U_i\equiv(-1)^{i-1}i\bmod L$, hence $h=b+c\equiv(-1)^i\bmod L$. Even $i$ gives $p\equiv-1\bmod m$. For odd $i$, we have $p\equiv1\bmod m$ and
+\begin{equation}\label{eq:d}
+ q=h-1,\qquad w=\frac{h+1}{L}\in\Z,\qquad bc=qw,\qquad
+ d=\frac{p+1}{q}=wG_{\II,a}-1\equiv-1\pmod m.
+\end{equation}
+This gives the other alternative of~\eqref{eq:main}. Conversely take its divisor $d$ and set $a=b=1$, $c=(p+1)/d$. Then $p\nmid c$ and $G_{\II,a}=d+1$, $G_{\I,a}=d+p$ both qualify.
+\end{proof}
+
+\sect{Without coprimality}
+The equivalence of~\eqref{eq:main} with the existence of positive $a,b,c,h$ satisfying $b+c=ah$ and~\eqref{eq:twotargets} holds for arbitrary integers $p\ge1$, $m\ge2$. The constructions still work. For necessity, when $h>1$ the first family gives $D=a^2L-2$, so $h=U_i+U_{i+1}\equiv(-1)^i\bmod a^2L$. At odd $i$, $h-1$ still divides $bc$ since $L\mid h+1$, and~\eqref{eq:d} holds with $G_{\II,a}=(p+h)/(bc)$. At even $i$ we again have $p\equiv-1\bmod m$. This concerns the integer congruences alone.
+
+\sect{A direct descent for the sign}
+If $L\ge2$, then $h\equiv\pm1\bmod L$ even without coprimality. Indeed, allowing $b,c\ge0$, induct on $h$, starting at $h=1$. For $h>1$ take $0<b\le c$ and $k=Lab-h$. Then $hk=Lb^2-1$ gives $0<k<h$ and $k^2-1=Lb(ak-b)$ gives $ak-b\ge0$. Replace $(b,c,h)$ by $(b,ak-b,k)$ and reorder. The same equations hold, so $k\equiv\pm1\bmod L$ by induction, and $h\equiv-k\bmod L$.
+
+\sect{The pairs for numerator four}
+For the rest of the paper let $m=4$, $p\equiv1\bmod4$ and $N=p+1$. We obtain exactly the pairs specified by
+\begin{equation}\label{eq:all}
+ D\ge2,\quad D\equiv2\pmod4,\quad i\ge1\ \text{odd},\quad
+ p\equiv-(b+c)\pmod{4bc},\qquad (b,c)=(U_i(D),U_{i+1}(D)).
+\end{equation}
+Indeed these conditions are necessary by the proof and sufficient by~\eqref{eq:twotargets}. They also imply $p\nmid bc$ since $(b+c,bc)=1$. The distinguished parameter is always $a=1$. No pairs repeat by Lemmas~\ref{lem:param} and~\ref{lem:class}. Within either triple the two entries of equal $p$-adic valuation are distinct since $b<c$.
+
+The index $i=1$ gives one \emph{canonical} pair per divisor $d\mid N$ with $d\equiv3\bmod4$. It has $b=1$ and $c=q=N/d$. Every other pair has the same $q$ as one of these by~\eqref{eq:d}. The Type~II denominator $(p+h)/4$ and Type~I denominator $p(1+ph)/4$ depend only on $q$.
+
+\newpage
+\section{The exact number of disjoint pairs}\label{sec:packing}
+For $m=4$ and $p\equiv1\bmod4$, put
+\[
+ \mathcal Q=\{N/d:d\mid N,\ d\equiv3\bmod4\},\qquad K=|\mathcal Q|,\qquad
+ e=\#\{q\in\mathcal Q:q+1\mid N,\ q(q+1)<N\}.
+\]
+Every $q\in\mathcal Q$ is $2\bmod4$, since $N\equiv2\bmod4$.
+
+\begin{thm}\label{thm:packing}
+The largest number of complementary pairs of representations of $4/p$ with all denominators distinct, within and across pairs, is $K-e$. In particular it is at least $\lceil K/2\rceil$.
+\end{thm}
+\begin{proof}
+For clarity multiply each denominator by four. For the canonical pair at $q$ we obtain, with $d=N/q$,
+\begin{equation}\label{eq:canonical}
+ (N+q,\ p(N+q),\ p(d+1)),\qquad
+ (p(pq+N),\ pq+N,\ p+d).
+\end{equation}
+For entries divisible by $p$, removing $p$ gives three disjoint ranges since $d\le N/2$, $2\le q\le N/3$ and $pq+N\ge3N-2$. Within each column all entries are different. Among the other entries, $N+q$ and $p+d$ are at most $3N/2$. The only possible collisions have $N+q=p+d'$ or equivalently
+\[
+ q\longrightarrow q'=\frac{N}{q+1}\in\mathcal Q.
+\]
+Since $(q,q+1)=1$, we have $q\mid q'$. Each arrow therefore increases its argument unless it is a loop. The function is strictly decreasing and injective, so there are no chains of two strict increases. Thus the $e$ nonloop arrows are disjoint, and there is at most one loop.
+
+At most one pair is possible per $q$, since $N+q$ occurs in every such pair. Each nonloop arrow forces the loss of a vertex even when noncanonical pairs are allowed. Write $q'=tq>q$. A noncanonical choice at $q'$ would have odd $i\ge3$ and, by~\eqref{eq:d},
+\[
+ w=\frac{q'+2}{D+2}\ \bigg|\ \frac{q+2}{4}.
+\]
+This excludes $D=2$. For $D\ge6$, $q'+2>U_4=D^3-2D>(D+2)^2$ gives $w^2>q'$. But $w\mid t(q+2)-(q'+2)=2(t-1)$ gives $w^2\le(t-1)(q+2)/2<q'$. Thus $q'$ is restricted to its canonical pair, which collides with every choice at $q$. This proves the upper bound.
+
+Keep one vertex per nonloop arrow and every isolated vertex. At a loop, $q=2i$, $N=2i(2i+1)$ with odd $i\ge3$. Replace its canonical pair by $D=2$, $b=i$, $c=i+1$. Here $G_{\II,a}=4$ and $G_{\I,a}=8i$. The two entries fixed by $q$ stay unchanged. The new entries $8i^2,8i(i+1)$ lie strictly between $3N/2$ and $3N-2$. The remaining entries, after removing $p$, are $4i,4(i+1)<N$. Neither equals a canonical $d'+1$, since $4i-1$ is coprime to $2i$ and larger than $2i+1$, and $4i+3$ is coprime to $2i+1$ and larger than $2i$. This realizes $K-e$ pairs.
+\end{proof}
+
+\sect{Examples}
+At $p=29$, the arrow $2\longrightarrow10$ leaves one pair. At $p=41$, taking $b=3$, $c=4$ repairs the loop at $6$ with the triples $(12,123,164)$ and $(18,24,2952)$.
+
+\newpage
+\section{Averages over primes in a progression}\label{sec:avg}
+Let $M$ be a fixed positive multiple of four. Write $\langle F\rangle_X$ for the mean of $F(p)$ over primes $11<p\le X$ with $p\equiv1\bmod M$. Let $E=E(p)$ count the pairs in~\eqref{eq:all} with $i\ge3$. Thus $K+E$ counts all complementary pairs and $K-e$ is the maximum in Theorem~\ref{thm:packing}.
+
+\begin{thm}\label{thm:avg}
+For $F=K$, $K+E$ or $K-e$ we have
+\[
+ \langle F\rangle_X=C_M\log X+O_M(\log\log X),\qquad
+ C_M=\frac{\varphi(M)}{2M}\prod_{\ell\ {\rm prime},\,\ell\nmid M}
+ \left(1+\frac{1}{\ell(\ell-1)}\right).
+\]
+Both $\langle E\rangle_X$ and $\langle e\rangle_X$ have finite positive limits.
+\end{thm}
+
+\sect{Counting the canonical pairs}
+We use the divisor switch from the Titchmarsh divisor problem. For either odd residue $v\bmod4$,
+\begin{equation}\label{eq:phi}
+ \sum_{\substack{d\le Y,\ (d,M)=1\\d\equiv v\bmod4}}\frac1{\varphi(d)}
+ = C_M\log Y+O_M(1).
+\end{equation}
+Indeed expand $d/\varphi(d)=\sum_{r\mid d}\mu^2(r)/\varphi(r)$, where $\mu$ is the Möbius function, and write $d=rs$. For $(r,M)=1$ the harmonic sum over $s\le Y/r$ with $(s,M)=1$ and $s\equiv vr^{-1}\bmod4$ is $\varphi(M)\log(Y/r)/(2M)+O_M(1)$ by periodicity. Exactly half the units modulo $M$ give this residue by negation. The weights $\mu^2(r)/(r\varphi(r))$ have convergent logarithmic moment and sum over $(r,M)=1$ to the displayed product.
+
+Split the progression into classes modulo $J=\operatorname{lcm}(M,8)$ so that $T=(p+1)/2$ has fixed odd residue $u\bmod4$. Then $K$ counts divisors of $T$ congruent to $3\bmod4$. Put $Y=\sqrt X/(\log X)^{14}$. When $T>Y^2$, the factor pairs $ds=T$ with $d\equiv3\bmod4$ and $\min(d,s)\le Y$ are counted by adding two divisor counts up to $Y$, in classes $3$ and $3u$ modulo four. The error in making this substitution at $T\le Y^2$ is $O(Y^2\log X)$ in total by summing $\tau(T)$ over integers.
+
+For each odd $d\le Y$, divisibility by $d$ imposes $p\equiv-1\bmod d$. This requires $(d,J)=1$ and then gives one reduced class modulo $Jd$. By Bombieri--Vinogradov~\cite[p.~3]{bv} the sum of the absolute prime count errors from $\operatorname{Li}(X)/\varphi(Jd)$ is $O_M(X/\log^4 X)$. Indeed the maximal von Mangoldt estimate applies up to $JY$, removing higher prime powers costs $O_M(Y\sqrt X\log^2 X)$, and partial summation gives the claim. Dividing by the prime count in the fixed class modulo $J$, the two sums therefore give $2C_M\log Y+O_M(1)$ by~\eqref{eq:phi}.
+
+For the omitted pairs the smaller factor is in $(Y,\sqrt X]$. Counting it in either position by Brun--Titchmarsh~\cite[(1.2)]{bt} gives a mean $\ll_M\sum_{Y<d\le\sqrt X,\,(d,M)=1}1/\varphi(d)\ll_M\log\log X$ by~\eqref{eq:phi}. This proves the formula for $K$ in each class and hence in their union.
+
+\newpage
+\section{Mean losses and additional pairs}\label{sec:corrections}
+Both limits in Theorem~\ref{thm:avg} can be expressed using the following sum over a list of pairs $(R,v)$. Repetitions count separately.
+\begin{equation}\label{eq:limit}
+ \sum_{\substack{(R,v)\ {\rm on\ the\ list}\\ (M,R)\mid v-1}}
+ \frac{\varphi(M)}{\varphi(\operatorname{lcm}(M,R))}.
+\end{equation}
+For $\langle E\rangle_X$, take $R=4bc$ and $v=-(b+c)$ for every $D\equiv2\bmod4$, $D\ge2$, and odd $i\ge3$ in the Lucas family~\eqref{eq:all}. Membership requires $p\equiv v\bmod R$. For $\langle e\rangle_X$, take
+\[
+ R=4q(q+1),\qquad v=q(q+1)-1,\qquad q\ge2,\quad q\equiv2\pmod4.
+\]
+Indeed an arrow to a larger vertex means $p+1=tq(q+1)$ for $t>1$ and $d=t(q+1)\equiv3\bmod4$, or equivalently $t\equiv1\bmod4$. This is exactly $p\equiv v\bmod R$ with the single value $p=v$ excluded for each $q$.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:avg}]
+Both lists have $(v,R)=1$. For fixed $(R,v)$, the two congruences give one reduced class modulo $\operatorname{lcm}(M,R)$ precisely when $(M,R)\mid v-1$. The prime number theorem for arithmetic progressions gives the summand in~\eqref{eq:limit}. The limits are positive by taking $D=2$, $i=M-1$ in the first list and $q=M-2$ in the second.
+
+For either list $\sum R^{-3/4}<\infty$, since $U_i(2)=i$ and $U_i(D)\ge(D-1)^{i-1}$ for $D\ge6$. For $R\le\sqrt X$, Brun--Titchmarsh gives a normalized bound $\ll_M1/\varphi(R)\ll_M R^{-3/4}$. Dominated convergence applies here. For $R>\sqrt X$ every contribution has $p\ge R/2$, since $b+c\le2bc$ in the first list and $t\ge5$ in the second. Thus $R\le2X$ and each class contributes at most $X/R+1\le3X/R$ primes. The total before normalization is $\ll X^{7/8}\sum R^{-3/4}$.
+\end{proof}
+
+\sect{A pointwise comparison}
+The theorem concerns averages. For a fixed input $p$, Section~\ref{sec:both} also bounds the number of noncanonical pairs at any single vertex. For each $q$ there are at most $O(\log(2q))$ pairs. When $D=2$ we have $U_i=i$ and $q=2i$. For $D\ge6$, the bound $U_{i+1}\ge(D-1)^i$ limits $i$ to $O(\log(2q))$. For fixed $i$, $U_i+U_{i+1}$ increases strictly in $D\ge2$ by the recurrence for the positive differences in Lemma~\ref{lem:class}. Thus the total number of complementary pairs is $O(\tau(p+1)\log p)$.
+
+\sect{The product alone in the progression $1\bmod840$}
+The distinction in Section~\ref{sec:count} persists even at the prime $p=391441=466\cdot840+1$. Indeed $p+1=2\cdot17\cdot29\cdot397$ has no divisor congruent to $3\bmod4$, so there are no complementary pairs. Nevertheless the two factorizations
+\[
+ 1748=19\cdot92=4\cdot437
+\]
+give targets of opposite types. The parameters $(1,19,92)$ give $h=111$ and $(p+111)/1748=224$. The parameters $(7,4,437)$ give $k=63$ and $(1+63p)/1748=14108$. Primality of $p$ can be checked by trial division through $625$.
+
+\newpage
+\section{The typical number of disjoint pairs}\label{sec:normalorder}
+\begin{cor}
+Among primes $p\equiv1\bmod M$ with $4\mid M$ fixed, a set of relative density one satisfies $K=\tau(p+1)/4$. For each fixed $\eps>0$, the proportion for which either $K+E$ or $K-e$ differs from $\tau(p+1)/4$ by more than $\eps\tau(p+1)$ tends to zero.
+\end{cor}
+\begin{proof}
+Let $T=(p+1)/2$. For each prime $\ell\equiv3\bmod4$ with $\ell\nmid M$, the event $\ell\parallel T$ has limiting relative frequency $1/\ell$, since precisely $\ell-1$ of the $\varphi(\ell^2)$ reduced classes give $p\equiv-1\bmod\ell$ and $p\not\equiv-1\bmod\ell^2$. These events are independent in the limit for finite lists by the Chinese remainder theorem and the prime number theorem for arithmetic progressions.
+
+Given $r\ge1$ and $\delta>0$, choose $r$ disjoint finite lists of these primes, each with $\prod(1-1/\ell)<\delta/r$. This is possible since their reciprocals have divergent sum. The limiting upper proportion with fewer than $r$ such factors is at most $\delta$, by a union bound over the lists. Thus the number of such factors tends to infinity in density.
+
+One such factor suffices to pair the divisors of $T$ in opposite residue classes modulo four by inserting or removing it. Hence $K=\tau(T)/2=\tau(p+1)/4$ almost always, and $K$ tends to infinity in density. By Theorem~\ref{thm:avg} and Markov's inequality the upper proportion with $E+e>B$ is $O_M(1/B)$ for each fixed $B$. Taking $B$ arbitrarily large proves the assertion.
+\end{proof}
+
+\sect{Scope}
+These estimates concern complementary pairs only. A prime failing the divisor criterion can still admit other representations. This AI-assisted working draft makes no priority claim.
+
+\sect{Formalization}
+In the Lean namespace \texttt{ErdosStraus.Placement}, \texttt{extract} and \texttt{assemble} treat the weighted equation after removing $p$. The lemmas \texttt{joint\_divisors}, \texttt{shared\_parameters} and \texttt{complementary\_iff} cover the two-divisor descent for $L\ge2$, equality of the distinguished parameters and the divisibility criterion~\eqref{eq:main}. The Lucas classification, disjointness and asymptotic estimates here are paper proofs.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{dual} B. Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2}{arXiv:2608.24035v2}, 2026.
+\bibitem{jiang} X. Jiang. \emph{Counting Type I and Type II solutions of the Erd\H{o}s--Straus equation: concentration, local obstructions, and a pointwise comparison.} \href{https://arxiv.org/pdf/2609.09204v1}{arXiv:2609.09204v1}, 2026.
+\bibitem{sign} B. Dahan. \emph{Composite witness sieves, Kneser--Plancherel containers, and the exponent $5/7$ for the Erd\H{o}s--Straus conjecture.} \href{https://arxiv.org/pdf/2611.08717v1}{arXiv:2611.08717v1}, 2026.
+\bibitem{jr} P. Jara and M. L. Rodríguez. \href{https://amj-math.com/wp-content/uploads/2022/01/AMJ2020-vol7iss2.pdf\#page=13}{\emph{Solving quadratic congruences.}} Arhimede Math. J. \textbf{7} (2020), 105--120.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{bt} P. Xi and J. Zheng. \emph{On the Brun--Titchmarsh theorem. I.} \href{https://arxiv.org/pdf/2404.01003}{arXiv:2404.01003}.
+\end{thebibliography}
+\endgroup
+\end{document}

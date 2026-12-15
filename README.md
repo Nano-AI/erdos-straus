@@ -22,6 +22,14 @@ We can also prescribe a long delay. For every T with 4T−1 prime and greater th
 
 For a prime p ≡ 1 modulo 4, consider the increasing solutions where exactly one denominator is divisible by p. A [separate Lean proof](ErdosStraus/ProductTriple.lean) gives each such solution a unique positive integer d. It also recovers the solution uniquely from an admissible d. This makes it possible to count such solutions without double counting different choices of the first denominator.
 
+## Can the two types use the same product?
+
+[Worked examples and proofs](research/transfers.md) · [Exact criteria](output/pdf/transfers.pdf) · [Counting](output/pdf/mixed.pdf) · [Prime families](output/pdf/sparse.pdf) · [Lean checks](Certificates/Transfers.lean)
+
+For a prime p ≡ 1 modulo 4, a solution has one or two denominators divisible by p. Each type has a test indexed by a product of two coprime factors. Lean verifies that p = 2,521 has both types, yet no product works for both. At p = 391,441 one product works for both only by using different factorizations. Lean also bounds the number of such parameter choices through T by a constant times T^(2/3+ε) for any ε > 0. The sieve paper gives infinite families on both sides of this distinction. The analytic proof is outside Lean.
+
+[We can prescribe all four outcomes](research/transfers.md#which-outcomes-can-we-prescribe) at each of K products chosen in advance by the construction. Every one of the 4^K patterns occurs at infinitely many primes, even within p ≡ 1 modulo 840. [Lean verifies](ErdosStraus/MixedDensity.lean) that for each fixed J, even the class where every chosen product fails has at least J other solutions at almost every prime in it. This demonstrates how much an individual test can miss.
+
 ## Constructions and two ways a search can fail
 
 [One prime, all positive exponents](research/towers.md) · [Paper](output/pdf/towers.pdf) · [Lean theorem](ErdosStraus/TowerDensity.lean) · [Example](ErdosStraus/TowerExample.lean)

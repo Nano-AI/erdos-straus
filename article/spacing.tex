@@ -1,0 +1,309 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/pdfs/spacing article/spacing.tex
+% cp tmp/pdfs/spacing/spacing.pdf output/pdf/spacing.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Spacing of shared products},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, quadratic sums},pdfsubject={Coprime lists and a strip count}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Spacing of shared products\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Quadratic sums on parallel lines\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.085}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\ee}[1]{\mathrm e(#1)}
+\newcommand{\dd}[1]{\lVert #1\rVert}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Spacing of shared products in the\\
+Erd\H{o}s--Straus equation\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} A product shared by the two types of three-term representation of $4/p$ satisfies two divisor tests. We bound the length of any pairwise coprime list of such products up to $X$ by $O(X^{9/28}(\log X)^{-5/14})$, even if the witnessing prime varies along the list. For products with three large prime factors, a quadratic irrational determines a narrow strip. We count points in the strip by averaging quadratic exponential sums over parallel lines.
+\end{quotation}
+
+\section{Coprime lists}
+For a prime $p\equiv1\bmod4$, call $t$ a \emph{shared product} if both rows below hold with positive integer parameters.
+\begin{equation}\label{hits}
+\begin{array}{c@{\qquad}l@{\qquad}l@{\qquad}l}
+ \II & t=bc,\ (b,c)=1 & h\mid b+c & 4t\mid p+h\\
+ \I & t=de,\ (d,e)=1 & k\mid d+e & 4t\mid 1+pk
+\end{array}
+\end{equation}
+The rows correspond to solutions of $4/p=1/x+1/y+1/z$ with respectively two and one denominators divisible by $p$~\cite[\S2]{sparse}. We allow the factorizations to differ.
+
+\begin{thm}\label{main}
+Suppose $t_1<\cdots<t_K$ are pairwise coprime, and each is shared at some prime $1\bmod4$, possibly a different prime for each. For $X\ge3$,
+\[
+ \#\{i:t_i\le X\}\ll\frac{X^{9/28}}{(\log X)^{5/14}},
+ \qquad t_i\gg i^{28/9}(\log(2i))^{10/9}.
+\]
+In particular, for $K\ge3$,
+\[
+ \log\prod_{i=1}^K t_i\ge
+ \frac{28}{9}K\log K+\frac{10}{9}K\log\log K-O(K).
+\]
+All constants are absolute.
+\end{thm}
+
+The elementary argument in~\cite[Appendix~A]{sparse} gives a coefficient strictly larger than three in the last inequality. We use the same reduction to a strip, then estimate the number of points in it by a different choice of lines. The proof needs no distribution theorem for primes in progressions. Section~\ref{sec:apply} applies the result to lists working at many primes.
+
+\sect{The odd products}
+The two congruences imply $h,k\equiv3\bmod4$ and $hk=1+Lt$ with $4\mid L$, $L\ge4$. For odd $t$ the two factorizations must differ. Indeed, if $b\le c$ and $b+c=ah=a'k$, put
+\[
+ h'=La'b-h,\qquad k'=Lab-k,\qquad c'=ah'-b=a'k'-b .
+\]
+Then $0<h'k=k'h=Lb^2-1<hk$ and $h'k'=1+Lbc'$. Thus $c'\ge0$. Since $a,a'$ are even and $b$ is odd, $c'$ is odd and positive. Reordering $b,c'$ and repeating gives an infinite descent, as in~\cite[\S5]{transfers}.
+
+\newpage
+\section{Three large factors}\label{sec:strip}
+For odd $t$, order and interchange the pairs in~\eqref{hits} so that $b\le c$, $d\le e$ and $b<d$, interchanging $h,k$ with the pairs. Write
+\[
+ A=\frac{(b+c)(d+e)}{hk},\qquad
+ A(1+Lt)=(b+c)(d+e)\le4ce.
+\]
+It follows that $Abd<t$ and $t\mid bd(bd-A)$. Thus $A\le bd$, and equality would give $b=d=1$ since $(A,t)=1$. Now
+\[
+ 0<\frac{bd(bd-A)}{t}<b^2
+\]
+forces $b>1$. Two different coprime factorizations with no unit factor require at least three distinct primes.
+
+\begin{prop}\label{rough}
+Let $X^{9/28}\le Y\le X^{1/3}$ and $X$ be sufficiently large. The number of shared products $t\le X$ all of whose prime factors exceed $Y$ is
+\[
+ \ll X^{1/2} Y^{-5/9}.
+\]
+Here no coprimality between products is required.
+\end{prop}
+
+Each such product has exactly three prime factors, all distinct, since $Y^4>X$. Both $b$ and $d$ are single primes since $Y^2>\sqrt X$. Write
+\[
+ b=s,\quad d=u,\quad c=uv,\quad e=sv,\qquad s<u .
+\]
+There is no size ordering imposed on $v$. In particular $A<v$ by $Abd<t$. Expanding the identity for $A$ gives
+\begin{equation}\label{strip}
+ B=AL-v,\quad j=Bsu-s^2-u^2=\frac{su-A}{v},\qquad
+ v=\frac{Lsu-B}{1+Lj}.
+\end{equation}
+Take dyadic intervals $[S,2S),[U,2U),[V,2V)$ for $s,u,v$, starting at $Y$. Then $S\le U$, $SUV\le X$ and $v/(su)\ll X/Y^4=o(1)$. Define
+\[
+ D=U/S,\qquad Z=S/V,\qquad J=UZ,\qquad H=(SZ^3)^{1/9}.
+\]
+Here $j\asymp J$, and $B=u/s+s/u+j/(su)\asymp D$ is an integer at least three. The key parameter bounds are
+\begin{equation}\label{scales}
+ 1\le D,\qquad DZ^2=J/V\le H,\qquad H\longrightarrow\infty .
+\end{equation}
+Indeed $(DZ^2/H)^9=S^5U^9/V^{15}\le X^9/Y^{28}\le1$, while $H^9=S^4/V^3\ge Y^{10}/X^3$.
+
+\sect{The strip for one $B$}
+Let $\lambda>\mu$ be the roots of $T^2-BT+1=0$ and put $\Omega=\lambda-\mu\asymp D$. Then
+\[
+ x=\lambda s-u,\qquad y=u-\mu s,\qquad xy=j,\qquad y\asymp U,\quad x\asymp Z .
+\]
+Indeed $u\ge s$ and $\mu<1/2$. For a fixed $B$ we shall count all integer points in these ranges, using just the last equality of~\eqref{strip} to restrict $v$.
+
+\newpage
+\section{A quadratic approximation on parallel lines}\label{sec:lines}
+We work in one box with $B$ fixed. Consider the functions
+\[
+ F=\frac{su}{xy},\qquad
+ F_L=\frac{Lsu-B}{1+Lxy}=F-\frac{F+B}{1+Lxy}\quad(L\ge1).
+\]
+We prove the following estimate for their values modulo one. Write $\dd{t}$ for distance to the nearest integer.
+
+\begin{lem}\label{local}
+For $f=F$ or any fixed $f=F_L$, uniformly in $L\ge1$ and real $w$, the number of points $(s,u)$ in the strip of Section~\ref{sec:strip} satisfying $\dd{f-w}\le H^{-1}$ is $O(SZ/H)$.
+\end{lem}
+
+\sect{Directions}
+Set $R=\lceil H^2\rceil$, $Q=S/R$. By the pigeonhole principle choose coprime $q,P$ with $1\le q\le Q$ and $|d|\le2/Q$, where $d=\lambda q-P$. Since $B^2-4$ lies strictly between consecutive squares,
+\[
+ 1\le |(\lambda q-P)(\mu q-P)|\ll Dq|d|,\qquad
+ q\gg Q/D .
+\]
+Here $Q\to\infty$ by $Z^2\le H$ and $S=H^9/Z^3$. In particular
+\begin{equation}\label{small}
+ \frac{1}{qZ}\ll \frac{D R}{SZ}\ll H^{-6},\qquad
+ \frac{R|d|}{Z}\ll\frac{R^2}{SZ}\ll H^{-4}.
+\end{equation}
+
+Partition $[S,2S)$ into intervals of length $qR$, shortening the last if necessary. On one such interval with left endpoint $s_0$, group points by the integer $m=qu-Ps$. Write
+\[
+ z=(s-s_0)/q,\qquad x=x_0+dz,\qquad x_0=(ds_0-m)/q .
+\]
+For each line the relevant $z$ lie in a translate of $\Z$ inside $[0,R]$ by coprimality. By~\eqref{small}, $x_0\asymp Z$. The values $x_0$ on different lines are separated by at least $1/q$, so the interval meets $O(qZ)$ lines.
+
+\sect{A common leading coefficient}
+With $\gamma=\lambda/\Omega\asymp1$ and $\eta=\mu/\Omega^2$, partial fractions give
+\[
+ F=\frac{\lambda s}{\Omega x}+\frac{\mu s}{\Omega y}
+   =\gamma\frac{s}{x}+\eta+O(Z/S).
+\]
+Since $y=\Omega s-x$ and $xy\asymp J$, uniformly for $L\ge1$ we have
+\[
+ \frac{F+B}{1+Lxy}
+ =\frac{\gamma}{L\Omega x^2}
+   +O\!\left(\frac{B+1}{J}+\frac{V}{J^2}\right)
+ =\frac{\gamma}{L\Omega x_0^2}+O(H^{-1}).
+\]
+Indeed the error in replacing $s/y$ by $1/\Omega$ in the main term costs $O(1/J)$, and replacing $x$ by $x_0$ costs $O(R|d|/(DZ^3))\ll H^{-5}$. Here $V/J^2=1/(D^2H^9)$ and $B/J\ll1/(SZ)\le H^{-8}$.
+
+Expanding $s/x$ gives
+\[
+ \frac{s}{x}=\frac{s_0+qz}{x_0}-\frac{(s_0+qz)dz}{x_0^2}
+             +O\!\left(\frac{S R^2 d^2}{Z^3}\right).
+\]
+The error is $O(R^4/(SZ^3))=O(H^{-1})$.
+
+\newpage
+Hence, writing $z=n+\theta$ with integral $n$ and $0\le\theta<1$ fixed on each line, we obtain
+\begin{equation}\label{quad}
+ f=\alpha_m n^2+\beta_m n+\xi_m+O(H^{-1}),\qquad
+ \alpha_m=-\frac{\gamma qd}{x_0^2}.
+\end{equation}
+Only the leading coefficient will matter, and it is the same for all the functions considered.
+
+\section{Averaging over the lines}\label{sec:average}
+Write $\ee t=\exp(2\pi i t)$ and $W(n)=\max(1-|n|/(2R),0)$. For each integer $1\le h\le H$ put
+\[
+ T_m(h)=\sum_{n\in\Z}W(n)\ee{h(\alpha_m n^2+\beta_m n)} .
+\]
+We claim, for the lines of one interval and arbitrary linear coefficients $\beta_m$, that
+\begin{equation}\label{mean}
+ \sum_m |T_m(h)|^2\ll qZ R .
+\end{equation}
+
+\sect{Differencing}
+Squaring and grouping by the difference $r$ of the two arguments yields
+\begin{equation}\label{diff}
+ |T_m(h)|^2\ll R+R\sum_{1\le r\le4R}(1+R\dd{2hr\alpha_m})^{-2}.
+\end{equation}
+Indeed the weight $W(n+r)W(n)$ has sum $O(R)$ and the sum of the absolute second differences is $O(1/R)$. The latter follows from the product rule for differences since $W$ has first differences $O(1/R)$ and only $O(1)$ nonzero second differences. Two summations by parts give~\eqref{diff}.
+
+\sect{The spacing estimate}
+Fix $h,r$ and put $M=hrq|d|/Z^2$. As a function of $x_0\asymp Z$, the phase $2hr\alpha_m$ is monotone, with derivative of magnitude $\asymp M/Z$ and range of length $O(M)$. Consequently for $0<\rho\le1$,
+\[
+ \#\{m:\dd{2hr\alpha_m}\le\rho\}
+ \ll qZ\left((1+M^{-1})\rho+\frac{1+M}{qZ}\right).
+\]
+Indeed $O(1+M)$ integers are relevant and each contributes an interval of length $O(\rho Z/M)$ to a set spaced by $1/q$. Summing over dyadic distances starting with $\dd{2hr\alpha_m}\le1/R$ gives
+\[
+ \sum_m (1+R\dd{2hr\alpha_m})^{-2}
+ \ll qZ\left(\frac{1+M^{-1}}R+\frac{1+M}{qZ}\right).
+\]
+
+Now $M^{-1}\ll DZ^2/(hr)\le H/r$, while
+\[
+ \frac{M}{qZ}\ll\frac{HR^2}{SZ^3}\ll H^{-4}.
+\]
+Thus the parentheses sum to $O(1)$ over $1\le r\le4R$, by~\eqref{small} and $H\log(2R)\ll R$. This proves~\eqref{mean}.
+
+\newpage
+\sect{Conclusion of Lemma~\ref{local}}
+In~\eqref{quad} we may count the quadratic polynomial within $C/H$ of $w$ modulo one, for an absolute $C$. For $N=\lfloor H\rfloor$ the function
+\[
+ N^{-2}\left|\sum_{a=1}^N\ee{at}\right|^2
+\]
+is at least $4/\pi^2$ for $\dd{t}\le1/(2N)$ and has Fourier coefficients bounded by $1/N$. Cover the target by $O_C(1)$ such intervals. Since $W(n)\ge1/2$ for $0\le n\le R$, expanding the squares bounds the number of points in one interval of $s$ by
+\[
+ \ll\frac{qZ R}{H}+\frac1H\sum_{1\le h\le H}\sum_m |T_m(h)|
+ \ll\frac{qZ R}{H}+qZ\sqrt R\ll\frac{qZ R}{H}
+\]
+by Cauchy's inequality and~\eqref{mean}. There are $O(S/(qR))$ intervals. This proves the lemma.
+
+\section{Counting the third factor}
+Put $L_0=\sqrt{HV/J}\ge1$ by~\eqref{scales}. For $1\le L\le L_0$ impose $F_L=v$ for each integer $L$ in turn. Lemma~\ref{local} gives $O(SZ L_0/H)$ triples at fixed $B$, since $v$ is then determined. For $L>L_0$ we have
+\[
+ 0<F-v=\frac{A}{j}\ll \frac{V}{J L_0},
+\]
+using $AL=B+v\ll V$ since $B/V\ll U/(SV)\le X/Y^4$. Partition this range into $O(1+HV/(J L_0))=O(L_0)$ intervals of length at most $1/H$. For each interval and each point $(s,u)$ at most one integer $v$ is possible. Lemma~\ref{local} applied to $F$ with a translated target therefore gives the same bound, even if the full range exceeds one.
+
+Summing over $O(D)$ possible values of $B$, the count in one box is
+\[
+ \ll\frac{J L_0}{H}=\sqrt{\frac{SU}{H}}
+ = (SUV)^{1/2} S^{-2/9} V^{-1/3}.
+\]
+For fixed $S,V$, summing first over $U\le X/(SV)$ replaces $(SUV)^{1/2}$ by $O(\sqrt X)$. The other two sums are geometric starting at $Y$. This gives $O(X^{1/2}Y^{-5/9})$, proving Proposition~\ref{rough}.
+
+\newpage
+\section{Lists and prime counts}\label{sec:apply}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Set $Y=(X(\log X)^2)^{9/28}$, in the range of Proposition~\ref{rough} for all sufficiently large $X$. In a pairwise coprime list, at most $\pi(Y)$ products have a prime factor through $Y$. Thus
+\[
+ \#\{i:t_i\le X\}\ll\frac{Y}{\log Y}+X^{1/2}Y^{-5/9}
+ \ll X^{9/28}(\log X)^{-5/14}.
+\]
+Taking $X=t_i$ and using $t_i\ge i$ gives the second bound. Taking logarithms and summing gives the last one by Stirling's formula and $\sum_{i\le K}\log\log(2i)=K\log\log K+O(K)$.
+\end{proof}
+
+\begin{cor}\label{prime}
+Fix $0<\eps<1$. Suppose a single list of $K$ pairwise coprime products is shared at each of at least $X^{1-\eps}$ primes $p\le X$ with $p\equiv1\bmod4$. Then
+\[
+ K\le\left(\frac{9\eps}{28}+o(1)\right)\frac{\log X}{\log\log X}.
+\]
+If instead at least $X/(\log X)^{3/2+\eps}$ such primes have no prime factor $3\bmod4$ in $p+1$, then
+\[
+ K\le\left(\frac{9\eps}{28}+o(1)\right)\frac{\log\log X}{\log\log\log X}.
+\]
+\end{cor}
+
+\begin{proof}
+We recall the progression count from~\cite[\S12]{sparse}. Each product $t$ requires $p\equiv-h\bmod t$ with at most $\tau(t)\max_{b\mid t}\tau(b+t/b)=t^{o(1)}$ possible residues. A sublist with product $T$ permits $T^{o(1)}$ residues modulo $T$, since its factors are distinct. Also $4t\le p+t+1$ by~\eqref{hits}. If the full product exceeds $X$, a sublist has product in $(X,X^2]$, permitting only $X^{o(1)}$ primes. Otherwise the count is $\ll X/T^{1-o(1)}$ with $T$ the full product.
+
+In the first case $\log T\le(\eps+o(1))\log X$. In the second, initially $T\le(\log X)^{O(1)}$. The upper sieve in~\cite[\S4]{sparse} applied to each progression bounds the count by $\ll X/((\log X)^{3/2}T^{1-o(1)})$. Indeed one excludes zero at odd primes outside $T$ and also $-1$ at primes $3\bmod4$, omitting bounded primes and counting primes below the sieve limit separately. Missing local factors cost $T^{o(1)}$. Thus $\log T\le(\eps+o(1))\log\log X$. Theorem~\ref{main} now gives both bounds.
+\end{proof}
+
+\sect{Scope}
+The spacing estimate is a paper proof. It controls lists of products and does not settle existence of a representation at an individual prime. This AI-assisted working draft makes no priority claim.
+
+\begingroup\small\linespread{1.02}\selectfont\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{sparse} \emph{Avoiding a shared product in the Erd\H{o}s--Straus equation.} Companion working draft, \texttt{sparse.tex}.
+\bibitem{transfers} \emph{Transfers between the two types of three-term Egyptian fractions.} Companion working draft, \texttt{transfers.tex}.
+\end{thebibliography}
+\endgroup
+\end{document}

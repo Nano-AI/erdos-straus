@@ -1,0 +1,431 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/mixed.tex
+% cp tmp/latex/mixed.pdf output/pdf/mixed.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Different factorizations in transfers of Egyptian fractions},
+  pdfauthor={\ArticleAuthor},pdfsubject={Mixed pairs, disjoint representations and limiting distributions}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Different factorizations in transfers\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Diophantine equations}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.105}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\e}[1]{\mathrm e\!\left(#1\right)}
+\newcommand{\row}{\mathcal R}
+\newcommand{\Qset}{\mathcal Q}
+\newcommand{\lc}{\operatorname{lcm}}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Different factorizations in transfers\\
+of Egyptian fractions\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We count coincidences between two divisor tests for representing $4/p$ by three unit fractions. The tests use the same product $t$ but different coprime factorizations. Up to $t\le T$ we bound the number of parameter choices by $O_\eps(T^{3/5+\eps})$, improving the exponent to $11/19$ by a separate Fourier argument. The extra pairs have a bounded mean over primes. The gain in the maximum number of disjoint pairs has a limiting distribution with unbounded support, even for primes congruent to one modulo $840$.
+\end{quotation}
+
+\section{Two factorizations of the same product}
+All integer parameters below are positive. Elsholtz and Tao~\cite[Propositions~2.3 and 2.7]{et} record two divisor criteria for the equation
+\[
+ \frac4p=\frac1x+\frac1y+\frac1z .
+\]
+For a prime $p$, a Type~II representation has two denominators divisible by $p$ and a Type~I representation has one. For the two respective types the tests here are
+\begin{equation}\label{eq:placements}
+ h\mid b+c,\quad 4bc\mid p+h,\qquad
+ k\mid d+e,\quad 4de\mid 1+pk.
+\end{equation}
+We use coprime factors in each test and take $bc=de=t$. Then $hk\equiv1\bmod4t$. If the factors agree up to order, the two divisors $h,k$ must coincide~\cite[\S\S4--5]{tr}. We study what happens when the factors differ.
+
+\begin{thm}\label{thm:sparse}
+Let $T\ge2$ and $\eps>0$. The number of ordered sextuples $(b,c,d,e,h,k)$ with
+\begin{equation}\label{eq:rows}
+ \begin{gathered}
+ bc=de=t\le T,\quad (b,c)=(d,e)=1,\quad \{b,c\}\ne\{d,e\},\\
+ h\mid b+c,\qquad k\mid d+e,\qquad hk=1+Lt \quad (L\ge2\ \text{integral})
+ \end{gathered}
+\end{equation}
+is $O_\eps(T^{11/19+\eps})$. Sections~\ref{sec:box}--\ref{sec:elementary} alone give $O_\eps(T^{3/5+\eps})$.
+\end{thm}
+
+Both bounds count multiplicities and apply independently of primality or solvability of a unit fraction equation. The shorter argument suffices for all the qualitative results on prime inputs below. The stronger estimate uses a congruence modulo a cube and a complete exponential sum bound proved here.
+
+\sect{Related tests}
+Dahan~\cite[Theorems~3.9 and~3.14]{dual} compares divisors of $pa+b$ in classes $-1$ and $-p$ modulo $4ab$ with the Type~I criterion stated for $p\equiv1\bmod24$. Jiang~\cite[Theorem~4.1]{jiang} gives counting bijections with ordering conditions. Our common product is that of the two factors whose sum occurs in each test in~\eqref{eq:placements}. It need not be the product in the modulus of that divisor comparison.
+
+\newpage
+\section{The four coprime factors}\label{sec:box}
+Order each factorization with its smaller factor first, interchanging the two tests for the count if necessary so $b\le d$. Each operation costs at most a factor of two. Sorting the full prime powers of $t$ according to their positions gives unique pairwise coprime positive integers $r,s,u,v$ with
+\[
+ b=rs,\qquad c=uv,\qquad d=ru,\qquad e=sv,\qquad
+ \frac vr\ge\frac us\ge1.
+\]
+The different unordered pairs ensure $s\ne u$ and $r\ne v$. Set
+\[
+ a=\frac{b+c}{h},\qquad a'=\frac{d+e}{k},\qquad A=aa'.
+\]
+As both sums are coprime to $t$, we have $(A,t)=1$. Multiplication gives
+\begin{align}
+ (r^2+v^2)su+(s^2+u^2)rv &= A(1+Lt),\label{eq:grid}\\
+ \frac vr+\frac rv+\frac us+\frac su &= A\left(L+\frac1t\right).\label{eq:orientation}
+\end{align}
+In particular $AL\le4v/r$. The function $x+1/x$ increases for $x\ge1$, so $L\ge2$ gives $A<v/r+r/v\le v+1$. Hence $A\le v$.
+
+\sect{The integer left after division}
+Reduction of~\eqref{eq:grid} modulo $v$ gives the integer
+\begin{equation}\label{eq:j}
+ j=\frac{r^2su-A}{v}>0.
+\end{equation}
+Indeed $j>-1$, and equality to zero would force $r=s=u=1$ by $(A,t)=1$, contradicting $s\ne u$. Rearranging~\eqref{eq:grid} and using~\eqref{eq:j} yields
+\begin{equation}\label{eq:B}
+ B=ALr-v,\qquad j=Bsu-r(s^2+u^2),\qquad
+ A(1+Lrj)=r^2su+jB.
+\end{equation}
+For given $r,s,u,B$ these equations allow at most $\tau(r^2su+jB)$ choices for $A$, where $\tau$ counts positive divisors. Then $v$ and $L$ are determined, and $a,a'$ come from a factorization of $A$.
+
+\sect{Counting in boxes}
+Divide $r,s,u,v,a,a',L$ into dyadic intervals. In a nonempty box use one actual sextuple to name the scales by the same letters and write $X=rsuv$. Each variable lies within a factor two of its scale. All quantities under consideration are bounded by fixed powers of $X$, as $h,k\le t+1$ and~\eqref{eq:orientation} bounds $A,L$. We write $F\lesssim G$ for $F\ll_\eps X^\eps G$ for every $\eps>0$, so that factors from the divisor bound are absorbed. There are $O((\log(2T))^7)$ boxes. A bound $X^{\theta+\eps}$ in each gives $O_\eps(T^{\theta+\eps})$ in total by initially using a smaller $\eps$.
+
+\newpage
+\section{Four bounds for each box}\label{sec:elementary}
+\begin{lem}\label{lem:pell}
+For nonzero integers $D,N$ of size at most $X^{O(1)}$, the number of integer solutions of $x^2-Dy^2=N$ in $|x|,|y|\le X^{O(1)}$ is $\lesssim1$, with constants depending on the fixed size exponents.
+\end{lem}
+\begin{proof}
+If $D$ is a square, factor the left side. Otherwise absorb its square part into $y$ and assume $D$ squarefree. Divide by the common gcd of $x,y$, whose square divides $N$. For each possible gcd we now have a primitive equation with right side $N_0$. Since $(y,N_0)=1$, there is a class $z\bmod |N_0|$ with $x\equiv zy$ and $z^2\equiv D$. There are at most $4\cdot2^{\omega(|N_0|)}$ such classes by prime powers. Odd primes outside $D$ give at most two roots, primes dividing $D$ cannot occur to exponent two, and an odd unit has at most four square roots modulo a power of two.
+
+For fixed $z$, the quotient of any two $x+y\sqrt D$ is in $\Z[\sqrt D]$ by multiplying by the conjugate and using the congruences. Its norm is one. For $D<0$ there are at most four such units. For $D>1$ a unit of absolute value greater than one has absolute value at least $1+\sqrt2$, by its integral coordinates and norm. The nonzero absolute values in the box and their reciprocals are polynomially bounded, giving $O(\log(2X))$ possibilities up to sign.
+\end{proof}
+
+Let $Z$ denote the count in a box. Fixing $s,u,A,L$ leaves
+\[
+ su(r^2+v^2)-Jrv=A,\qquad J=ALsu-s^2-u^2.
+\]
+Here $J\ne\pm2su$, since otherwise $su\mid(s\pm u)^2$ would force $s=u=1$. Complete the square to obtain $(2sur-Jv)^2-(J^2-4s^2u^2)v^2=4suA$. Lemma~\ref{lem:pell} gives $Z\lesssim suAL\ll X/r^2$. For given $r,A,L$, equation~\eqref{eq:orientation} puts $v$ within $O(ru/s)$ of $ALr$. After choosing $v$ in this interval, interchange the roles of the opposite pairs and apply the same quadratic bound to $s,u$. Thus $Z\lesssim rAL(ru/s)\ll X/s^2$.
+
+Next fix $r,s,a,L$. Then $h\mid Lb^2-1$ by $hk=1+Lbc$ and $c\equiv-b\bmod h$. This nonzero integer gives $\lesssim1$ choices. Now $c=ah-b$ fixes $t,k$, and $de=t$ gives $\lesssim1$ choices. Counting also from $d=ru$ gives
+\begin{equation}\label{eq:elem}
+ Z\lesssim\min\left(\frac X{r^2},\frac X{s^2},\frac X{rua'},\frac X{rsa}\right)
+\end{equation}
+since $rsaL\le4sv/a'$ and $rua'L\le4uv/a$.
+
+Finally $Z\lesssim X/v$. For $v\ll r^2$ use~\eqref{eq:elem}. Otherwise fix $r,s,u$. Then $0<j/(su)<r^2/v$ gives $O(1)$ choices for $B$ by~\eqref{eq:B}, sufficient by Section~\ref{sec:box}. Since $X=s(ru)v$, one of $s^2,ru,v$ is at least $X^{2/5}$. This proves the shorter bound.
+
+\newpage
+\section{A congruence modulo a cube}\label{sec:cube}
+We give a self-contained improvement of the box estimates. Modulo $r$, equation~\eqref{eq:grid} gives $v^2su\equiv A$. Therefore
+\[
+ jv=r^2su-A\equiv -A+r^2A/v^2\pmod{r^3}.
+\]
+Both $j$ and $v$ are units modulo $r$ and $v\equiv-A/j\bmod r$. Substituting back gives
+\begin{equation}\label{eq:shear}
+ v\equiv -A/j+r^2j/A\pmod{r^3}.
+\end{equation}
+Fractions in residue classes denote modular inverses.
+
+\begin{lem}\label{lem:fourier}
+Let $(A,r)=1$. In intervals of lengths $J_0,V_0\ge1$, the number of integer pairs $j,v$ satisfying~\eqref{eq:shear} with $(j,r)=1$ is
+\[
+ \ll_\eps \frac{J_0 V_0}{r^3}+r^{3/2+\eps}.
+\]
+\end{lem}
+\begin{proof}
+Put $Q=r^3$ and $f(x)=-A/x+r^2x/A$ on the units. This is a permutation since $f(x)-f(y)=(x-y)(A/(xy)+r^2/A)$ with the second factor a unit. If either interval has length at least $Q$, the first term suffices by counting periods. Otherwise expand both interval indicators modulo $Q$ in additive characters $\e{t}=\exp(2\pi i t)$. The normalized coefficients have size $\ll1/(1+|m|)$ for $|m|\le Q/2$ by the geometric series, and the two constant coefficients contribute $O(J_0 V_0/Q)$.
+
+If exactly one of $m,n$ vanishes, the complete sum is a Ramanujan sum of size at most $(m+n,Q)$, by subtracting the multiples of the prime at each prime power and using multiplicativity. The total of these terms is $O_\eps(r^\eps)$ since $\sum_{1\le m\le Q}(m,Q)/m\le\tau(Q)(1+\log Q)$. For $mn\ne0$, put $P=m+nr^2/A$ and $R=-nA$. The complete sum is
+\[
+ \sum_{x\bmod Q}^{*}\e{(Px+R/x)/Q}.
+\]
+Write $x=x_0+rH$, where $x_0$ runs over representatives of units modulo $r$ and $H\bmod r^2$. Apart from the constant, the phase numerator is
+\[
+ rH(P-R/x_0^2)+r^2H^2R/x_0^3\pmod Q.
+\]
+Summing over $H$ in each class modulo $r$ gives zero unless $P x_0^2\equiv R\bmod r$. With $g=(m,n,r)=(P,R,r)$, at most $4\cdot2^{\omega(r)}g$ choices of $x_0$ survive. Indeed after division by $g$ both coefficients must be units modulo $r/g$ for a unit root to exist. Also $(R,r)=g$ on the surviving classes.
+
+For each such $x_0$ the sum over $H$ is $r$ times a quadratic Gauss sum modulo $r$ of size at most $\sqrt{2rg}$. Squaring its absolute value and summing by differences leaves only shifts $d$ with $r\mid 2Rd$. Thus the complete sum is $\ll_\eps r^{3/2+\eps}g^{3/2}$. The weights $1/|mn|$ absorb the gcd since the double sum of $g^{3/2}/|mn|$ is $\ll(1+\log Q)^2\sum_{d\mid r}d^{-1/2}$. Absorbing divisor and logarithmic factors gives the lemma.
+\end{proof}
+
+\newpage
+\section{Improving the exponent}\label{sec:improve}
+Fix $r,A$ in the box. Apply Lemma~\ref{lem:fourier} with $V_0\asymp v$ and $J_0\asymp r^2su/v$, using~\eqref{eq:j}. Then $su=(jv+A)/r^2$, so the remaining variables cost $\lesssim1$ by the divisor bound and~\eqref{eq:grid}. Consequently
+\begin{equation}\label{eq:analytic}
+ Z\lesssim rA\left(\frac{su}{r}+r^{3/2}\right)
+ = A\left(\frac X{rv}+r^{5/2}\right).
+\end{equation}
+
+\sect{The short interval for $B$}
+We also have
+\begin{equation}\label{eq:near}
+ Z\lesssim\frac Xv\left(\frac rs+\frac{r^2}v\right).
+\end{equation}
+If $v\ll r^2$, use $Z\lesssim X/v$. Otherwise ensure that $r^2/v\le1/4$ throughout the box, and fix $r,s$. The function $F(u)=r(u/s+s/u)$ has to satisfy
+\[
+ 0<B-F(u)=j/(su)<r^2/v .
+\]
+For $u\ge2s$, its derivative is at least $3r/(4s)$. There are $O(ru/s)$ integers $B$ in range, each allowing an interval of length $O(sr/v)$ for $u$. Thus at most $O(ru/s+ur^2/v)$ integers $u$ occur.
+
+For $s\le u\le2s$, put $n=B-2r$. Then $1\le n\ll r$ and $r(u-s)^2/(us)=F(u)-2r\asymp n$ at admissible points. Here $F'(u)\gg\sqrt{rn}/s$. Summing the interval counts over $n$ gives
+\[
+ \ll\sum_{1\le n\ll r}\left(1+\frac{sr^2}{v\sqrt{rn}}\right)
+ \ll r+\frac{sr^2}v .
+\]
+Counting $r,s$ and using~\eqref{eq:B} proves~\eqref{eq:near}.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:sparse}]
+Let $x,y,z,w,\alpha,\beta$ be the exponents of $r,s,u,v,a,a'$ in base $X$. Thus $x+y+z+w=1$. Put $\eta=\alpha+\beta$. By~\eqref{eq:elem}, $Z\lesssim X/v$, \eqref{eq:near} and~\eqref{eq:analytic}, we get $Z\lesssim X^{1-\theta}$ where $\theta$ is the maximum of
+\[
+ \begin{gathered}
+ 2x,\quad 2y,\quad w,\quad x+z+\beta,\quad x+y+\alpha,\\
+ \min(w+y-x,2w-2x),\qquad
+ \min(x+w-\eta,1-5x/2-\eta).
+ \end{gathered}
+\]
+We have $w+y\ge1-\theta$, so $w\ge1-3\theta/2$. Either branch of the first minimum now gives $x\ge1-2\theta$. Adding the bounds involving $\alpha,\beta$ gives $\eta\le2\theta-1-x+w$. Thus the two entries of the last minimum are at least
+\[
+ 1+2x-2\theta\ge3-6\theta,\qquad
+ 2-2\theta-3x/2-w\ge2-15\theta/4,
+\]
+respectively. Hence $\theta\ge\min(3/7,8/19)=8/19$. Summing boxes finishes the proof.
+\end{proof}
+\newpage
+\section{Pairs at a prime input}\label{sec:prime}
+Now take $p>11$ prime with $p\equiv1\bmod4$. We work with unordered triples and distinguish the two types. A \emph{pair} consists of a Type~II and a Type~I representation with a common product $t$ in~\eqref{eq:placements}. The factors in each test are coprime. Order them separately as $b\le c$ and $d\le e$, keeping the types fixed. Call a pair \emph{mixed} if $(b,c)\ne(d,e)$ and \emph{complementary} otherwise. Only different values of $(b,c,d,e,h,k)$ count separately.
+
+\sect{Exact correspondence}
+For a mixed pair we have $h,k\equiv3\bmod4$. Since $hk\equiv1\bmod4t$, condition~\eqref{eq:rows} holds with $4\mid L$. Conversely, let $\row$ consist of the sextuples in~\eqref{eq:rows}, without a bound on $t$, subject to the two ordering conventions and to $4\mid L$, $h\equiv3\bmod4$. Then $k\equiv3\bmod4$. A row in $\row$ gives a pair exactly at
+\begin{equation}\label{eq:progress}
+ p\equiv-h\pmod{4t}.
+\end{equation}
+The class is reduced. The second congruence in~\eqref{eq:placements} follows by multiplying~\eqref{eq:progress} by $k$. Also $p\ge4t-h\ge3t-1$ since $h\le b+c\le t+1$. Here $t>1$, so $p>t+1$. With $a=(b+c)/h$ and $a'=(d+e)/k$, the two triples of denominators, each multiplied by four for display, are
+\begin{equation}\label{eq:entry}
+ \begin{aligned}
+ &\left(p+h,\ \frac{pa(p+h)}b,\ \frac{pa(p+h)}c\right),\\
+ &\left(p(1+pk),\ \frac{a'(1+pk)}d,\ \frac{a'(1+pk)}e\right).
+ \end{aligned}
+\end{equation}
+Dividing by four gives integers by~\eqref{eq:placements}. Substitution verifies the equation. The powers of $p$ displayed explicitly are exact since all the parameters $a,a',b,c,d,e,h,k$ are less than $p$.
+
+The unique entry prime to $p$ in the first triple recovers $h$. The ratio of the other two recovers $b,c$ by coprimality. In the second triple the unique multiple of $p$ recovers $k$, and the other ratio recovers $d,e$. Consequently one pair of triples cannot be counted twice, even if different products are allowed. For the underlying normalization see~\cite[Lemma~2]{tr}.
+
+\sect{An example}
+At $p=391441=466\cdot840+1$ the common product $1748$ admits the choices
+\[
+ (b,c,h)=(19,92,111),\qquad (d,e,k)=(4,437,63).
+\]
+Indeed $hk-1=4t$ and $p+111=224t$. The prime $p$ can be checked by trial division through $625$. Since $p+1=2\cdot17\cdot29\cdot397$, there is no complementary pair~\cite[Theorem~1]{tr}. This is the example from~\cite[\S9]{tr}. The Lean statement \texttt{ErdosStraus.Mixed.Example.large} includes primality, the two tests at $1748$ and the absence of the indicated divisor of $p+1$.
+
+\newpage
+\section{The mean and the large products}\label{sec:tail}
+Fix a positive multiple $M$ of four. Let $\mathbb E_X$ denote uniform averaging over primes $11<p\le X$ with $p\equiv1\bmod M$. Give the group of profinite units congruent to $1\bmod M$ its Haar probability measure, denoting the random unit by $P$ and expectation by $\mathbb E$. Equivalently, for each modulus $q$, take a uniform unit modulo $\lc(q,M)$ subject to $P\equiv1\bmod M$, with the reductions consistent across moduli. Write
+\[
+ \rho_M(q,z)=\mathbb P(P\equiv z\bmod q)
+ =
+ \begin{cases}
+  \varphi(M)/\varphi(\lc(M,q)) & (q,z)=1,\ (M,q)\mid z-1,\\
+  0 & \text{otherwise}.
+ \end{cases}
+\]
+For a prime $p$ let $W(p)$ count its mixed pairs, and use~\eqref{eq:progress} to define the sum $W(P)$ of the corresponding indicators on the group.
+
+\begin{thm}\label{thm:law}
+The distribution of $W(p)$ converges in total variation to that of $W(P)$, and
+\[
+ \lim_{X\to\infty}\mathbb E_X W(p)=\mathbb E W(P)
+ =\sum_{\row}\rho_M(4t,-h)<\infty .
+\]
+Write $\theta=11/19$, or take $\theta=3/5$ using only the shorter count. For every $1\le j<1/\theta$, the $j$th moments also converge. The mean contribution from $t>B$ is $O_{M,\eps}(B^{\theta-1+\eps})$ in both models, uniformly for large $X$.
+\end{thm}
+\begin{proof}
+On $Y\le t<2Y$, there are $O_\eps(Y^{\theta+\eps})$ rows. Each has probability $\ll_{M,\eps}Y^{-1+\eps}$ in the group by the totient bound. For primes the same estimate follows for $4t\le\sqrt X$ from Brun--Titchmarsh~\cite[(1.2)]{bt} and the prime number theorem for the fixed progression. For $4t>\sqrt X$, a contributing row has $t\le X$. Counting integers in its class gives probability $\ll_M(\log X)/t\ll_{M,\eps}Y^{-1+\eps}$. This proves the tail estimate after dyadic summation with a smaller $\eps$.
+
+If $W_Y$ counts hits in the block, its deterministic bound $O_\eps(Y^{\theta+\eps})$ and its mean give $\mathbb E_X W_Y^j\ll_{M,j,\eps}Y^{j\theta-1+\eps}$, and likewise on the group. The triangle inequality in $L^j$ gives a vanishing tail for $j\theta<1$. In particular the infinite sum is finite almost surely. Each finite truncation has a limiting law with finite support given by the prime number theorem in residue classes. Truncation now proves moment convergence, and the probability of changing the count by truncation is bounded by the mean tail. This gives total variation convergence as well.
+\end{proof}
+
+The arithmetic restrictions in Theorem~\ref{thm:sparse} concern the simultaneous presence of both types at a single product. They leave open whether every prime has a representation.
+
+\newpage
+\section{Maximum disjoint collections}\label{sec:packing}
+Require that all six denominators per selected pair be distinct, including across pairs. Let $D_0(p)$ be the maximum size using only complementary pairs and $D(p)$ the maximum when both kinds are allowed. Write $G(p)=D(p)-D_0(p)$. Removing every mixed pair shows that
+\begin{equation}\label{eq:gain}
+ 0\le G(p)\le W(p).
+\end{equation}
+For the total counts we recall the complementary classification~\cite[\S\S6--7]{tr}. Write $N=p+1$ and
+\[
+ \Qset=\{N/f:f\mid N,\ f\equiv3\bmod4\},\qquad K=|\Qset|.
+\]
+At each $q\in\Qset$ there is a canonical pair, with $f=N/q$. Its denominators multiplied by four are
+\begin{equation}\label{eq:canonical}
+ (N+q,\ p(N+q),\ p(f+1)),\qquad
+ (p(pq+N),\ pq+N,\ p+f).
+\end{equation}
+It corresponds to $b=d=1$, $c=e=q$, $h=k=q+1$. Additional complementary pairs have $b=d=U_i(H)$ and $c=e=U_{i+1}(H)$, where
+\[
+ U_0=0,\qquad U_1=1,\qquad U_{i+1}=H U_i-U_{i-1},
+ \qquad H\ge2,\ H\equiv2\bmod4,\ i\ge3\ \text{odd}
+\]
+with the index restriction applied to the chosen pair. Then $h=k=b+c$ and $p\equiv-h\bmod4bc$.
+
+Write $E(p)$ for the number of these additional pairs. The only collisions among entries in~\eqref{eq:canonical}, within or across pairs, are $N+q=p+f'$ with $f'=q+1$. These are the arrows
+\[
+ q\longrightarrow q'=N/(q+1)\in\Qset .
+\]
+Indeed, after stripping $p$ from its multiples, $f+1,N+q,pq+N$ occupy disjoint ranges and each is injective in $q$. In the other group $pq+N$ exceeds both $N+q'$ and $p+f'$ for all $q'$. Because $q\mid q'$, every arrow is increasing or a loop. Strictly increasing arrows form a matching by strict decrease of $N/(q+1)$.
+
+Let $e(p)$ count the strictly increasing arrows. By the exact disjointness theorem~\cite[Theorem~6]{tr}, $D_0=K-e$. The total number of pairs, before the disjointness requirement, is $K+E+W$. Consequently the loss from that requirement is
+\begin{equation}\label{eq:loss}
+ K+E+W-D=E+e+W-G .
+\end{equation}
+Both $E$ and $e$ have uniformly bounded means by~\cite[Theorem~7]{tr}. Below we also need tail bounds. The number of additional complementary parameter choices with $bc\le Y$ is $O(\sqrt Y)$: for $H=2$ use $U_i=i$, and for $H\ge6$ use $bc\ge(H-1)^{2i-1}$ and $i\ll\log(2Y)$. For $q\equiv2\bmod4$ a strict arrow occurs precisely when $p\equiv q(q+1)-1\bmod 4q(q+1)$ and $p>q(q+1)-1$. Indeed $N/(q(q+1))$ must be $1\bmod4$ and exceed one. Thus the same block proof as in Section~\ref{sec:tail} applies to $E$ and $e$ with exponent $1/2$, using products $bc$ and $q(q+1)$ respectively.
+\newpage
+\section{A finite graph for the limiting correction}\label{sec:graph}
+For any finite collection of pairs take the graph with one vertex per pair. Give it a loop for a repeated entry inside a pair, and join different vertices whenever their entries intersect. Write $\alpha$ for the largest size of a set containing no loop and no edge.
+
+\begin{thm}\label{thm:gain}
+The joint distribution of $(W,G,E,e)$ converges in total variation. The limiting law is determined by finite residue computations, with error $O_{M,\eps}(B^{\theta-1+\eps})$ at cutoff $B$ below. Moments of order $1\le j<1/\theta$ converge for $G$ and the loss~\eqref{eq:loss}.
+\end{thm}
+\begin{proof}
+For an integer $B\ge2$, retain the mixed and additional complementary rows with $t\le B$, and the canonical rows with $q\le8B$ or $f\le8B$. At primes $p>(8B)^2$ these two canonical lists do not overlap. Their presence is decided by $N\equiv3q\bmod4q$ for a fixed $q$, or by $f\mid N$ for a fixed $f\equiv3\bmod4$. All the retained entries are rational polynomials in $p$ by~\eqref{eq:entry} and~\eqref{eq:canonical}. For fixed $B$, outside finitely many primes, equality of entries is equivalent to polynomial identity. This gives a finite graph defined by residues and polynomial comparisons. Subtract its independence number after deleting the mixed vertices from its full independence number to obtain $G_B$.
+
+We check that omitted canonical vertices do not change this difference except on a set of small probability. Discard primes with a mixed or additional row above $B$ or an arrow, loops included, starting at $q\ge8B$. The upper probability of the discarded set is $O_{M,\eps}(B^{\theta-1+\eps})$ by the block estimates. Loops have $p=q(q+1)-1$, hence contribute $O(\sqrt X)$ primes. Any arrow left has $q<8B$ and $f'=q+1\le8B$, so both endpoints were retained.
+
+It remains to compare a retained row of product $t\le B$ with an omitted canonical row. Multiply entries by four and separate the multiples of $p$ from the others. Divide the multiples by $p$. Each entry from~\eqref{eq:entry} becomes $Ap+C$ with positive rational $A,C\le B+1$ whose denominators are at most $B$. The omitted row has $q,f>8B$. Its entry $pq+N$ is too large. Equality with $f+1$ would give $f\ge p/(2B)$ for large $p$, forcing $q\le 4B$. For $N+q$ or $p+f$, equality when $A=1$ makes $q$ or $f$ at most $B+1$. Otherwise $|A-1|\ge1/B$, so the varying factor would be at least $p/(2B)$, again impossible. Thus every omitted vertex is isolated and loop-free. Adding them increases the two independence numbers equally, giving $G=G_B$.
+
+For fixed $B$ the graph and the analogous truncated counts of $W,E,e$ have a joint limiting law by the prime number theorem for progressions. For $e$ retain arrows with $q<8B$. The bounds just proved make these finite laws Cauchy in total variation with the stated error. By~\eqref{eq:gain} and the block estimates, $W+E+e$ has uniformly bounded moments of every order below $1/\theta$. Taking a slightly higher order proves uniform integrability for each claimed moment and gives convergence.
+\end{proof}
+
+\newpage
+\section{Arbitrarily many extra disjoint pairs}\label{sec:large}
+\begin{thm}\label{thm:unbounded}
+For $M=840$ the limiting law of $G$ has unbounded support. In fact, for every positive integer $J$ there is a reduced arithmetic progression contained in $1\bmod840$ on which all sufficiently large primes have $G\ge J$.
+\end{thm}
+
+\sect{A recurrence of admissible rows}
+Start at $(s,u)=(1,2)$ and iterate
+\[
+ (s,u)\longmapsto(u,3u-s).
+\]
+We have $u>s$, $(s,u)=1$ and $s^2+u^2=3su-1$ throughout by direct substitution. Put
+\[
+ r=(u-s)^2=su-1,\qquad t=rsu,\qquad h=rs+u,\qquad k=ru+s.
+\]
+Then the factors $(rs,u)$ and $(ru,s)$ are coprime in each pair. From index two onward they are different as unordered pairs. Both distinguished parameters are one. Multiplication gives
+\[
+ hk=(r^2+1)su+r(s^2+u^2)=1+(r+3)t.
+\]
+Count the starting point as index one. At index fourteen, $(s,u)=(196418,514229)$, and the data are
+\[
+ \begin{aligned}
+ r&=101003831721,& t&=10201774022425089653562,\\
+ h&=19838970619489607,& k&=51939099382254527 .
+ \end{aligned}
+\]
+Set $D_*=840\cdot23\cdot293\cdot68884747191319$. The integers above satisfy
+\begin{equation}\label{eq:markers}
+ 23\mid h,\quad 293\mid h-1,\quad 68884747191319\mid k-1,\quad
+ (4t,D_*)=24,\quad 24\mid h+1,\quad 4\mid r+3 .
+\end{equation}
+These are integer checks, with no primality requirement on the three odd factors. Each of those factors will rule out a possible collision with a canonical pair. The same construction keeps all three exclusions in force as the index grows.
+
+\sect{Compatibility}
+The recurrence has determinant one. Modulo any integer it permutes a finite set, so each state returns. Starting at index fourteen, choose each next index at a return modulo $4tD_*$ for the preceding $t$. The new product is a multiple of the old one, and the new $h$ agrees with the old one modulo $4t$. The relations~\eqref{eq:markers} persist. In particular every selected row satisfies~\eqref{eq:progress} on one common progression for any finite initial list. With $h,t$ from its last row, take
+\begin{equation}\label{eq:residue}
+ p\equiv1\pmod{D_*},\qquad p\equiv-h\pmod{4t}.
+\end{equation}
+These conditions are compatible by~\eqref{eq:markers} and give a reduced class since $(h,4t)=1$. For each selected row, none of $h,h-1,k-1$ divides $N=p+1$, by the respective odd divisors in~\eqref{eq:markers} and $N\equiv2\bmod D_*$.
+
+\newpage
+\section{Separating the entries}\label{sec:separation}
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded}]
+Take $J+1$ rows in~\eqref{eq:residue}. The four factors $b,c,d,e$ in each row are all greater than one. In the two groups used in Section~\ref{sec:graph}, the entries multiplied by four, with $p$ removed from its multiples, are
+\begin{equation}\label{eq:normalized}
+ \begin{array}{ll}
+ \text{prime to }p & p+h,\quad (1+pk)/d,\quad (1+pk)/e,\\[2pt]
+ \text{multiples after division by }p & (p+h)/b,\quad (p+h)/c,\quad 1+pk .
+ \end{array}
+\end{equation}
+Inside each group these affine functions are different within and across the selected rows. Indeed their roots are $-h$ and $-1/k$, the $h$ and the $k$ each increase strictly, and the two factors in either factorization are different. Thus for all sufficiently large $p$ the selected pairs are disjoint.
+
+Consider now a collision with a canonical pair~\eqref{eq:canonical}. As in Section~\ref{sec:graph}, one of $q,f$ is bounded in terms of the fixed rows. For large $p$ it suffices to rule out identities for each fixed value in these finite lists. The canonical entries in the two groups are respectively
+\[
+ N+q,\ pq+N,\ p+f \qquad\text{and}\qquad N+q,\ f+1,\ pq+N.
+\]
+For fixed $q$, substitute $f=N/q$. In the first group $p+h$ can agree only with $N+q$, forcing $q=h-1$. The other two entries of~\eqref{eq:normalized} in that group have constant terms strictly between zero and one. The only canonical possibility is $p+N/q$, forcing $q=d$ or $q=e$ and then $k=q+1$, impossible since $k=d+e$ and $d,e>1$. In the second group $(p+h)/b,(p+h)/c$ have slopes less than one, so only $N/q+1$ is possible. This would force $q=b$ or $c$ and $h=q+1$, again impossible. The entry $1+pk$ would require $q=k-1$.
+
+For fixed $f$, substitute $q=N/f$. Now $pq+N$ is quadratic and $f+1$ is constant. The entries $N+q$ have root $-1$, which no entry in~\eqref{eq:normalized} has. In the first group $p+f$ would require $f=h$. All the remaining possibilities require $h-1$, $k-1$ or $h$ to divide $N$, excluded by~\eqref{eq:markers}--\eqref{eq:residue}.
+
+Among the $K$ canonical pairs delete one endpoint per strict arrow and the vertex of the possible loop. This leaves at least $K-e-1=D_0-1$ disjoint pairs. Adding the selected $J+1$ gives $G\ge J$. The progression has positive relative density by the prime number theorem in arithmetic progressions, and Theorem~\ref{thm:gain} now proves the assertion about the limiting law.
+\end{proof}
+
+\newpage
+\section{Consequences and verification}\label{sec:consequences}
+Theorems~\ref{thm:law} and~\ref{thm:gain} show that the mixed pairs change both the total and the maximum disjoint count by a quantity with a finite limiting mean. Both means are strictly positive at $M=840$ by Theorem~\ref{thm:unbounded}. Thus for either count $F=D$ or $F=K+E+W$, the complementary estimates~\cite[Theorem~7 and Corollary~8]{tr} give
+\[
+ \mathbb E_X F=C_M\log X+O_M(\log\log X),\qquad
+ C_M=\frac{\varphi(M)}{2M}\prod_{\ell\ {\rm prime},\ \ell\nmid M}
+ \left(1+\frac1{\ell(\ell-1)}\right).
+\]
+Also $F/(\tau(p+1)/4)\to1$ in relative density. Indeed $\tau(p+1)$ tends to infinity in density on this progression and the mixed count has bounded mean.
+
+\sect{Higher moments of the limiting law}
+The limiting vector in Theorem~\ref{thm:gain} has moments of every fixed order. For $W,E,e$ use the indicator lists on profinite units, dropping the single endpoint exclusion at each arrow, which has no effect on the limiting law. The number of terms with any modulus $q$ is $O_\eps(q^\eps)$ by the divisor bound, and there are $O_\eps(Y^{\theta+\eps})$ terms with modulus at most $Y$. In the $j$th power of their sum for a positive integer $j$, take the largest modulus in $(Y/2,Y]$ first. Each joint probability is $\ll_{M,j,\eps}Y^\eps$ divided by the least common multiple of the moduli. Starting with this first modulus, adjoining another $q$ to the current least common multiple $R\le Y^j$ multiplies its reciprocal by $(q,R)/q$. The cost of summing this factor, apart from multiplicities, is
+\[
+ \sum_{q\le Y}\frac{(q,R)}q\le (1+\log Y)\tau(R)\ll_{j,\eps}Y^\eps.
+\]
+For fixed $j$ the dyadic contribution is therefore $\ll_{M,j,\eps} Y^{\theta-1+\eps}$, summable for small $\eps$. The bound $G\le W$ passes to the limit. For the empirical prime moments our convergence claim remains restricted to the orders in Theorem~\ref{thm:law}.
+
+\sect{Formal scope}
+In the Lean namespace \texttt{ErdosStraus}, \texttt{Placement.target\_sign} and \texttt{Placement.both\_four} address the quadratic sign and the equal-factor criterion. \texttt{Mixed.normalize} reduces shared products to that criterion or an ordered row. For rows ordered by $b\le c$, $d\le e$, $b<d$, with $L\ge4$, \texttt{Mixed.two\_thirds} gives an independent $O_\eps(T^{2/3+\eps})$ bound. The sharper exponents, probability laws and recurrence arguments here are paper proofs. This AI-assisted draft makes no priority claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{tr} \emph{Transfers between the two types of three-term Egyptian fractions.} Companion working draft in this repository, \texttt{article/transfers.tex}, 2026.
+\bibitem{dual} B. Dahan. \emph{Sieve dimension and search depth for the Erd\H{o}s--Straus conjecture, $n\equiv1\pmod{24}$.} \href{https://arxiv.org/pdf/2608.24035v2}{arXiv:2608.24035v2}, 2026.
+\bibitem{jiang} X. Jiang. \emph{Counting Type I and Type II solutions of the Erd\H{o}s--Straus equation: concentration, local obstructions, and a pointwise comparison.} \href{https://arxiv.org/pdf/2609.09204v1}{arXiv:2609.09204v1}, 2026.
+\bibitem{bt} P. Xi and J. Zheng. \emph{On the Brun--Titchmarsh theorem. I.} \href{https://arxiv.org/pdf/2404.01003}{arXiv:2404.01003}.
+\end{thebibliography}
+\endgroup
+\end{document}
