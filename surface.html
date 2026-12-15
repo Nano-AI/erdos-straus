@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Erdős–Straus · Integer points on a surface</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText)}
+*{box-sizing:border-box}
+main{max-width:850px;margin:auto;--line:var(--border,light-dark(#d6dde1,#39434f));--note:var(--muted-foreground,light-dark(#526271,#aebcca));--ink:var(--foreground,CanvasText);--blue:var(--chart-1,light-dark(#1656b5,#7db7ff));--sea:var(--chart-2,light-dark(#007769,#4fdfc6));--gold:var(--chart-3,light-dark(#bd5600,#ffc66d));--bg:var(--background,Canvas);--mono:var(--font-mono,ui-monospace,monospace)}
+.row,.group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.row{justify-content:space-between;gap:8px}
+button,select{cursor:pointer;color:inherit;background:transparent;border:1px solid var(--line);border-radius:7px;font:inherit;min-height:31px;padding:4px 10px;font-variant-numeric:tabular-nums}
+button:hover,select:hover{background:var(--secondary,ButtonFace)}
+button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45}
+#equation{font:600 16px/1.4 var(--mono)}
+#chart{display:block;width:100%;height:321px;touch-action:none;cursor:grab}
+#chart:active{cursor:grabbing}
+#chart.flat{cursor:default;touch-action:pan-y}
+.soft,small{color:var(--note);font-size:12px}
+#legend{display:flex;flex-wrap:wrap;gap:13px;justify-content:center;font-size:12px}
+#legend span{display:inline-flex;align-items:center;gap:6px}
+#legend i{display:inline-block;width:14px;height:3px;background:var(--sea)}
+#legend #patch{height:10px;background:color-mix(in srgb,var(--blue) 35%,transparent);border:1px solid var(--blue)}
+#legend #dot{height:9px;width:9px;border-radius:50%;background:var(--gold)}
+.control{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+#xs,#pairs{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#xs button{padding:3px 9px}
+#pairs{min-height:34px}
+#pairs button{font:13px var(--mono);min-height:29px}
+#pairs button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+#readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font:500 14px var(--mono);margin:10px 0 5px;min-height:24px}
+#state{font:600 12px var(--font-sans,system-ui,sans-serif);color:var(--sea)}
+#s{accent-color:var(--sea);width:100%;cursor:pointer;margin:7px 0 2px}
+.textButton{padding:2px;border:0;color:var(--note);text-decoration:underline;text-underline-offset:3px;min-height:22px;font-size:12px}
+details{margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:550;font-size:13px}
+.bar{display:flex;height:12px;margin:10px 0 5px;border-radius:4px;overflow:hidden;gap:2px}
+.bar i:first-child{background:var(--blue);flex:17871}
+.bar i:last-child{background:var(--sea);flex:2445}
+@media(max-width:530px){#chart{height:264px}#equation{font-size:14px}.group{gap:4px}#legend{gap:8px}.row{gap:5px}#hint{font-size:11px}}
+</style>
+<main id="app">
+<div class="row">
+ <div class="group"><label for="n">n</label>
+ <select id="n"><option>5</option><option>17</option><option>73</option><option>1201</option></select>
+ </div>
+ <strong id="equation"></strong>
+ <div class="group"><button id="space" aria-pressed="true">3D surface</button><button id="flat" aria-pressed="false">2D slice</button></div>
+</div>
+<div class="row" style="margin-top:10px"><div id="xs" role="group" aria-label="Choose a first denominator"></div><span class="soft" id="hint"></span></div>
+<canvas id="chart" role="img" tabindex="0" aria-label="Drag or use arrow keys to rotate the surface"></canvas>
+<div id="legend"><span id="surfaceKey"><i id="patch"></i>Real solutions</span><span><i></i>Fixed x</span><span><i id="dot"></i>Integer triples</span></div>
+<div class="row control"><label for="s">Move along the curve</label><button class="textButton" id="reset">Reset view</button></div>
+<input type="range" id="s" min="0" max="1000" step="1" aria-label="Position along the real solution curve">
+<div id="readout"><span id="coords"></span><span id="state" aria-live="polite"></span></div>
+<div class="row"><div id="pairs" role="group" aria-label="Jump to an exact integer pair"></div><span class="soft" id="slope"></span></div>
+<small id="caption"></small>
+<details>
+<summary>Where did the first working x fall in the 20,316 missed cases?</summary>
+<div class="bar" aria-hidden="true"><i></i><i></i></div>
+<div class="row"><strong>Smaller · 17,871</strong><strong>Larger · 2,445</strong></div>
+<small>Relative to the unsuccessful x chosen by the nonsquare test. We checked primes in Mordell’s six classes between 10 million and 100 million. The smallest possible x worked in 8,065 of the missed cases.</small>
+</details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), C=$('chart'),g=C.getContext('2d');
+const presets={5:[2,3,2,10,24],17:[5,8,5,60,230],73:[19,22,20,600,1800],1201:[301,306,306,65000,180000]};
+let n,x,xlo,xhi,yhi,zhi,t,pairs,active,point,flat=false,W,H,ink,note,blue,sea,gold,bg;
+const startAngle=.81,startTilt=.35;
+let angle=startAngle,tilt=startTilt,drag=null;
+const f=v=>Number.isInteger(v)?String(v):v.toLocaleString('en-US',{maximumFractionDigits:3,minimumFractionDigits:2,useGrouping:false});
+const T=u=>n*u/(4*u-n);
+function curve(u,s){const b=T(u);return [u,b*(1+Math.exp(-s)),b*(1+Math.exp(s))]}
+function limits(u){
+ const b=T(u);
+ const min=yhi>b?Math.max(0,Math.log(b/(yhi-b))):Infinity;
+ const max=zhi>b?Math.min(Math.log(zhi/b-1),u>b?Math.log(b/(u-b)):Infinity):-Infinity;
+ return [min,max];
+}
+// In these four presets (nx)^2 and every intermediate integer fit in 53 bits.
+function exact(){
+ const a=4*x-n,b=n*x,hits=[];
+ for(let d=1;d<b;d++){
+   if((b+d)%a || b*b%d)continue;
+   const e=b*b/d,y=(b+d)/a;
+   if((b+e)%a===0 && y>x) hits.push([x,y,(b+e)/a]);
+ }
+ return hits.reverse();
+}
+function chooseX(u){
+ x=u;t=T(x);pairs=exact();
+ const [lo,hi,,Y]=presets[n];
+ xlo=n/4;xhi=Math.min(3*n/4,hi+.65);
+ yhi=Math.max(Y,Math.ceil(t*2.1));
+ $('xs').replaceChildren();
+ for(let i=lo;i<=hi;i++){
+   const b=document.createElement('button');b.textContent='x = '+i;b.dataset.x=i;b.onclick=()=>chooseX(i);
+   b.setAttribute('aria-pressed',i===x);$('xs').append(b);
+ }
+ $('pairs').replaceChildren();
+ if(!pairs.length) $('pairs').textContent='No distinct integer pair on this slice.';
+ else {
+   $('pairs').append('Exact (y, z)');
+   pairs.forEach(([,y,z],i)=>{
+    const b=document.createElement('button');b.textContent='('+y+', '+z+')';b.onclick=()=>jump(i);$('pairs').append(b)
+   })
+   if(n===5 && x===2){
+     const b=document.createElement('button');b.textContent='Try y = 6';
+     b.onclick=()=>jump(-2);$('pairs').append(b)
+   }
+ }
+ jump(pairs.length?0:-1);
+}
+function jump(i){
+ active=i;
+ const Z=presets[n][4];
+ zhi=Math.max(Z,Math.ceil(t*3.2),i>=0?Math.ceil(pairs[i][2]*1.1):0);
+ const [l,h]=limits(x);point=i>=0?pairs[i]:i===-2?[x,6,7.5]:curve(x,l+.47*(h-l));
+ $('s').value=1000*(Math.log(point[2]/point[1])-l)/(h-l);
+ update()
+}
+function update(){
+ [...$('pairs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===active||(active===-2&&i===pairs.length)));
+ $('coords').textContent='('+point.map(f).join(', ')+')';
+ $('state').textContent=active>=0?'Exact integer point':active===-2?'z falls between 7 and 8':'Real point · rounded display';
+ $('slope').textContent='dz/dy ≈ −'+((point[2]/point[1])**2).toLocaleString('en-US',{maximumFractionDigits:2});
+ $('hint').textContent=flat?'Only the chosen x is shown':'Drag to rotate · axes scaled separately';
+ $('s').setAttribute('aria-valuetext',$('coords').textContent);
+ const hidden=pairs.filter(p=>p[2]>zhi).length;
+ $('caption').textContent='Showing x ≤ y ≤ z. Markers require x < y < z.'+(hidden?' Select an off-scale pair to zoom out ('+hidden+' hidden).':'');
+ C.setAttribute('aria-label',(flat?'Slice':'Rotatable surface')+' for n = '+n+', x = '+x+'. '+pairs.length+' exact distinct solution pairs. '+$('coords').textContent);
+ draw()
+}
+function changeN(){
+ n=Number($('n').value);$('equation').textContent='1/x + 1/y + 1/z = 4/'+n;chooseX(presets[n][2])
+}
+function view(mode){
+ flat=mode;C.classList.toggle('flat',flat);$('space').setAttribute('aria-pressed',!flat);
+ $('flat').setAttribute('aria-pressed',flat);$('surfaceKey').style.display=flat?'none':'';update()
+}
+$('space').onclick=()=>view(false);$('flat').onclick=()=>view(true);
+$('reset').onclick=()=>{angle=startAngle;tilt=startTilt;jump(pairs.length?0:-1)};
+$('n').onchange=changeN;
+$('s').oninput=()=>{
+ const [l,h]=limits(x);active=-1;point=curve(x,l+(h-l)*Number($('s').value)/1000);update()
+};
+function paintVar(v){
+ const probe=document.createElement('span');probe.style.color='var(--'+v+')';$('app').append(probe);
+ const result=getComputedStyle(probe).color;probe.remove();return result
+}
+function size(){
+ W=C.clientWidth;H=C.clientHeight;
+ const d=Math.min(3,window.devicePixelRatio||1);C.width=W*d;C.height=H*d;g.setTransform(d,0,0,d,0,0);
+ [ink,note,blue,sea,gold,bg]=['ink','note','blue','sea','gold','bg'].map(paintVar);
+ draw()
+}
+function line(points,color,w=1,opacity=1,fill=false,dash=[]){
+ if(!points.length)return;
+ g.beginPath();g.moveTo(...points[0]);for(const pt of points.slice(1))g.lineTo(...pt);
+ g.setLineDash(dash);g.globalAlpha=opacity;
+ if(fill){g.closePath();g.fillStyle=color;g.fill()}else{g.lineWidth=w;g.strokeStyle=color;g.stroke()}
+ g.globalAlpha=1;g.setLineDash([])
+}
+function textAt(s,[u,v],color,align='center',bold=false){
+ g.font=(bold?'600 ':'')+(W<480?11:12)+'px system-ui';g.textAlign=align;g.textBaseline='middle';
+ g.fillStyle=color;g.fillText(s,u,v);
+}
+function marker([u,v],r,c,stroke,w=1.5){
+ g.beginPath();g.arc(u,v,r,0,2*Math.PI);g.fillStyle=c;g.fill();g.lineWidth=w;g.strokeStyle=stroke;g.stroke()
+}
+function axisVal(v){return v>=1e6?+(v/1e6).toFixed(2)+'M':v>=1000?+(v/1000).toFixed(1)+'k':+v.toFixed(1)}
+function ticks(max){
+ const scale=10**Math.floor(Math.log10(max/4));
+ const step=[1,2,2.5,5,10].find(k=>k*scale>=max/5)*scale;
+ const result=[];for(let i=step;i<=max*1.001;i+=step)result.push(i);return result
+}
+function path(u,P,steps=80){
+ const [l,h]=limits(u);if(!Number.isFinite(l+h)||l>h+1e-7)return [];
+ return Array.from({length:steps+1},(_,i)=>P(curve(u,l+(h-l)*i/steps)))
+}
+function draw(){
+ if(!W||!point)return;
+ g.clearRect(0,0,W,H);
+ const c=Math.cos(angle),s=Math.sin(angle),a=Math.sin(tilt),b=Math.cos(tilt);
+ const raw=([u,v,w])=>[c*u-s*v,(s*u+c*v)*a-w*b*.94];
+ const corners=[];for(const i of [0,1])for(const j of [0,1])for(const k of [0,1])corners.push(raw([i,j,k]));
+ const low=i=>Math.min(...corners.map(p=>p[i])),high=i=>Math.max(...corners.map(p=>p[i]));
+ const scale=Math.min((W-(W<450?85:124))/(high(0)-low(0)),(H-62)/(high(1)-low(1)));
+ const horizontal=Math.min((W-100)/(high(0)-low(0)),scale*1.65);
+ const P=([u,v,w])=>{
+   if(flat)return [60+v/yhi*(W-86),H-35-w/zhi*(H-59)];
+   const [j,k]=raw([(u-xlo)/(xhi-xlo),v/yhi,w/zhi]);
+   return [W/2+horizontal*(j-(low(0)+high(0))/2),H/2-5+scale*(k-(low(1)+high(1))/2)]
+ };
+ const seg=(p,q,col=note,op=.3,w=1)=>line([P(p),P(q)],col,w,op);
+ if(flat){
+   for(const y of ticks(yhi)){
+    seg([x,y,0],[x,y,zhi],note,.23);const [u,v]=P([x,y,0]);textAt(axisVal(y),[u,v+16],note)
+   }
+   for(const z of ticks(zhi)){
+    seg([x,0,z],[x,yhi,z],note,.23);const [u,v]=P([x,0,z]);textAt(axisVal(z),[u-8,v],note,'right')
+   }
+   seg([x,0,0],[x,0,zhi],ink,.7);seg([x,0,0],[x,yhi,0],ink,.7);
+   textAt('y',[W-13,H-35],ink,'center',true);textAt('z',[60,11],ink,'center',true);
+   if(n===5) for(let y=1;y<=yhi;y++) for(let z=y+1;z<=zhi;z++) if(y>x)marker(P([x,y,z]),1.2,note,note,.2);
+ }else{
+   const xa=s>0?xhi:xlo,ya=c>0?yhi:0,xb=s>0?xlo:xhi,yb=c>0?0:yhi;
+   for(const v of ticks(yhi))seg([xlo,v,0],[xhi,v,0],note,.25);
+   for(const u of [xlo,...Array.from($('xs').children,btn=>+btn.dataset.x),xhi])seg([u,0,0],[u,yhi,0],note,.25);
+   for(const w of ticks(zhi)){
+    seg([xb,0,w],[xb,yhi,w],note,.17);seg([xlo,yb,w],[xhi,yb,w],note,.17);
+   }
+   const zx=c>0?xlo:xhi,zy=s>0?yhi:0;
+   seg([zx,zy,0],[zx,zy,zhi],note,.7);
+   for(const w of ticks(zhi)){
+    const [u,v]=P([zx,zy,w]);textAt(axisVal(w),[u-6,v],note,'right')
+   }
+   const [zu,zv]=P([zx,zy,zhi]);textAt('z',[zu,zv-13],ink,'center',true);
+   seg([xlo,ya,0],[xhi,ya,0],note,.8);seg([xa,0,0],[xa,yhi,0],note,.8);
+   for(const btn of $('xs').children){
+    const i=+btn.dataset.x,[u,v]=P([i,ya,0]);
+    if((Math.abs(c)*horizontal/(xhi-xlo)>29&&W>460)||i===x)textAt(i,[u,v+13],i===x?sea:note,'center',i===x)
+   }
+   const [xu,xv]=P([(xlo+xhi)/2,ya,0]);textAt('x',[xu,xv+29],ink,'center',true);
+   for(const y of ticks(yhi)){
+    const [u,v]=P([xa,y,0]);if(Math.abs(s)>.48&&y<yhi*.88&&W>460)textAt(axisVal(y),[u-5,v+13],note)
+   }
+   const [yu,yv]=P([xa,yhi*.52,0]);textAt('y',[yu,yv+29],ink,'center',true);
+   // Sample a real sheet in coordinates (x, log(z/y)), restricted to x ≤ y ≤ z.
+   const cut=Math.min(yhi,zhi/2),minX=1/(4/n-1/cut-1/zhi);
+   const rows=[];
+   for(let i=0;i<=90;i++){
+    const u=minX+(xhi-minX)*i/90;
+    const row=path(u,P,50);if(row.length)rows.push(row)
+   }
+   for(let i=1;i<rows.length;i++)line([...rows[i-1],...rows[i].slice().reverse()],blue,0,.24,true);
+   rows.forEach((r,i)=>{if(i%4===0||i===rows.length-1)line(r,blue,.9,.78)});
+   for(let j=0;j<=50;j+=2)line(rows.map(r=>r[j]),blue,.8,.60);
+   const plane=[[x,0,0],[x,yhi,0],[x,yhi,zhi],[x,0,zhi]].map(P);
+   line(plane,sea,0,.07,true);line([...plane,plane[0]],sea,1,.5,false,[4,4]);
+ }
+ const trace=path(x,P,260);
+ line(trace,bg,5,.84);line(trace,sea,2.8);
+ for(const q of pairs)if(q[2]<=zhi)marker(P(q),5.5,gold,bg,1.75);
+ const [u,v]=P(point);
+ if(!flat){
+   const [xp,yp]=point,foot=P([xp,yp,0]);
+   line([[u,v],foot],ink,1,.7,false,[3,4]);
+   line([P([xp,c>0?yhi:0,0]),foot,P([s>0?xhi:xlo,yp,0])],sea,1.2,.74,false,[3,4]);
+ }
+ marker([u,v],7.5,active>=0?gold:sea,bg,2);marker([u,v],9.2,'transparent',ink,1.2);
+}
+C.onpointerdown=e=>{if(!flat){drag=[e.clientX,e.clientY,angle,tilt];C.setPointerCapture(e.pointerId)}};
+const clamp=t=>Math.max(.13,Math.min(1.3,t));
+C.onpointermove=e=>{if(drag){angle=drag[2]+(e.clientX-drag[0])*.008;tilt=clamp(drag[3]+(e.clientY-drag[1])*.006);draw()}};
+C.onlostpointercapture=()=>drag=null;
+C.onkeydown=e=>{if(flat||!e.key.startsWith('Arrow'))return;e.preventDefault();angle+=(e.key==='ArrowRight')*.12-(e.key==='ArrowLeft')*.12;tilt=clamp(tilt+(e.key==='ArrowDown')*.09-(e.key==='ArrowUp')*.09);draw()};
+changeN();size();new ResizeObserver(size).observe(C);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',size);
+</script>
+</html>

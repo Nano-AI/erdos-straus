@@ -1,0 +1,9 @@
+/.lake/
+.DS_Store
+__pycache__/
+/.claude/
+/.codex/
+/papers/*.pdf
+/tmp/
+.env
+.env.*

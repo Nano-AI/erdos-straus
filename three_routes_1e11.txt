@@ -1,0 +1,90 @@
+primes p in (0,100000000000], p = 1,121,169,289,361,529 mod 840; exact first round for p <= 100000000000
+decade p <= 1e6 (and > 1e5 unless first decade): 2370 primes
+  round  1:       1789   first p=1009
+  round  2:        464   first p=3049
+  round  3:         87   first p=4729
+  round  4:         25   first p=2521
+  round  5:          3   first p=107881
+  round  6:          1   first p=118801
+  round  7:          1   first p=691681
+decade p <= 1e7 (and > 1e6 unless first decade): 18143 primes
+  round  1:      14821   first p=1000609
+  round  2:       2779   first p=1000969
+  round  3:        451   first p=1063969
+  round  4:         59   first p=1095481
+  round  5:         25   first p=1175521
+  round  6:          6   first p=1073881
+  round  7:          2   first p=1601209
+decade p <= 1e8 (and > 1e7 unless first decade): 158955 primes
+  round  1:     134683   first p=10001209
+  round  2:      20739   first p=10001881
+  round  3:       3047   first p=10011289
+  round  4:        348   first p=10027081
+  round  5:        105   first p=10618969
+  round  6:         28   first p=10242961
+  round  7:          4   first p=13176601
+  round  8:          1   first p=30795601
+decade p <= 1e9 (and > 1e8 unless first decade): 1408113 primes
+  round  1:    1227297   first p=100000609
+  round  2:     158681   first p=100004881
+  round  3:      19146   first p=100015969
+  round  4:       2324   first p=100009849
+  round  5:        527   first p=102026761
+  round  6:        110   first p=109874209
+  round  7:         14   first p=171095761
+  round  8:         14   first p=154289521
+decade p <= 1e10 (and > 1e9 unless first decade): 12628126 primes
+  round  1:   11243176   first p=1000000009
+  round  2:    1238611   first p=1000005001
+  round  3:     129591   first p=1000068841
+  round  4:      13671   first p=1000371241
+  round  5:       2509   first p=1000803241
+  round  6:        460   first p=1004345521
+  round  7:         62   first p=1034186521
+  round  8:         39   first p=1000137889
+  round  9:          6   first p=1411628761
+  round 10:          1   first p=9047402809
+decade p <= 1e11 (and > 1e10 unless first decade): 114455512 primes
+  round  1:  103600680   first p=10000001041
+  round  2:    9861807   first p=10000009009
+  round  3:     894262   first p=10000131649
+  round  4:      82549   first p=10000875721
+  round  5:      13599   first p=10001279929
+  round  6:       2172   first p=10026695281
+  round  7:        275   first p=10006008769
+  round  8:        145   first p=10736058169
+  round  9:         19   first p=15216334849
+  round 10:          1   first p=24593163841
+  round 11:          2   first p=24403771681
+  round 12:          1   first p=51586428721
+all p with first combined round >= 9 (30):  p  combined  first_x first_m first_z   (65 means none up to 64)
+  1411628761  9   12 10 9
+  3311175169  9   10 12 9
+  4312618489  9   9 12 12
+  4494393121  9   11 9 10
+  8005457881  9   10 9 9
+  8567919361  9   10 9 9
+  9047402809  10   10 12 10
+  15216334849  9   14 20 9
+  16931885881  9   11 20 9
+  21113464849  9   9 11 14
+  24403771681  11   11 11 13
+  24593163841  10   10 12 22
+  24810512281  9   9 9 10
+  27646120441  9   9 20 12
+  33668984281  9   9 9 10
+  34232763601  9   15 24 9
+  37662465481  9   9 16 18
+  39939789289  9   10 12 9
+  40354626841  9   11 10 9
+  41487941881  9   9 9 10
+  48067632649  9   9 12 10
+  51586428721  12   12 14 13
+  53673356881  9   9 9 9
+  72559942009  9   9 12 18
+  75210536041  9   11 9 11
+  78292283281  9   10 9 9
+  78798638689  9   12 9 12
+  79849066081  9   10 9 10
+  82978666681  9   9 11 12
+  97919844961  11   11 11 11

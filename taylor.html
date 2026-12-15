@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taylor polynomials on the Erdős–Straus surface</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText)}
+main{max-width:810px;margin:auto;--line:var(--border,light-dark(#d2dce1,#404750));--dim:var(--muted-foreground,light-dark(#50606c,#b2bac5));--ink:var(--foreground,CanvasText);--curve:var(--chart-1,light-dark(#1254ae,#88beff));--poly:var(--chart-3,light-dark(#ac4702,#ffba63));--zone:var(--chart-2,light-dark(#087766,#54ddba));--mono:var(--font-mono,ui-monospace,monospace)}
+.row,.group,.key,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.group{gap:5px}
+button,select{font:inherit;color:inherit;background:transparent;padding:4px 10px;font-variant-numeric:tabular-nums;cursor:pointer;border-radius:7px;border:1px solid var(--line);min-height:32px}
+select{font-weight:550}
+button:hover,select:hover{background:var(--secondary,ButtonFace)}
+button[aria-pressed=true]{color:var(--curve);border-color:var(--curve);background:color-mix(in srgb,var(--curve) 9%,transparent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--curve);outline-offset:2px}
+canvas{display:block;width:100%;height:245px}
+.legend{color:var(--dim);font-size:12px;justify-content:center;gap:16px}
+.key{gap:5px}
+.key i{display:inline-block;width:17px;height:3px;background:var(--curve)}
+#approx{background:var(--poly)}
+#band{height:11px;width:14px;border:1px solid var(--zone);background:color-mix(in srgb,var(--zone) 16%,transparent)}
+#slider{display:flex;gap:12px;align-items:center;margin:13px 0 8px}
+#slider label{font-variant-numeric:tabular-nums;font-weight:550;min-width:73px}
+input{flex:1;min-width:36px;accent-color:var(--poly);cursor:pointer}
+#series{font:500 14px/1.5 var(--mono);overflow-wrap:anywhere;text-align:center}
+#metrics{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);font-size:12px;color:var(--dim);margin:10px 0;text-align:center;padding:8px 0}
+#metrics div+div{border-left:1px solid var(--line)}
+#metrics strong{display:block;font:600 16px/1.5 var(--mono);color:var(--ink)}
+#metrics #real{color:var(--curve)}
+#metrics #estimate{color:var(--poly)}
+#verdict{font-size:13px;min-height:2.9em}
+#verdict b{font-weight:600}
+@media(max-width:480px){canvas{height:214px}.legend{gap:9px;font-size:11px}button,select{padding:3px 6px;font-size:13px}#metrics strong{font-size:13px}#series{font-size:12px}#metrics{font-size:11px}.row{gap:5px}}
+</style>
+<main id="app">
+<div class="row">
+ <select id="slice" aria-label="Choose n and x"><option value="5">n = 5, x = 2</option><option value="7">n = 7, x = 2</option><option value="17">n = 17, x = 5</option></select>
+ <div id="ys" role="group" aria-label="Sample middle denominator" class="group"></div>
+</div>
+<canvas id="chart" role="img" aria-label="Exact z and Taylor polynomial as functions of y"></canvas>
+<div class="legend"><span class="key"><i></i>Exact curve</span><span class="key"><i id="approx"></i>Taylor polynomial</span><span class="key"><i id="band"></i>No integer y &lt; z</span></div>
+<div id="slider"><label for="degree">Degree <output id="N"></output></label><input id="degree" type="range" min="0" max="24" value="2" step="1"><button id="tangent">Tangent</button></div>
+<div id="series"></div>
+<div id="metrics"><div>Approximate z<strong id="estimate"></strong></div><div>Exact z<strong id="real"></strong></div><div>Remaining gap<strong id="error"></strong></div></div>
+<div id="verdict" aria-live="polite"></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),c=$('chart'),g=c.getContext('2d');
+const presets={5:[2,[4,5,6],22,2],7:[2,[19,21,27],70,10],17:[5,[34,51,56],184,30]};
+let n,x,a,b,t,y,ys,topZ,stepZ,degree;
+const gcd=(u,v)=>v?gcd(v,u%v):u;
+const ratio=(u,v)=>{let d=gcd(u,v);return v===d?String(u/d):(u/d)+'/'+(v/d)};
+const dec=v=>Number(v.toFixed(5)).toString();
+function pickY(q){
+ y=q;
+ for (const bt of $('ys').children)bt.setAttribute('aria-pressed',+bt.value===y);
+ update();
+}
+function pickSlice(){
+ n=+$('slice').value;
+ [x,ys,topZ,stepZ]=presets[n];a=4*x-n;b=n*x;t=b/a;
+ $('ys').replaceChildren();
+ for(const q of ys){
+  const bt=document.createElement('button');bt.textContent='y = '+q;bt.value=q;
+  bt.onclick=()=>pickY(q);$('ys').append(bt);
+ }
+ pickY(ys[1]);
+}
+function polynomial(u){
+ const h=2-u/t;
+ let s=0;
+ for(let j=0;j<degree;j++)s=h*(1+s);
+ return t*(2+s);
+}
+function update(){
+ degree=+$('degree').value;$('N').textContent=degree;
+ const d=2*b-a*y,w=a*y-b,r=a-(4*b)%a,h=d/b,err=t*h**(degree+1)/(1-h);
+ const integer=(b*y)%w===0;
+ const exact=(b*y)/w;
+ $('estimate').textContent=(err<0.000005?'≈ ':'')+dec(polynomial(y));
+ $('real').textContent=integer||Number.isInteger(2*exact)?dec(exact):ratio(b*y,w);
+ $('error').textContent=err<0.00001?err.toExponential(2):dec(err);
+ const H=ratio(d,b),sum=degree===0?'0':degree===1?'h':degree===2?'h + h²':degree===3?'h + h² + h³':'h + h² + … + h^'+degree;
+ $('series').textContent='h = '+H+'     ·     z ≈ '+ratio(2*b,a)+(degree?' + '+ratio(b,a)+' ('+sum+')':'');
+ const bound=d*d<r*w;
+ let outcome=integer?'<b>Integer point ('+x+', '+y+', '+exact+').</b> The exact fraction reduces to '+exact+' even though every finite Taylor sum is smaller.':
+   bound?'<b>No integer z at y = '+y+'.</b> An integer solution would require '+d+'² ≥ '+r+' × '+w+', but '+d*d+' < '+(r*w)+'.':
+   '<b>Outside the shaded band.</b> The bound allows this y. Exact division gives '+ratio(b*y,w)+', so z is fractional.';
+ $('verdict').innerHTML=outcome;
+ c.setAttribute('aria-label','At y = '+y+' the exact value of z is '+ratio(b*y,w)+'. Degree '+degree+' gives approximately '+dec(polynomial(y))+'.');
+ draw();
+}
+function draw(){
+ const W=c.clientWidth,H=c.clientHeight,scale=window.devicePixelRatio||1;
+ if(!W)return;
+ c.width=Math.round(W*scale);c.height=Math.round(H*scale);g.setTransform(scale,0,0,scale,0,0);
+ const css=getComputedStyle($('app')),col=id=>css.getPropertyValue('--'+id).trim();
+ const ink=col('ink'),line=col('line'),dim=col('dim'),blue=col('curve'),gold=col('poly'),teal=col('zone');
+ const L=39,R=W-19,T=17,B=H-27,x0=t*.99,x1=t*2.04,z0=1.84*t;
+ const X=u=>L+(R-L)*(u-x0)/(x1-x0),Z=v=>B-(B-T)*(v-z0)/(topZ-z0);
+ const r=a-(4*b)%a,cut=(2*b-(Math.sqrt(r*r+4*r*b)-r)/2)/a;
+ const seg=(x1,y1,x2,y2,color,width=1,dash=[])=>{
+  g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([]);
+ };
+ const text=(label,u,v,color,align='center')=>{
+  g.font='12px system-ui';g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(label,u,v)
+ };
+ const dot=(u,v,color,rad=4)=>{g.fillStyle=color;g.beginPath();g.arc(X(u),Z(v),rad,0,Math.PI*2);g.fill()};
+ g.fillStyle=teal;g.globalAlpha=.12;g.fillRect(X(cut),T,X(2*t)-X(cut),B-T);g.globalAlpha=1;
+ seg(X(cut),T,X(cut),B,teal,1,[4,4]);
+ for(let v=Math.ceil(z0/stepZ)*stepZ;v<=topZ;v+=stepZ){
+  seg(L,Z(v),R,Z(v),line);text(v,L-8,Z(v),dim,'right');
+ }
+ const dx=n===5?1:n===7?(W<470?4:2):(W<470?6:4);
+ for(let u=Math.ceil(x0/dx)*dx;u<=2*t;u+=dx){
+  seg(X(u),B,X(u),B+4,dim);text(u,X(u),B+15,dim);
+ }
+ seg(L,T,L,B,dim);seg(L,B,R,B,dim);text('z',L-2,7,ink);text('y',R+11,B+3,ink);
+ g.save();g.beginPath();g.rect(L,T,R-L,B-T);g.clip();
+ const path=(fn,color,width,dash=[])=>{
+  g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);g.beginPath();
+  for(let i=1;i<=800;i++){
+   const u=t*(1+i/800),v=fn(u);
+   const z=Z(Math.min(v,topZ*1.1));
+   if(i===1)g.moveTo(X(u),z);else g.lineTo(X(u),z);
+  }g.stroke();g.setLineDash([]);
+ };
+ const exact=u=>t*u/(u-t);
+ path(exact,blue,2.8);
+ path(polynomial,gold,2.4,[7,4]);
+ seg(X(y),B,X(y),Z(exact(y)),dim,1.1,[3,4]);
+ seg(X(y),Z(polynomial(y)),X(y),Z(exact(y)),ink,1.6);
+ dot(y,exact(y),blue,5.6);dot(y,polynomial(y),gold,3.7);
+ g.restore();
+ text('y = '+y,X(y)+(y>1.8*t?-8:8),Math.max(T+7,Z(exact(y))-(y>1.8*t?25:13)),ink,y>1.8*t?'right':'left');
+}
+$('slice').onchange=pickSlice;$('degree').oninput=update;
+$('tangent').onclick=()=>{$('degree').value=1;update()};
+pickSlice();new ResizeObserver(draw).observe(c);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+</script>
+</html>
