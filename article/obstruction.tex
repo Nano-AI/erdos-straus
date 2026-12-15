@@ -1,0 +1,473 @@
+% From the repository root run
+% latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/obstruction.tex
+% cp tmp/latex/obstruction.pdf output/pdf/obstruction.pdf
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={A conductor bound for sieving two families of Erdős--Straus solutions},
+  pdfauthor={\ArticleAuthor},pdfsubject={Sharp lower bounds for majorants on finite groups of reduced residues}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else An obstruction to sieving both families\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 15 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Analytic number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.105}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+A conductor bound for sieving two families\\
+of Erd\H{o}s--Straus solutions\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} We study reduced residue classes that avoid two families of unit fraction identities. A function with Fourier support of conductor at most $\xi$, of absolute value at least one on the surviving classes, has mean absolute value at least $\exp(-C(1+\log\xi)^{3/4})$. The exponent is sharp. The argument keeps the congruences and their overlaps intact. It also constructs a probability measure with exactly uniform projections at small moduli and substantial mass on the survivors.
+\end{quotation}
+
+\section{A lower bound for global majorants}
+One way to bound the number of exceptions to the Erd\H{o}s--Straus conjecture is to majorize the indicator of failure of a list of congruence tests. The cost of averaging the majorant over primes depends on which characters enter its Fourier expansion. We ask how small its average can be when those characters have bounded conductor.
+
+For $s\ge1$ define two sets of reduced classes with positive integer parameters,
+\begin{align*}
+ \W_{4s}   &=\{-w\bmod 4s:D\mid s,\ w\mid4sD+1,\ w\equiv3\pmod4\},\\
+ \W_{4s-1} &=\{-4e\bmod(4s-1):e\mid s^2\}.
+\end{align*}
+Call these the product and split classes, respectively. All other $\W_R$ are empty. A prime $p\equiv1\pmod{840}$ in any one of the classes admits a representation of $4/p$ as a sum of three positive unit fractions. The restriction on $w$ is automatic on this progression.
+
+Let $M$ be any multiple of $840$. Give $G=(\Z/M\Z)^\times$ uniform probability. At each $R\mid M$ retain any subset of $\W_R$. Write $F$ for the indicator of $n\equiv1\pmod{840}$ avoiding all retained classes. Put $\widehat\Psi(\chi)=\E_G\Psi\overline\chi$, and let $\cond\chi$ be the conductor of the inducing primitive character. The radical $\rad m$ is the product of the distinct primes dividing $m$.
+
+\begin{thm}\label{thm:main}
+There are absolute constants $C,y_0$ with the following property. Let $\xi\ge1$ and $\Psi:G\to\C$ satisfy
+\begin{equation}\label{eq:budget}
+ \widehat\Psi(\chi)\ne0\quad\Longrightarrow\quad \rad(\cond\chi)\le\xi .
+\end{equation}
+If $|\Psi|\ge1$ wherever $F=1$, then
+\begin{equation}\label{eq:bound}
+ \E_G|\Psi|\ge \exp\big(-C(1+\log\xi)^{3/4}\big).
+\end{equation}
+The conclusion still holds if the requirement is imposed only where $F=1$ and $\chi_0=\sigma$, for either sign $\sigma$ of a real character $\chi_0$ whose conductor has a prime divisor larger than $y_0$.
+\end{thm}
+
+In particular the estimate holds for every real $\Psi\ge F$. The constant is independent of the number of tests and the size of $M$. Section~\ref{sec:limits} gives the corresponding restriction on the average of a global majorant over primes.
+
+\newpage
+\section{Scope and sharpness}
+A function of $n\bmod R$ on $G$, with $R\mid M$, uses only characters of conductor dividing $R$. This follows by averaging over the kernel of reduction. Products of such functions factor through the least common multiple of the moduli. Thus~\eqref{eq:budget} includes the usual conductor cutoff $\cond\chi\le\xi$ and also linear combinations of products of class indicators for which the product of the moduli in each term is at most $\xi$.
+
+For integers $B\ge210$ take $M=\lcm(1,\ldots,4B)$ and retain both families through $s\le B$, with no further tests. Denote the resulting indicator by $F_B$. Let $m(B,\xi)$ be the least mean of a real function $\Psi\ge F_B$ satisfying~\eqref{eq:budget}. The minimum exists by compactness on restricting to nonnegative functions of mean at most one.
+\begin{thm}\label{thm:match}
+As $B,\xi$ tend to infinity, with no restriction on their relative rates,
+\begin{equation}\label{eq:sharp}
+ -\log m(B,\xi)\asymp
+ \min\{(\log B)^3,(\log\xi)^{3/4}\}.
+\end{equation}
+This holds also with the ordinary conductor cutoff or with the sign restriction of Theorem~\ref{thm:main} on the set to be majorized. For the upper bound on the mean we may take the square of a polynomial in split class indicators. Each expanded term of the square has product of moduli at most $\xi$.
+\end{thm}
+
+\sect{Prior work}
+Trybushnyi~\cite[Proposition~9.1]{try} models Type~II triples $(a,c,d)$ by independent events with probabilities $1/(Kacd-1)$, for $K\ge4$. With product of moduli at most $\xi$ per term, he gives a lower bound for the mean square of a polynomial equal to one when all events fail. At $K=4$ the exponent of $\log\xi$ is $3/4$. In the present group, different tests may coincide or share prime factors. We use the Chinese remainder theorem (CRT) only for the underlying prime-power coordinates.
+
+Murakami~\cite[Theorems~5.3 and 8.2]{mur} obtains the cubic exponent for split avoidance and a threshold of order $(\log B)^4$ in log conductor for positive-mean minorants. His Lemma~4.2 supplies the conditionally independent subfamily used for sharpness below. The construction for the lower bound refines the sequential choice of residues in~\cite[Proposition~6]{joint}.
+
+\sect{The identities}
+For a product hit put $d=sD$, $wv=4d+1$, $x=(p+w)/4$ and $j=(pv+1)/4$. Then $wj=x+pd$, $s\mid x$ and $d\mid s^2$, so $d\mid xj$ as $(d,w)=1$. The denominators are $x,xj/d,pj$. For a split hit write $R=4s-1$ and $ef=s^2$. The denominators are $(ps+e)/R,ps,p(pf+s)/R$. Both quotients are integral since $p\equiv-4e$ and $4s\equiv1\bmod R$. Substitution gives $4/p$ in each case.
+
+\sect{Why the exponent is $3/4$}
+For a parameter $T\ge1$, the tests with prime factors at most $e^T$ have total weighted cost $O(T^3)$. Beyond that range we resample prime-power coordinates with increasing probability. This gives a polynomial of degree at most $(\log\xi)/T$. Extrapolating to the original measure costs an exponential in that degree. Balancing $T^3$ with $(\log\xi)/T$ gives the claimed exponent.
+
+\newpage
+\section{Moduli with small prime factors}
+Put $H_R=|\W_R|$. We use $P^+(n)$ for the largest prime factor, with $P^+(1)=1$. Write $\tau(n)$ for the divisor count and $\omega(n)$ for the number of distinct prime divisors. For fixed $K>0$ set
+\[
+ f(n)=\prod_{\ell\mid n}(1+K\ell^{-1/4}),
+\]
+where $\ell$ denotes a prime throughout. The following estimate concerns moduli of unrestricted size.
+\begin{lem}\label{lem:smooth}
+Uniformly for real $y\ge2$,
+\begin{equation}\label{eq:smooth}
+ \sum_{P^+(R)\le y}\frac{f(R)H_R}{R}\ll_K \log^3(2y).
+\end{equation}
+\end{lem}
+\begin{proof}
+Define
+\[
+ h(n)=f(n)\prod_{\substack{\ell\mid n\\\ell\le y}}\ell^{1/\log y}.
+\]
+If $P^+(n)\le y$ and $\rad n\ge\sqrt n$ then $f(n)\le n^{-1/(2\log y)}h(n)$. There are $O(N^{3/4})$ exceptions to the radical condition in $[N,2N)$. Indeed $b=\prod_{\ell}\ell^{\lfloor v_\ell(n)/2\rfloor}$ satisfies $b^2\mid n$ and $b^2\ge n/\rad n>\sqrt N$ on these exceptions. Sum $2N/b^2$ over $b>N^{1/4}$.
+
+\sect{Short divisors}
+For $V\ge2$ and $n\le32V^3$ there is a fixed integer $J$ such that
+\begin{equation}\label{eq:pack}
+ h(n)\ll_K\sum_{\substack{j\mid n\\ j\le\sqrt V}}g(j),\qquad
+ g(j)=\mu(j)^2\prod_{\ell\mid j}(h(\ell)^J-1),\qquad
+ \sum_{j\ge1}\frac{g(j)}j\ll_K1 ,
+\end{equation}
+where $\mu$ is the M\"obius function. Each prime weight is bounded in terms of $K$. Only boundedly many prime divisors exceed $\sqrt V$. Pack the remaining distinct primes into successive products $\le\sqrt V$, starting a new product only when necessary. Adjacent products multiply to more than $\sqrt V$, so their number is bounded by an absolute $J$. Raise the largest weight to the power $J$ and expand it over divisors, allowing $j=1$. For the final bound in~\eqref{eq:pack} use the Euler product and
+\[
+ \sum_{\ell}\frac{h(\ell)^J-1}{\ell}
+ \ll_{K,J}\sum_{\ell}\ell^{-5/4}+
+ \frac1{\log y}\sum_{\ell\le y}\frac{\log\ell}{\ell}\ll_{K,J}1 .
+\]
+
+\sect{Split classes}
+For $R=4s-1$ we have $H_R\le\tau(s^2)\le\tau_3(s)=\sum_{abc=s}1$ by prime powers. The small-radical exceptions for $R$ have summable contribution since $f(R)\tau_3(s)\ll_K R^{1/8}$. For the rest, group $a,b,c$ in dyadic intervals $[A,2A)$ and so on. Fix the two shorter variables with product $m$ and vary the longest $v\in[V,2V)$. We may assume $V\ge2$, as bounded scales cost $O_K(1)$.
+
+\newpage
+Since $4mv-1\le32V^3$, equation~\eqref{eq:pack} gives $\sum_{V\le v<2V}h(4mv-1)\ll_K V$. Each $j\le\sqrt V$ selects at most one class of $v$ and hence $O(V/j)$ terms. The denominator $4mv-1\asymp mv$ now leaves a contribution $\ll_K V^{-1/(2\log y)}$ per box. There are $O(\log^2(2V))$ boxes for each largest scale $V$, and
+\begin{equation}\label{eq:dyad}
+ \sum_{V=2^i,\ i\ge0}V^{-1/(2\log y)}\log^2(2V)\ll\log^3(2y)
+\end{equation}
+by a geometric series. This proves the split estimate.
+
+\sect{Product classes}
+Use $H_R\le\sum_{4ab=R}\tau(4ab^2+1)$. In a dyadic box name the longer variable $v\in[V,2V)$ and the shorter one $s\in[S,2S)$, with $S\le V$. The divisor count is $\tau(P_s(v))$ with $P_s(v)=4s^2v+1$ or $4sv^2+1$. For $\rad v<\sqrt v$, the bound $f(R)\tau(P_s(v))\ll_K V^{1/8}$ gives a summable contribution $O_K(V^{-1/8})$ per box. Otherwise $P^+(R)\le y$ implies
+\[
+ f(R)\ll_K V^{-1/(2\log y)}f(s)h(v).
+\]
+Write $\rho_s(m)$ for the number of roots of $P_s$ modulo $m$. We claim
+\begin{equation}\label{eq:poly}
+ \sum_{V\le v<2V} h(v)\tau(P_s(v))
+ \ll_K V\sum_{m\le2V}\frac{\rho_s(m)}m .
+\end{equation}
+Expand~\eqref{eq:pack}, put $v=jn$ and apply the polynomial divisor estimate of Elsholtz and Tao~\cite[Theorem~7.1]{et} to $P_s(jn)$ on $1\le n\le N=2V/j$. Here $j\le\sqrt V$ and $N\ge2\sqrt V$. The degrees are at most two and the coefficients are nonnegative integers bounded by $32V^3\le N^6$. At primes dividing $2sj$ there are no roots. Elsewhere every root is simple, giving at most two roots at every prime power. The root count modulo $m$ is exactly $\rho_s(m)$ for $(m,j)=1$ and zero otherwise. The cited upper bound therefore costs $O((V/j)\sum_{m\le2V}\rho_s(m)/m)$ uniformly in $j,s,V$. Now sum with~\eqref{eq:pack}. The direct estimate of~\cite[Appendix~A]{mean} also applies since the root counts are constant on positive powers of each prime, hence submultiplicative.
+
+\sect{Averaging the roots}
+In the linear case $\rho_s(m)\le1$. For the quadratic case we need, for integers $b\ge1$ and real $W,Z\ge1$,
+\begin{equation}\label{eq:roots}
+ \sum_{a\le W}\sum_{m\le Z}\frac{\rho_{ba}(m)}m
+ \ll W\log(2Z)\log(2b).
+\end{equation}
+For odd $m$ we have $\rho_{ba}(m)\le\sum_{q\mid m}(\frac{-ba}{q})$, by checking prime powers, including primes dividing $ba$. Even $m$ give no roots. The symbol is the Jacobi symbol.
+
+\newpage
+On writing $m=qv$, the weight of odd $q\le Z$ becomes $q^{-1}\sum_{v\le Z/q,\ v\ {\rm odd}}1/v$. For $q\le W$ the squares cost $O(W\log(2Z))$. For nonsquares the symbol has mean zero in $a$ over a period $q$ or vanishes identically, so the sum over $a$ is $O(q)$. For $W<q\le bW$ absolute values suffice. Finally, at fixed $a$, the symbol in odd $q$, extended by zero at even integers, is the nonprincipal Kronecker character of discriminant $-4ba$. Its partial sums are $O(bW)$ by periodicity. Partial summation for $q>bW$ against the decreasing weight costs $O(\log(2Z))$ per $a$. This proves~\eqref{eq:roots}.
+
+Expand $f(s)=\sum_{b\mid s}\mu(b)^2K^{\omega(b)}b^{-1/4}$. Since $\sum_b \mu(b)^2K^{\omega(b)}\log(2b)b^{-5/4}$ converges, the linear bound or~\eqref{eq:roots} gives
+\[
+ \sum_{S\le s<2S}f(s)\sum_{m\le2V}\frac{\rho_s(m)}m\ll_K S\log(2V).
+\]
+By~\eqref{eq:poly} the box contributes $\ll_K V^{-1/(2\log y)}\log(2V)$. There are $O(\log(2V))$ choices of $S$ per $V$, so~\eqref{eq:dyad} completes the proof.
+\end{proof}
+
+\section{A measure supported on the surviving classes}\label{sec:measure}
+We give the construction from~\cite[\S\S5--6]{joint} with a bound for each range of largest prime factors. The estimates below are uniform in $M$ and the classes retained.
+
+\sect{Square units}
+No member of $\W_R$ is a square unit modulo $R$. For $R=4s-1$ every prime $\ell\mid s$ has Jacobi symbol $(\ell/R)=1$, by quadratic reciprocity for odd $\ell$ and $R\equiv7\pmod8$ for $\ell=2$. Thus $(-4e/R)=-1$. For the product case suppose $-w$ is a square modulo $4s$. At every odd prime $\ell\mid s$ we get $(\ell/w)=(-w/\ell)=1$, as $w\equiv3\pmod4$. If $2\mid s$ then $w\equiv7\pmod8$ as well. Hence $(sD/w)=1$, contradicting $4sD\equiv-1\pmod w$.
+
+\sect{Sequential choice}
+At primes $\ell\le y_0$ dividing $M$ choose square units uniformly, conditional on $1\bmod840$, with $y_0\ge16$ a sufficiently large absolute constant. This has bounded density relative to uniform units, independently of the prime powers. It avoids every test supported on those primes. Process the remaining prime-power coordinates in increasing prime order. Immediately before $\ell$, the earlier coordinates $z$ determine the residues modulo every $u\mid M$ with $P^+(u)<\ell$. Put
+\begin{equation}\label{eq:load}
+ X_\ell(z)=
+ \sum_{\substack{\ell^a u\mid M,\ a\ge1\\P^+(u)<\ell}}
+ \frac{\#\{w\in\W_{\ell^a u}:w\text{ retained},\ w\equiv z\bmod u\}}{\varphi(\ell^a)} .
+\end{equation}
+This is an upper bound for the fraction of the new coordinate excluded by these classes.
+
+\newpage
+Discard the prefix if $X_\ell>\ell^{-1/4}$. Otherwise choose uniformly among the allowed units. Keep the resulting subprobability measure, so lost mass is never redistributed. Denote its integral on the living prefixes just before $\ell$ by $\E_*$. Given the prefix, the density $L_\ell$ of the next transition relative to uniform units has mean at most one and satisfies
+\begin{equation}\label{eq:transition}
+ 0\le L_\ell\le 1+2X_\ell .
+\end{equation}
+On discarded prefixes it is zero. The mass of any class modulo a divisor $d$ of the earlier prime powers is bounded by both
+\begin{equation}\label{eq:prefix}
+ K(d)=C\frac{2^{\omega(d)}}{\varphi(d)},\qquad
+ \frac{C(y_0)}{\varphi(d)}\prod_{\ell\mid d}(1+2\ell^{-1/4}).
+\end{equation}
+Indeed the square units have index two at odd prime powers and at most four at powers of two. Conditioning on $1\bmod840$ costs at most $\varphi(840)$. Later transition densities are at most $1+2\ell^{-1/4}\le2$. These bounds persist on projection to lower powers. Iterate them on the specified coordinates, using total mass at most one elsewhere. The first $C$ is absolute.
+
+\sect{Controlling discards}
+We recall the fourth-moment argument to make the uniformity in $M$ explicit. For fixed $i,j\ge1$ we use
+\begin{equation}\label{eq:rough}
+ \sum_{R\le Z}\frac{\tau(R)^i H_R^j}{R}\ll_{i,j}\log^{O_{i,j}(1)}(2Z)
+\end{equation}
+from~\cite[Lemma~4]{joint}. To see this, $\sum_{n\le Z}\tau(n)^k/n\ll_k\log^{O_k(1)}(2Z)$ by Euler products. Cauchy--Schwarz and $H_{4s-1}\le\tau(s)^2$ suffice for splits. For products, $H_{4s}^j\le\tau(s)^{j-1}\sum_{ab=s}\tau(4ab^2+1)^j$. Use Cauchy--Schwarz to separate the powers of $\tau(4ab)$, then take the same boxes as in~\eqref{eq:poly}. For $n=P_s(v)\ll V^3$,
+\[
+ \tau(n)^{2j}\ll_j\sum_{\substack{d\mid n\\d\le V}}\tau(d)^{O_j(1)}.
+\]
+Pack the prime factors with repetitions into products $\le V$ as in~\eqref{eq:pack}, putting the boundedly many larger primes aside, and use submultiplicativity. Each $d$ selects at most $2^{\omega(d)}$ classes of $v$. Summing over $v$, then over the boxes with harmonic weights, proves~\eqref{eq:rough}.
+
+Four compatible terms of~\eqref{eq:load} specify one class modulo the least common multiple of their four $u$'s. Grouping by that modulus $d$ and enlarging the inner sum gives
+\[
+ \E_* X_\ell^4\le
+ \sum_{P^+(d)<\ell}K(d)
+ \left(\sum_{\substack{u\mid d\\a\ge1}}\frac{H_{\ell^a u}}{\varphi(\ell^a)}\right)^4 .
+\]
+By H\"older, the fourth power costs at most $O(\tau(d)^3/\ell^3)$ times the same inner sum with $H$ replaced by $H^4$, since $\sum_{u\mid d,\ a\ge1}1/\varphi(\ell^a)\ll\tau(d)/\ell$.
+
+\newpage
+Writing $d=uv$ and applying $K(d)\ll\tau(d)^2/d$ and $\varphi(\ell^a)\ge\ell^a/2$ gives
+\[
+ \E_*X_\ell^4\ll \frac1{\ell^3}
+ \left(\sum_{P^+(v)<\ell}\frac{\tau(v)^5}{v}\right)
+ \left(\sum_{\substack{P^+(u)<\ell\\a\ge1}}
+       \frac{\tau(u)^5H_{\ell^a u}^4}{u\ell^a}\right).
+\]
+The first factor in parentheses is at most a fixed power of $\log\ell$ by the Euler product. In the second, $R=\ell^a u$ determines $u,a$ uniquely. Hence
+\begin{equation}\label{eq:fourth}
+ \E_*X_\ell^4\ll
+ \frac{(\log\ell)^{O(1)}}{\ell^3}
+ \sum_{P^+(R)\le\ell}\frac{\tau(R)^5H_R^4}{R}
+ \ll\frac{(\log\ell)^{O(1)}}{\ell^3}.
+\end{equation}
+For the last step put $\alpha=1/\log\ell$. Rankin's inequality gives
+\[
+ \sum_{\substack{P^+(R)\le\ell\\R>Z}}\frac1R
+ \le Z^{-\alpha}\prod_{p\le\ell}(1-p^{-1+\alpha})^{-1}
+ \ll Z^{-\alpha}\log\ell ,
+\]
+where $p$ ranges over primes. The product is within a bounded factor of Mertens' product since $p^\alpha-1\ll\alpha\log p$ and $\sum_{p\le\ell}(\log p)/p\ll\log\ell$. On $e^{j(\log\ell)^2}<R\le e^{(j+1)(\log\ell)^2}$, Cauchy--Schwarz with~\eqref{eq:rough} at powers $10,8$ gives a bound $\ll((j+1)\log\ell)^{O(1)}\ell^{-j/2}$ for the corresponding part of the sum in~\eqref{eq:fourth}. Sum over $j\ge0$.
+
+The total mass discarded is at most $\sum_{\ell>y_0}\ell\,\E_* X_\ell^4$. Since the constants in~\eqref{eq:fourth} are independent of $y_0$, fix $y_0$ so that this is below $1/32$ and $y_0^{-1/4}\le1/8$. All completed paths satisfy $F=1$. If a sign of $\chi_0$ is prescribed, take the last prime on which $\chi_0$ is nontrivial. It exceeds $y_0$. For every prefix continuing at that step, either sign has conditional probability at least $1/2-1/8$, since before exclusions both signs were equally likely. At least $31/32$ of the original mass reaches and continues at this step. Even after all later discards, the prescribed sign has mass at least $1/4$.
+
+\sect{Cost by largest prime factor}
+The second bound in~\eqref{eq:prefix}, applied with $d=u$ to each summand of~\eqref{eq:load}, gives
+\begin{equation}\label{eq:cost}
+ \sum_{y_0<\ell\le y}\E_*X_\ell
+ \ll_{y_0}\sum_{P^+(R)\le y}\frac{H_R}{\varphi(R)}
+      \prod_{p\mid R}(1+2p^{-1/4})
+ \ll \log^3(2y).
+\end{equation}
+Here $R=\ell^a u$ has largest prime factor $\ell$, with $(u,\ell)=1$. In the last step increase $K$ in Lemma~\ref{lem:smooth} to absorb $R/\varphi(R)$. Crucially the right side depends on $y$ alone, even if $M$ contains very large powers or products of small primes.
+
+\newpage
+\section{Resampling coordinates and extrapolating}\label{sec:refresh}
+Fix $T\ge1$. Give the prime-power coordinate at $\ell$ the integer
+\[
+ b_\ell=\left\lfloor\frac{\log\ell}{T}\right\rfloor,
+ \qquad t_\ell=2^{-b_\ell}.
+\]
+Summing~\eqref{eq:cost} over $b_\ell=j$ gives
+\[
+ \sum_{\ell>y_0} t_\ell\E_*X_\ell
+ \ll T^3\sum_{j\ge0}2^{-j}(j+1)^3\ll T^3.
+\]
+A later discard only decreases the integral of an earlier nonnegative cost. Thus by Markov's inequality the completed paths with the prescribed sign, if required, and
+\begin{equation}\label{eq:path}
+ \sum_{\ell>y_0}t_\ell X_\ell\le C_0T^3
+\end{equation}
+have mass at least $1/8$ for an absolute $C_0$. Let $A$ denote their density relative to uniform probability on $G$, normalized to have mean one.
+
+For $0\le x\le1$ define $N_x$ by independently retaining each prime-power coordinate of the input with probability $x^{b_\ell}$, otherwise replacing it by a uniform unit in that coordinate. Average the output function over these choices. Take $x^0=1$, including at $x=0$.
+
+\begin{lem}\label{lem:density}
+Uniformly for $0\le x\le1/2$, one has $\|N_x A\|_\infty\le \exp(CT^3)$.
+\end{lem}
+\begin{proof}
+Fix the input. At a prefix of the random output, integrate the transition density $L_\ell$ of~\eqref{eq:transition} over the law of its next coordinate. The integral is at most
+\[
+ (1-x^{b_\ell})\cdot1+x^{b_\ell}(1+2X_\ell)
+ \le 1+2t_\ell X_\ell .
+\]
+Divide the transition by $1+2t_\ell X_\ell$, a function of the prefix. For the random output $Z$, successive integration from the last coordinate back gives
+\[
+ \E\prod_{\substack{\ell\mid M\\\ell>y_0}}
+ \frac{L_\ell(Z_{<\ell},Z_\ell)}{1+2t_\ell X_\ell(Z_{<\ell})}\le1,
+\]
+where $Z_{<\ell}$ denotes the prefix. On the paths in $A$ the product of the removed factors is at most $\exp(2C_0T^3)$ by~\eqref{eq:path}. The initial prime densities and the final normalization cost only an absolute factor. No estimate on the total cost along discarded paths is needed.
+\end{proof}
+
+\sect{The polynomial}
+Each $N_x$ is symmetric with respect to uniform probability. It maps a character $\chi$ to $x^{d(\chi)}\chi$, where
+\begin{equation}\label{eq:degree}
+ d(\chi)=\sum_{\ell\mid\cond\chi} b_\ell
+ \le \frac{\log\rad(\cond\chi)}T.
+\end{equation}
+Indeed a nontrivial local character averages to zero when its coordinate is replaced. This counts each prime just once even if the conductor has a large prime-power factor.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+On the support of $A$ put $A'=A\overline{\Psi}/|\Psi|$, and take $A'=0$ elsewhere. The polynomial
+\[
+ P(x)=\E_G\big(\Psi\,N_x A'\big)=\E_G\big((N_x\Psi)\,A'\big)
+\]
+has degree at most $k=\lfloor(\log\xi)/T\rfloor$ by~\eqref{eq:budget} and~\eqref{eq:degree}. By positivity and Lemma~\ref{lem:density},
+\[
+ \max_{0\le x\le1/2}|P(x)|\le e^{CT^3}\E_G|\Psi|,
+ \qquad P(1)=\E_G(A|\Psi|)\ge1 .
+\]
+For $k\ge1$ use Newton's forward differences at $x_j=j/(2k)$. The shift by one step is the identity plus the difference operator. Raise this sum to the power $2k$, noting that the differences of order $>k$ vanish. Thus
+\[
+ P(1)=\sum_{i=0}^k\binom{2k}{i}\sum_{j=0}^i(-1)^{i-j}\binom ij P(x_j)
+ =\sum_{j=0}^k\lambda_j P(x_j),
+\]
+where
+\begin{equation}\label{eq:newton}
+ \sum_{j=0}^k|\lambda_j|
+ \le \sum_{i=0}^k\binom{2k}{i}2^i
+ \le 2^k\,2^{2k}=8^k .
+\end{equation}
+For $k=0$ use $x_0=0$ and $\lambda_0=1$. Thus $\E_G|\Psi|\ge\exp(-C'(T^3+k))$. Take $T=(1+\log\xi)^{1/4}$.
+\end{proof}
+
+\section{Two consequences for transfer to primes}
+\begin{cor}[An exceptional real character]\label{cor:real}
+Suppose $\Psi\ge F$ is real and satisfies~\eqref{eq:budget}. For a real character $\chi_0$ as in Theorem~\ref{thm:main} and $-1\le\theta\le1$,
+\[
+ \E_G\big((1-\theta\chi_0)\Psi\big)
+ \ge\exp(-C(1+\log\xi)^{3/4}).
+\]
+\end{cor}
+\begin{proof}
+If $\rad(\cond\chi_0)>\xi$, orthogonality gives $\E_G(\chi_0\Psi)=0$. Otherwise choose $\sigma$ with $\theta\sigma\le0$. Since $\Psi$ is nonnegative, the weighted mean dominates $\E_G(\Psi\ind_{\chi_0=\sigma})$. The indicator equals $(1+\sigma\chi_0)/2$. Multiplication increases the radical cutoff to at most $\xi^2$, so the sign version of Theorem~\ref{thm:main} applies.
+\end{proof}
+
+This is the form of the correction for a possible exceptional zero in the mean prime number theorem of Gallagher, as stated in~\cite[Lemma~4.3]{mv}. The correction there has $\theta$ equal to the average of $n^{\beta-1}$ over the positive integers of the interval. As the exceptional zero $\beta$ approaches one, the primitive conductor must eventually have a prime factor exceeding $y_0$. Indeed its odd part is squarefree and its two-part divides $8$. Only finitely many such real characters have bounded prime support, and their nonprincipal $L$-functions do not vanish at one.
+
+The hypothesis on the large prime is essential for the sign assertion. For example, a character modulo $3$ is always positive on $1\bmod840$. A restriction to its negative sign would leave no point where a lower bound on $|\Psi|$ is required.
+
+\newpage
+\begin{cor}[Exact agreement at small moduli]\label{cor:law}
+There is a probability measure $\nu$ on $G$ whose projection modulo every $q\mid M$ with $\rad q\le\xi$ is uniform on the units, yet
+\[
+ \nu(F=1)\ge \exp(-C(1+\log\xi)^{3/4}).
+\]
+The mass may be required on either prescribed sign as in Theorem~\ref{thm:main}.
+\end{cor}
+\begin{proof}
+Take $A,T,k$ as above and use the real function $A_0=\sum_j\lambda_j N_{x_j} A$. The interpolation identity gives $\widehat A_0(\chi)=\widehat A(\chi)$ on all characters satisfying~\eqref{eq:budget}, including the principal character. By Lemma~\ref{lem:density} and~\eqref{eq:newton}, $\|A_0\|_\infty\le e^{C_1T^3}$. With $\eta=e^{-C_1T^3}$ the density
+\[
+ 1+\eta(A-A_0)\ge\eta A
+\]
+is nonnegative, has mean one and agrees with uniform probability on those Fourier coefficients. Every character modulo $q$ in the statement lifts to one of them, proving uniformity on projection. The inequality of densities gives the required mass.
+\end{proof}
+
+\section{Matching upper bounds from the split classes}
+\begin{proof}[Proof of Theorem~\ref{thm:match}]
+Write $M=\lcm(1,\ldots,4B)$. Theorem~\ref{thm:main} gives one lower bound on $m(B,\xi)$. For another, use $T=\log(4B)$ in Section~\ref{sec:refresh}. Every prime dividing $M$ is $<4B$, so $N_0$ is the identity. Lemma~\ref{lem:density} therefore bounds the density of $A$ by $e^{CT^3}$. Its support has uniform probability at least $e^{-CT^3}$, even with a prescribed sign. These two inequalities give the required lower bound on the mean.
+
+For the converse put
+\[
+ U=\left\lfloor\exp\big(\min\{\log B,c_0(\log\xi)^{1/4}\}\big)\right\rfloor,
+ \qquad L=\log U,\qquad N=L^3
+\]
+with a small fixed $c_0>0$. We use the subfamily in Murakami~\cite[(15), Lemma~4.2]{mur}. For an absolute $0<\delta<1/100$ take
+\[
+ U^{3/4}\le q\le U^{7/8},\quad q\text{ prime},\qquad
+ 1\le u\le U^{\delta/10},\quad u\text{ odd},\qquad
+ U^{\delta/2}\le a,b\le U^\delta,\quad (a,b)=1.
+\]
+Require $R=qu=4abt-1$ for an integer $t\ge1$, and test $n\equiv-ab^{-1}\pmod R$. These are split classes with $s=abt$ and $e=a^2t$, since $4s\equiv1\pmod R$. In particular $R\le U$ and $s\le B$.
+
+\newpage
+Fix the prime-power coordinates outside the selected primes $q$ and denote them by $z$. An eligible test requires $a\equiv-zb\pmod u$ and then one residue of $n\bmod q$. At a given $q$ these residues are distinct. Equality would imply $ab'=a'b$ by the size bounds and then identical pairs by coprimality. The congruence $qu\equiv-1\pmod{4ab}$ determines $u<4ab$. Thus the sum $C(n)$ of the class indicators is conditionally a sum of independent Bernoulli variables, one per $q$. The cited lemma gives absolute $c_1,c_2>0$ with
+\[
+ c_1N\le m(z)=\E_z C\le c_2N
+\]
+uniformly in the exterior $z$. Its estimate on units modulo $\lcm(1,\ldots,U)$ applies unchanged here by projection. Each selected prime enters the tests only through its residue modulo $q$.
+
+For $|v|\le1$, independence gives
+\[
+ \E_z e^{v(C-m)}\le e^{m(e^v-1-v)}\le e^{c_3Nv^2}.
+\]
+Average at $v=\pm\sqrt{k/N}$ and keep the term of degree $2k$ in the hyperbolic cosine. For $1\le k\le N$ this gives
+\[
+ \E_z|C-m|^{2k}\le(2k)!(N/k)^k e^{c_3k}\le(c_4 k N)^k .
+\]
+Take $k=\lfloor\epsilon N\rfloor$ for a small fixed $\epsilon>0$. By the triangle inequality in conditional $L^{2k}$,
+\[
+ \left\|1-\frac{C}{c_2N}\right\|_{2k,z}
+ \le 1-\frac{c_1}{c_2}+\frac{\sqrt{c_4\epsilon}}{c_2}
+ \le 1-\frac{c_1}{2c_2}.
+\]
+Therefore $\Psi=(1-C/(c_2N))^{2k}$ is a nonnegative majorant of $F_B$ with mean $\le e^{-cN}$ for large $U$. Each expanded term has product of moduli $\le U^{2k}\le\xi$ provided $2\epsilon c_0^4\le1$. This proves~\eqref{eq:sharp}, including the sign version since the same majorant suffices.
+\end{proof}
+
+\section{What this limits}\label{sec:limits}
+If $\xi\le X^A$ for fixed $A$, a pointwise nonnegative majorant of $F$ on all reduced residues has CRT mean at least $\exp(-C_A(\log X)^{3/4})$ under~\eqref{eq:budget}, for $X\ge2$. The same lower bound applies to its corrected main term in Corollary~\ref{cor:real}. Thus a sieve using such a main term plus a nonnegative error allowance cannot obtain a smaller bound by changing the majorant alone.
+
+\newpage
+\begin{cor}[Prime average of the majorant]\label{cor:prime}
+There exists an absolute $\delta>0$ for which the following holds for all large $X$. Let $I=(X-h,X]$ with $X^{1-\delta}\le h\le X/2$. Suppose every prime dividing $M$ is at most $X/2$. For any real $\Psi\ge F$ on $G$ with $\cond\chi\le X^\delta$ whenever $\widehat\Psi(\chi)\ne0$,
+\[
+ \frac{\log X}{h}\sum_{p\in I}\Psi(p)\ge\exp(-C(\log X)^{3/4}),
+\]
+where the sum is over primes. Here the cutoff is on the full conductor.
+\end{cor}
+\begin{proof}
+Put $P=X^\delta$, $H=\lfloor X\rfloor-\lfloor X-h\rfloor$. If the exceptional primitive character of conductor at most $P$ in~\cite[Lemmas~4.1 and 4.3]{mv} exists and lifts to $G$, use its lift $\chi_0$, its real zero $\beta$, and
+\[
+ \Delta=\min\{1,(1-\beta)\log P\},\qquad
+ W=1-\chi_0 H^{-1}\sum_{n\in I\cap\Z}n^{\beta-1}.
+\]
+Otherwise put $W=\Delta=1$. Since $n\ge P$, we have $W\ge\Delta/2$. By~\cite[(4.1)]{mv}, $1-\beta\ll1/\log P$ in the exceptional case, so the sign hypothesis holds for large $X$. Corollary~\ref{cor:real} or Theorem~\ref{thm:main} gives
+\[
+ \E_G(W\Psi)\ge\max\big\{\exp(-C(\log X)^{3/4}),\ (\Delta/2)\E_G\Psi\big\}.
+\]
+Each character of $G$ agrees with its inducing primitive character at every prime of $I$. Distinct characters on $G$ give distinct primitive characters. If the exceptional character does not lift to $G$, it has no term in this expansion. Otherwise its contribution and the principal term together give $H\E_G(W\Psi)$. Using $|\widehat\Psi(\chi)|\le\E_G\Psi$ and~\cite[(4.2)]{mv} gives
+\[
+ \left|H^{-1}\sum_{p\in I}\Psi(p)\log p-\E_G(W\Psi)\right|
+ \ll\Delta\left(1+\frac{X}{PH}\right)e^{-c/\delta}\E_G\Psi .
+\]
+Here we use outer parameter $X$, endpoint $\lfloor X\rfloor$, length $H$ and the last assertion of Lemma~4.3 for the factor $\Delta$ when necessary. Choosing $\delta$ small ensures $e^{\sqrt{\log X}}\le P\le X^{c_4}$ for large $X$, with $c_4$ from that lemma. Since $H\ge X/P-1$, the error is at most $(\Delta/4)\E_G\Psi$ for sufficiently small fixed $\delta$. This absorbs at most half the weighted main term even when $\Delta$ is small. The conclusion follows from $H\asymp h$ and $\log p\le\log X$.
+\end{proof}
+
+\newpage
+Corollary~\ref{cor:law} makes the limitation precise even with exact information on separate projections. The measure it constructs lives on a finite group. It need not be the distribution of integers or primes in any interval. A weight required to dominate only at actual primes, or a proof exploiting additional arithmetic relations among these primes, need not satisfy the pointwise hypothesis on $G$.
+
+\sect{An example}
+Take $M=\lcm(840,1,2,\ldots,64)$ and retain both tests through $s=16$. The prime $p=26\,041$ lies in $1\bmod840$. For each $s\le16$, no divisor of $s^2$ satisfies the split congruence and, for each $D\mid s$, no divisor of $4sD+1$ satisfies the product congruence. These finite checks use only the two tests in Section~1. Nevertheless at $s=17$ the product test succeeds with $D=1$, $w=3$ and $v=23$, giving
+\[
+ \frac4{26\,041}=\frac1{6\,511}+\frac1{57\,348\,888}+\frac1{3\,899\,275\,176}.
+\]
+Thus a global majorant can be forced to take value at least one at a prime with a representation. Corollary~\ref{cor:prime} bounds the sum of these weights. It gives no lower bound on the number of counterexamples to the Erd\H{o}s--Straus conjecture.
+
+\sect{Verification}
+Under the finite mass and cost hypotheses, Lean checks the resampling bound, Newton's formula and~\eqref{eq:newton}. The projection preserves the mean against every product of real coordinate functions of total cost at most $k$. The theorem \texttt{Process.small\_marginals} constructs a probability density with these uniform marginals, and \texttt{majorant\_floor} bounds the mean of a nonnegative majorant fixed by the projection. See \texttt{Certificates/Obstruction.lean}. The arithmetic estimates, complex Fourier argument and prime transfer remain paper proofs. This AI-assisted draft makes no priority claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{try} D. Trybushnyi. \emph{The exponent $3/4$ for the exceptional sets of the equations $K/n=1/x+1/y+1/z$.} \href{https://arxiv.org/pdf/2611.14167v2\#page=23}{arXiv:2611.14167v2}, 8 December 2026, \S9.
+\bibitem{mur} T. Murakami. \emph{The sharp factor two in rare Bernoulli product approximation and Erd\H{o}s--Straus witness avoidance.} \href{https://hexagonmath.org/pdf/2612.01937}{Hexagon 2612.01937v1}, draft v0.7.1, 13 December 2026.
+\bibitem{joint} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/joint-depth.pdf}{\emph{Simultaneous delays for two Erd\H{o}s--Straus searches.}} Companion working draft, 14 December 2026.
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6\#page=25}{arXiv:1107.1010v6}, Theorem~7.1.
+\bibitem{mean} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/type-I-mean.pdf}{\emph{The mean number of Type~I solutions of the Erd\H{o}s--Straus equation over primes.}} Companion working draft, 14 December 2026.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan. \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa27/aa27126.pdf\#page=3}{\emph{The exceptional set in Goldbach's problem.}} Acta Arith. \textbf{27} (1975), 353--370, especially pp.~356--357.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,572 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Disjoint Erdős--Straus solutions for almost all primes},
+  pdfauthor={\ArticleAuthor},pdfsubject={Moments, typical counts and conditional estimates for two families of solutions}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Disjoint solutions for almost all primes\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Analytic number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\Zeta}{\zeta(3)}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.105}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Disjoint Erd\H{o}s--Straus solutions\\
+for almost all primes\par}
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} For almost all primes $p$, the equation $4/p=1/x+1/y+1/z$ has $\gg(\log p)^3$ solutions of each of its two types, with every denominator in the collection distinct. For any fixed $J>0$ the exceptional proportion is $O_J((\log X)^{-J})$ in intervals $(X-h,X]$ with $X^{1-\delta}\le h\le X/2$. The lower bound constant can depend on $J$. The estimate also holds among primes at which two prescribed searches have both failed up to a growing cutoff. We compute the leading constants for two explicit families. To control repeated denominators, we count lists of collisions involving distinct primes.
+\end{quotation}
+
+\section{How many solutions can coexist?}
+Throughout, logarithms are natural. For an odd prime $p$ consider the positive integer solutions of
+\begin{equation}\label{eq:es}
+ \frac4p=\frac1x+\frac1y+\frac1z,\qquad x\le y\le z .
+\end{equation}
+A solution has Type~I if one denominator is divisible by $p$, and Type~II if two are. These exhaust the possibilities, by clearing denominators and using $x\le 3p/4$. Call a collection \emph{disjoint} if no denominator occurs twice, including within a triple. Let $D(p)$ be the largest $d$ for which some disjoint collection contains $d$ solutions of each type.
+
+For example, $D(7)\ge1$ follows from the two representations
+\[
+ \frac47=\frac13+\frac16+\frac1{14}
+        =\frac12+\frac1{21}+\frac1{42}.
+\]
+The first uses just one multiple of $7$ and the second uses two. All six denominators differ.
+
+\begin{thm}[Almost all primes]\label{thm:main}
+There is an absolute $\delta>0$ such that for every fixed $J>0$ there is $c_J>0$ with the following property. Uniformly for
+\begin{equation}\label{eq:interval}
+ I=(X-h,X],\qquad X^{1-\delta}\le h\le X/2,\qquad X\longrightarrow\infty,
+\end{equation}
+the proportion of primes $p\in I$ for which $D(p)<c_J(\log X)^3$ is $O_J((\log X)^{-J})$.
+\end{thm}
+
+Elsholtz and Tao~\cite[Theorems 1.1 and 1.8]{et} gave mean bounds for each type and a lower bound $(\log p)^{(\log 3)/2-o(1)}$ for the total count on a set of primes of relative density one. Akaka's indexed abstract~\cite{akaka} reports a cubic lower bound for strict Type~II triples. For each integer $4\le m\le(\log X)^3$ fixed on $(X,2X]$, the count for $m/p$ is $\gg(\log X)^3/m$ outside a set of $O(mX/(\log X)^4)$ primes. Theorem~\ref{thm:main} treats $m=4$ and requires disjointness across both types.
+
+Combining Theorem~\ref{thm:main} with the mean estimates of~\cite{et} gives the exponent $3$ in relative density for each type separately. In particular,
+\[
+ \sum_{2<p\le X}D(p)\asymp X(\log X)^2.
+\]
+We give details in Section~\ref{sec:means}. No assertion for every prime follows.
+
+\newpage
+\section{Dependence on the moment and on earlier failures}
+At each index $s\ge1$ consider the two tests below. All parameters are positive integers.
+\begin{center}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Search & Parameters & Congruence\\
+\midrule
+Product & $D\mid s,\quad w\mid4sD+1$ & $p\equiv-w\pmod{4s}$\\
+Split & $e\mid s^2$ & $p\equiv-4e\pmod{4s-1}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Here $D$ is a divisor parameter, distinct from the function $D(p)$. Let $F_B$ indicate $p\equiv1\pmod{840}$ and failure of both searches at every $s\le B$. Write $V=\log X$. We use either of the following sampling rules, with $\Prob_F$ and $\E_F$ denoting probability and expectation for the chosen rule.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item If $F=1$, choose a prime uniformly in $I$.
+\item If $F=F_B$, choose uniformly among primes in $I$ satisfying $F_B$. Here $B\ge210$ is an integer with $\log B\le\kappa V^{1/4}$.
+\end{itemize}
+
+\begin{thm}[Moment bounds]\label{thm:trade}
+There exist absolute positive constants $\delta,\kappa,\alpha,c_0,c_1,c_2,C$ such that under~\eqref{eq:interval} both samples are nonempty for large $X$. Uniformly for either sample and integers
+\begin{equation}\label{eq:k}
+ 1\le k\le c_0 V^{3/4},\qquad U=X^{\alpha/k},\qquad L=\log U ,
+\end{equation}
+the probability of failing to find a disjoint collection of at least $c_1 L^3$ solutions of each type from indices $U<s\le U^2$ is
+\begin{equation}\label{eq:tail}
+ \ll \left(\frac{C k^4}{V^3}\right)^k+X^{-c_2}.
+\end{equation}
+We may take $C c_0^4<1/2$ and $U>B$ in the conditional case.
+\end{thm}
+
+Taking $k$ fixed with $3k\ge J$ proves Theorem~\ref{thm:main} and its conditional version. The choice of $k$ also gives the following intermediate estimates, with $0<\theta<3/4$ fixed.
+\begin{center}
+\begin{tabular*}{0.97\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Moment parameter & Solutions per type & Exceptional proportion\\
+\midrule
+$k$ fixed & $\gg_k V^3$ & $O_k(V^{-3k})$\\
+$k=\lfloor V^\theta\rfloor$ & $\gg V^{3-3\theta}$ & $O_\theta(\exp(-c_\theta V^\theta\log V))$\\
+$k=\lfloor c_0V^{3/4}\rfloor$ & $\gg V^{3/4}$ & $O(\exp(-cV^{3/4}))$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For shorter index windows near $B$ see~\cite{windows}.
+
+\smallskip\noindent\lead{Method.}
+Each selected large prime supplies at most one hit per family. Fixing the other residue coordinates makes these trials independent. We compute their means, bound centered moments and count collisions involving distinct trials. Each statistic uses products of at most $2k$ congruence indicators. This keeps the conductors small enough for Gallagher's theorem, even after imposing the earlier failures.
+
+\newpage
+\section{Two explicit families}\label{sec:rows}
+Fix $\gamma=1/200$, and put
+\[
+ A=U^{\gamma/2},\qquad H=U^{\gamma/10},\qquad
+ \RR=\{r\text{ prime}: U^{5/4}<r\le U^{3/2}\}.
+\]
+The families below use the rows of~\cite[\S3]{windows} on a common interval of primes $r\in\RR$. Here $p$ may belong to either odd residue class modulo $4$. Let $C_\I(p)$ and $C_\II(p)$ count all successful rows in the two families, respectively. The counts depend on $U$.
+
+\smallskip\noindent\lead{Product rows.}
+Take $a,b\le A$, with $b$ squarefree, and write $g=a^2b$, $s=rab$, $D=a$, $d=rg$. Use all positive factorizations
+\begin{equation}\label{eq:row1}
+ wv=4rg+1,\qquad U^{5\gamma}<w\le U^{6\gamma}.
+\end{equation}
+A success requires $p\equiv-w\pmod{4s}$. For $p>U^{20}$ it supplies the Type~I triple
+\begin{equation}\label{eq:type1}
+ x_1=(p+w)/4,\qquad y_1=x_1 j/d,\qquad z_1=pj,\qquad j=(pv+1)/4 .
+\end{equation}
+Indeed $pv\equiv-wv\equiv-1\pmod4$, $wj=x_1+pd$, $s\mid x_1$ and $d\mid s^2$. Thus $d\mid wx_1j$ and $(d,w)=1$ gives integrality. As $x_1<p$ and $4j\equiv1\pmod p$, only $z_1$ is divisible by $p$. The equation follows from $4x_1-p=w$ and the formula for $wj$.
+
+\smallskip\noindent\lead{Split rows.}
+Take coprime $A<a,b\le A^2$, and odd $u\le H$, with
+\begin{equation}\label{eq:row2}
+ R=ru=4abt-1,\qquad s=abt,\qquad e=a^2t,\qquad f=b^2t .
+\end{equation}
+A success requires $p\equiv-ab^{-1}\pmod R$. This is equivalent to $p\equiv-4e\pmod R$, since $4s\equiv1\pmod R$. The Type~II triple is
+\begin{equation}\label{eq:type2}
+ x_2=(ps+e)/R,\qquad y_2=ps,\qquad z_2=p(pf+s)/R .
+\end{equation}
+The numerators $ps+e$ and $pf+s$ both vanish modulo $R$ since $ef=s^2$. This identity also gives $4/p=1/x_2+1/y_2+1/z_2$ on substitution, and $x_2<p$.
+
+Both families have $U<s\le U^2$ for large $U$. Their congruences are reduced classes, since $(w,4s)=1$ in~\eqref{eq:row1} and $(ab,R)=1$ in~\eqref{eq:row2}.
+
+\begin{thm}[Counts in these families]\label{thm:counts}
+Put $\Lambda=\log(6/5)$ and
+\[
+ b_\I=\frac{3\gamma^3\Lambda}{56\Zeta},\qquad b_\II=\frac{3\gamma^3\Lambda}{560\Zeta}.
+\]
+Uniformly in the range of Theorem~\ref{thm:trade}, for $i=\I,\II$,
+\[
+ \E_F\left|\frac{C_i(p)}{L^3}-b_i\right|^2\ll L^{-2},\qquad \E_F C_i(p)=b_iL^3+O(L^2).
+\]
+With probability $1-O(U^{-c})$ all successful rows together have distinct denominators, for some absolute $c>0$. The constants $b_i$ refer only to the rows specified here.
+\end{thm}
+
+\newpage
+\section{When denominators coincide}
+\begin{lem}\label{lem:sep}
+Let $U$ be sufficiently large and $p>U^{20}$ prime. Take successful product rows with all $w$'s distinct and all $v$'s distinct, and successful split rows with distinct $r$'s. The resulting collection is disjoint.
+\end{lem}
+\begin{proof}
+For products $w,v$ distinguish $x_1,z_1$. The coefficient of $p^2$ in $y_1$ is $v/(16d)$, with $(v,d)=1$. Distinct $v$'s give distinct coefficients separated by at least $1/(16dd')$. Since $d\le U^{3/2+3\gamma/2}<U^2$ and the remaining terms are $O(p)$ by~\eqref{eq:row1}, the $y_1$'s are distinct. For splits $R$ determines $r$ because $u<\min\RR$. This separates $y_2$, and the slopes $s/R$ of $x_2$ and $f/R$ of $z_2/p$ are reduced fractions with distinct denominators. Their spacings are at least $(4U^2)^{-2}$, while the constant terms are at most $U^4$.
+
+For any choices across different rows,
+\[
+ x_1<x_2<p\le y_2<y_1<z_2<z_1 .
+\]
+Indeed $x_1-p/4=w/4$ and $x_2-p/4\ge p/(4R)$. Also $y_2\le pU^2$, $y_1\asymp p^2/w$, $z_2\asymp p^2b/a$ with $1/A\le b/a\le A$, and $z_1\gg p^2 U^{5/4-6\gamma}$. This proves all the comparisons.
+\end{proof}
+
+\section{Independent trials on residue classes}\label{sec:crt}
+Put $M=\lcm(1,\ldots,\lfloor 4U^2\rfloor)$ and $G=(\Z/M\Z)^\times$ with uniform probability. We use $n\in G$ in the tests in place of $p$. By the Chinese remainder theorem (CRT), the prime-power coordinates are independent. Fix the coordinates outside $\RR$, denoting the choice by $z$. A row is compatible if it meets the exterior condition in this table.
+\begin{center}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Family & Exterior condition & Trial at $r$\\
+\midrule
+Product & $w\equiv-z\pmod{4ab}$ & $n\equiv-w\pmod r$\\
+Split & $a\equiv-zb\pmod u$ & $n\equiv-ab^{-1}\pmod r$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Within either family, different compatible rows at a fixed $r$ give distinct residues. In the product case the residue fixes $w<r$ and then $4rg\equiv-1\pmod w$ fixes $g<w$. Its squarefree decomposition determines $a,b$. For splits, equality of residues gives $ab'=a'b$ since $|ab'-a'b|<r$. Primitivity fixes the pair and $ru\equiv-1\pmod{4ab}$ fixes $u<4ab$.
+
+For each family $i$ let $I_{i,r}$ indicate success at $r$. Thus $C_i=\sum_r I_{i,r}$. Conditional on $z$, the indicators at different primes are independent Bernoulli variables with means
+\[
+ \rho_{i,r}(z)=\frac{\#\{\text{compatible rows of family }i\text{ at }r\}}{r-1},
+ \qquad m_i(z)=\sum_{r\in\RR}\rho_{i,r}(z).
+\]
+
+Each $\rho_{i,r}$ is a sum of exterior congruence indicators divided by $r-1$. In particular we can expand $m_i(z)$ using the small moduli in the middle column of the table. This will be important when we transfer centered moments to primes.
+
+\newpage
+\section{The cost of averaging over progressions}\label{sec:bv}
+We compute the two conditional means uniformly in $z$. In the split case this recovers the constant from Murakami~\cite[Theorem 9.1]{mur}, on the rectangle with logarithmic ranges
+\[
+ [5/8,3/4]\times[\gamma/4,\gamma/2]^2\times[0,\gamma/20]
+\]
+at modulus scale $U^2$. We include the details both to quantify the error and to treat the different multiplicities in the product case.
+
+\begin{lem}\label{lem:bv}
+For $m\le U^{6\gamma}$ put
+\[
+ E_m=\max_{(c,m)=1}\left|
+ \sum_{\substack{r\in\RR\\r\equiv c\ (m)}}\frac1{r-1}
+ -\frac{\Lambda}{\varphi(m)}\right| .
+\]
+Then $\sum_m E_m\ll_J L^{-J}$ for each fixed $J>0$, and $E_m\ll L/m$.
+\end{lem}
+\begin{proof}
+The maximal Bombieri--Vinogradov theorem~\cite[p.~3]{bv} bounds the sum over $m$ of the largest reduced-class errors for the von Mangoldt sum up to $x$ by $O_K(xL^{-K})$ for any fixed $K$, throughout $U^{5/4}\le x\le U^{3/2}$. Indeed $U^{6\gamma}$ lies below $\sqrt x$ by a fixed power. Prime powers of exponent at least two cost $O(U^{6\gamma}\sqrt x\log^2 x)$ in total. Partial summation against $1/((x-1)\log x)$ and integration of the summed errors give the first claim by choosing $K>J+2$. Replacing $x-1$ by $x$ in the main integral costs $O(U^{-5/4})$ per modulus, and the resulting integral is $\Lambda$. Summing over all integers in the class and using $m/\varphi(m)\ll\log(2m)$ gives the second claim.
+\end{proof}
+
+\noindent\lead{Repeated moduli.}
+If $d_m$ counts the parameter choices using a given modulus $m$ for the prime $r$, it suffices to show
+\begin{equation}\label{eq:repeat}
+ \sum_m d_m^2/m\ll L^{O(1)}.
+\end{equation}
+Indeed $\sum_m d_m E_m\le(\sum_m E_m)^{1/2}(\sum_m d_m^2 E_m)^{1/2}=o(1)$. We repeatedly use $\sum_{n\le Z}\tau(n)^j/n\ll_j(\log(2Z))^{O_j(1)}$ for fixed $j$, by Euler products and Mertens' estimate. Here $\tau$ counts positive divisors.
+
+For products $m=w$ and $d_w$ counts choices of $a,b$ with $w\equiv-z\pmod{4ab}$. Each imposes the reduced class $4gr\equiv-1\pmod w$. Two choices put $w$ in one class modulo $4[ab,a'b']$, where brackets denote least common multiple. This modulus is at most $4U^{2\gamma}$. The harmonic sum of $w$ in that class is $O(L/[ab,a'b'])$ by summing the progression. Thus
+\[
+ \sum_w \frac{d_w^2}{w}\ll
+ L\sum_{a,b,a',b'\le A}\frac1{[ab,a'b']}
+ \le L\sum_{n\le U^{2\gamma}}\frac{\tau(n)^4}{n}.
+\]
+The last inequality groups terms by their least common multiple.
+
+\newpage
+\noindent For splits the modulus is $m=4ab\le U^{6\gamma}$. Each compatible $u$ gives the reduced class $ru\equiv-1\pmod m$, since $(a,b)=1$ and $a\equiv-zb\pmod u$ imply $(ab,u)=1$. Let $J(a,b)$ count the compatible $u$ for a primitive pair, and set it to zero otherwise. Four simultaneous congruences put $a$ in one class modulo $n=[u_1,u_2,u_3,u_4]\le H^4<A$ for fixed $b$. Summing $1/a$ costs $O(L/n)$, hence
+\[
+ \sum_{a,b}\frac{J(a,b)^4}{ab}\ll L^2\sum_{n\le H^4}\frac{\tau(n)^4}{n}.
+\]
+There are at most $\tau(m)$ pairs per modulus. Cauchy--Schwarz twice gives
+\[
+ \sum_m\frac{d_m^2}{m}
+ \le\sum_{a,b}\frac{\tau(4ab)J(a,b)^2}{4ab}
+ \ll\left(\sum_{a,b}\frac{\tau(4ab)^2}{ab}\right)^{1/2}
+     \left(\sum_{a,b}\frac{J(a,b)^4}{ab}\right)^{1/2}.
+\]
+This proves~\eqref{eq:repeat}, since $\tau(4ab)\le3\tau(a)\tau(b)$.
+
+\section{The product constant}\label{sec:product}
+Write $\mu$ for the M\"obius function. By Lemma~\ref{lem:bv} and~\eqref{eq:repeat},
+\begin{equation}\label{eq:prodmean}
+ m_\I(z)=
+ \Lambda\sum_{a,b\le A}\mu(b)^2
+ \sum_{\substack{U^{5\gamma}<w\le U^{6\gamma}\\ w\equiv-z\ (4ab)}}
+ \frac1{\varphi(w)}+o(1).
+\end{equation}
+For $Q=4ab$ the inner sum is
+\begin{equation}\label{eq:phimean}
+ \frac{\gamma L}Q\prod_{\ell\nmid Q}\left(1+\frac1{\ell(\ell-1)}\right)
+ +O(LU^{-5\gamma}),
+\end{equation}
+where $\ell$ always denotes a prime. Indeed expand $w/\varphi(w)=\sum_{d\mid w}\mu(d)^2/\varphi(d)$. Only $(d,Q)=1$ occurs, and $w$ then runs through one class modulo $Qd$. Its harmonic sum is $\gamma L/(Qd)+O(U^{-5\gamma})$ by partial summation. The errors sum as claimed since $\sum_{d\le Z}1/\varphi(d)\ll\log(2Z)$ by the same expansion and $\sum_d1/(d\varphi(d))<\infty$. Extending the main term to infinity is harmless by partial summation. The total error in~\eqref{eq:prodmean} is $o(1)$.
+
+\smallskip\noindent\lead{A harmonic averaging rule.}
+For a function $f(a,b)=\sum_{d\mid a,e\mid b}c(d,e)$ with $\sum_{d,e}|c(d,e)|/(de)^{1-\sigma}<\infty$ for some $\sigma>0$, we have
+\begin{equation}\label{eq:harmonic}
+ \sum_{a,b\le A}\frac{f(a,b)}{ab}
+ =(\log A)^2\sum_{d,e}\frac{c(d,e)}{de}+O_f(\log A).
+\end{equation}
+To see this, sum $1/a$ over multiples of $d$ using $(\log A+O(1+\log d))/d$, also valid for $d>A$. Absolute convergence with the indicated power saving absorbs the logarithms. The one-variable version has error $O_f(1)$.
+
+\newpage
+\noindent Apply~\eqref{eq:harmonic} to $f(a,b)=\mu(b)^2\prod_{\ell\nmid4ab}T_\ell$, where $T_\ell=1+1/(\ell(\ell-1))$. The coefficient condition holds with $\sigma=1/3$. Indeed, after removing $\prod_{\ell>2}T_\ell$, the odd local factor is $1$ when neither argument is divisible by $\ell$, is $T_\ell^{-1}$ when $\ell\mid ab$ and $\ell^2\nmid b$, and is zero when $\ell^2\mid b$. Taking successive differences in both valuations gives coefficients supported on exponents at most $1,2$ respectively, bounded absolutely, and $O(\ell^{-2})$ at total degree one. This gives a convergent absolute product at exponent $2/3$.
+
+The local mean at $2$ is $3/4$ from squarefreeness of $b$. For odd $\ell$, summing over the two valuations with weights $(1-1/\ell)^2\ell^{-i-j}$ and restoring $T_\ell$ gives
+\[
+ (1-1/\ell)^2\left(T_\ell+\frac{2}{\ell-1}\right)=1-\ell^{-3}.
+\]
+For example, the sum inside the parentheses gives weight $T_\ell$ to $(i,j)=(0,0)$. The other terms with $i\ge0$ and $j=0,1$ contribute
+\[
+ \sum_{\substack{i\ge0,\ j=0,1\\ i+j>0}}\ell^{-i-j}
+ =\frac{1+\ell^{-1}}{1-\ell^{-1}}-1=\frac2{\ell-1}.
+\]
+Consequently the full product is $(3/4)\prod_{\ell>2}(1-\ell^{-3})=6/(7\Zeta)$. Using $\log A=\gamma L/2$ in~\eqref{eq:prodmean}--\eqref{eq:phimean} proves, uniformly in $z$,
+\begin{equation}\label{eq:mi}
+ m_\I(z)=\Lambda\frac{\gamma L}{4}(\log A)^2\frac6{7\Zeta}+O(L^2)
+ = b_\I L^3+O(L^2).
+\end{equation}
+
+\section{The split constant}\label{sec:split}
+For the split mean the same prime estimate gives
+\[
+ m_\II(z)=\Lambda\sum_{\substack{u\le H\\u\ \mathrm{odd}}}
+ \sum_{\substack{A<a,b\le A^2\\ (a,b)=1,\ a\equiv-zb\ (u)}}
+ \frac1{\varphi(4ab)}+o(1).
+\]
+We follow the harmonic calculation of~\cite[\S9]{mur}. Impose $(ab,u)=1$ explicitly and write
+\[
+ h(a,b)=\ind_{(a,b)=1}\frac{2ab}{\varphi(4ab)}
+       =\sum_{d\mid a,\ e\mid b}c(d,e).
+\]
+Here $c$ denotes new multiplicative coefficients. For $t_2=1$ and $t_\ell=\ell/(\ell-1)$ at odd primes, the only possible nonconstant local coefficients are
+\[
+ c(\ell,1)=c(1,\ell)=t_\ell-1,\qquad c(\ell,\ell)=1-2t_\ell .
+\]
+It follows that $\sum_{d,e}|c(d,e)|/(de)^{2/3}<\infty$.
+
+Truncate at $d,e\le U^{\gamma/3}=Q_0$. Even dropping the congruence, the total tail over all $u$ is $O(H L^2 Q_0^{-1/3})=o(1)$. For retained $d,e$ we require $(de,u)=1$. There are $\varphi(u)$ pairs of unit residues modulo $u$ satisfying the congruence. For each pair, the $a$-sum of $1/a$ with $d\mid a$ in the corresponding class is $\log A/(du)+O(1/A)$. The same formula holds for $b$ with $e$.
+
+\newpage
+\noindent The relative errors in these two formulas are $O(Q_0 H/A)=O(U^{-\gamma/15})$. They may be summed using absolute convergence and $\sum_{u\le H}\varphi(u)/u^2\ll L$. Extending the coefficient sums back to infinity costs $o(1)$ by the same tail bound. Summing $c(d,e)/(de)$ over $(de,u)=1$ gives a factor $3/4$ at $2$ and $1+\ell^{-2}$ at each odd prime outside $u$. Therefore
+\[
+ m_\II(z)=\Lambda\frac{3(\log A)^2}{8}
+ \sum_{\substack{u\le H\\u\ \mathrm{odd}}}
+ \frac{\varphi(u)}{u^2}\prod_{\ell\nmid2u}(1+\ell^{-2})+o(1).
+\]
+By the one-variable form of~\eqref{eq:harmonic} the sum equals
+\[
+ \frac{\log H}{2}\prod_{\ell>2}
+ (1-1/\ell)(1+\ell^{-2}+1/\ell)+O(1)
+ =\frac{4\log H}{7\Zeta}+O(1).
+\]
+Indeed the odd local weight changes from $1+\ell^{-2}$ to $1-1/\ell$ when $\ell\mid u$, so its first difference is $O(1/\ell)$ and all higher differences vanish. We obtain
+\begin{equation}\label{eq:mii}
+ m_\II(z)=b_\II L^3+O(L^2)
+\end{equation}
+uniformly in $z$.
+
+\section{Moments and collisions}\label{sec:moments}
+Write $\E_z$ for the CRT expectation with exterior coordinates fixed. For $i=\I,\II$ define the centered count $Z_i=C_i-m_i(z)$ and set $N=L^3$. By~\eqref{eq:mi} and~\eqref{eq:mii}, both means are comparable to $N$.
+\begin{lem}\label{lem:moment}
+Uniformly in $z$ and integers $1\le j\le N$,
+\begin{equation}\label{eq:moment}
+ \E_z Z_i^{2j}\le (CjN)^j
+\end{equation}
+with an absolute constant $C$.
+\end{lem}
+\begin{proof}
+Independence gives for $|t|\le1$
+\[
+ \E_z e^{tZ_i}
+ \le\exp\{m_i(z)(e^t-1-t)\}\le e^{C N t^2}.
+\]
+Take $t=\sqrt{j/N}$. In the power series for $\cosh(tZ_i)$ all terms are nonnegative. Averaging the exponential bounds at $t$ and $-t$ gives
+\[
+ \E_z Z_i^{2j}\le(2j)!\,t^{-2j}\E_z\cosh(tZ_i)
+ \le(2j)!\,(N/j)^j e^{Cj}\le(C'jN)^j .\qedhere
+\]
+\end{proof}
+
+For successful product rows form a bipartite graph with left vertices $w$ and right vertices $v$. An edge represents one successful row. By Lemma~\ref{lem:sep}, a matching in this graph and all successful split rows give a disjoint collection. We next bound the loss in passing to a matching.
+
+\newpage
+\noindent\lead{Counting disjoint pairs of collisions.}
+Two different product rows collide when they share a left or right endpoint. For a product row $e$ write $I_e(n)$ for its hit indicator. Let $\mathcal P_j$ consist of ordered lists of $j$ colliding pairs of rows, with all $2j$ associated primes $r$ distinct. Put
+\[
+ Q_j(n)=\sum_{((e_1,e'_1),\ldots,(e_j,e'_j))\in\mathcal P_j}
+             \prod_{t=1}^j I_{e_t}(n) I_{e'_t}(n).
+\]
+In particular $Q_1$ detects any collision, since no two product rows can succeed at the same prime. The pairs in a list are allowed to share endpoint values with one another.
+\begin{lem}\label{lem:collision}
+For some absolute $\sigma>0$, uniformly in $z$ and $j\ge1$,
+\begin{equation}\label{eq:collide}
+ \E_z Q_j\le U^{-\sigma j}.
+\end{equation}
+If $Q_j(n)=0$ then at most $2(j-1)$ successful product rows need to be deleted to leave a matching.
+\end{lem}
+\begin{proof}
+Give each compatible product row weight $1/(r-1)$. For an endpoint $v$ or $w$ of value $l$ let $d_l$ denote the incident weight, regarding the two sides separately. At fixed $a,b$ the condition $4rg\equiv-1\pmod l$ selects at most one progression for $r$. The other endpoint is determined by $r$. Summing over integers in that progression gives
+\[
+ d_l\ll A^2(L/l+U^{-5/4})\ll U^{-3\gamma},
+\]
+since $w>U^{5\gamma}$ and $v>4U^{5/4-6\gamma}$. For example on a dyadic interval $(R,2R]$ one bounds the number of terms by $R/l+1$. Consequently
+\[
+ \sum_l d_l^2\le 2m_\I(z)\max_l d_l\ll L^3 U^{-3\gamma}.
+\]
+The joint probability for a list counted by $Q_j$ is exactly the product of its row weights by independence. After forming those products, allow all repetitions to bound their sum by $(\sum_l d_l^2)^j$. This gives~\eqref{eq:collide}, for instance with $\sigma=2\gamma$ for large $U$.
+
+Finally remove two colliding successful rows at a time until no collision remains. Every removed row has a different prime, so $j$ such steps would give $Q_j\ge1$.
+\end{proof}
+
+\smallskip\noindent\lead{Conductor bound.}
+For a function on $G$ use the coefficients $\widehat f(\chi)=\E_G f\bar\chi$. A function of one residue modulo $m\mid M$ has Fourier support on characters whose primitive conductors divide $m$, by averaging over the kernel of reduction. A product of such functions factors through the least common multiple of their moduli.
+
+Each row indicator uses a modulus at most $4U^2$. The corresponding conditional mean term uses just the exterior test in Section~\ref{sec:crt}, divided by $r-1$. Therefore both $Z_i^{2j}$ and $Q_j$ are sums of products of at most $2j$ such functions, and their Fourier support satisfies
+\begin{equation}\label{eq:support}
+ \cond(\chi)\le (4U^2)^{2j}.
+\end{equation}
+
+\newpage
+\section{Comparison with primes}\label{sec:primes}
+We need an upper bound for a nonnegative statistic relative to the mass of the chosen sample. The case $F_B$ requires care because its probability can be exponentially small in $(\log B)^3$.
+
+\smallskip\noindent\lead{Prime sums.}
+Let $P=X^\delta$ with $\delta>0$ small, and normalize by $H_I=\lfloor X\rfloor-\lfloor X-h\rfloor$. Set
+\[
+ \nu(f)=H_I^{-1}\sum_{p\in I} f(p)\log p
+\]
+where $p$ runs over primes. We use Gallagher's theorem~\cite{gallagher} in the form of Montgomery and Vaughan~\cite[Lemmas 4.1 and 4.3]{mv}. If the exceptional primitive character of conductor at most $P$ exists and lifts to $G$, denote its lift by $\chi_*$ and its exceptional real zero by $\beta$. Define
+\begin{equation}\label{eq:W}
+ W=1-\frac{J}{H_I}\chi_*,
+ \quad J=\sum_{n\in I\cap\Z}n^{\beta-1},
+ \quad \Delta=\min(1,(1-\beta)\log P).
+\end{equation}
+Otherwise put $W=\Delta=1$. In both cases $\Delta/2\le W\le2$, since $n\ge X/2\ge P$ in~\eqref{eq:W} and $1-e^{-t}\ge\tfrac12\min(t,1)$ for $t\ge0$.
+
+For $4U^2<X/2$ and every $f$ supported in conductor at most $P$,
+\begin{equation}\label{eq:mv}
+ |\nu(f)-\E_G Wf|\le \tfrac1{16}\Delta\,\E_G|f|.
+\end{equation}
+Indeed the principal main term in the unnormalized prime sum is $H_I$, and the exceptional term, if it occurs, is $-J$. Since $\chi_*$ is real, combining the two terms gives
+\[
+ H_I\widehat f(1)-J\widehat f(\chi_*)=H_I\E_G(Wf),
+\]
+where the second term on the left is omitted if the exceptional character is absent from the group. Distinct characters of $G$ correspond to distinct inducing primitive characters, with identical values to their inducing characters at every prime in $I$. By~\cite[(4.2)]{mv}, with outer parameter $X$, endpoint $\lfloor X\rfloor$ and length $H_I$, the sum of the absolute errors over these primitive characters, divided by $H_I$, is
+\[
+ \ll\Delta\left(1+\frac{X}{P H_I}\right)\exp\left(-c\frac{\log X}{\log P}\right).
+\]
+We use the last assertion of their Lemma~4.3 for the factor $(1-\beta)\log P$ when needed. Otherwise the ordinary bound suffices. Since $H_I\ge X/P-1$, choose $\delta$ small enough that this is at most $\Delta/16$. The required range $\exp(\sqrt{\log X})\le P\le X^{c_4}$ then holds for large $X$, with $c_4$ as in that lemma. Now use $|\widehat f(\chi)|\le\E_G|f|$ in the Fourier expansion. This proves~\eqref{eq:mv}.
+
+\smallskip\noindent\lead{Choice of parameters.}
+Fix $0<\alpha<\min(\delta/10,1/21)$. For $j\le k$ in~\eqref{eq:k} we have $2j\log(4U^2)\le4\alpha V+O(k)\le\frac12\log P$ for large $X$. Thus~\eqref{eq:support} leaves a factor $P^{1/2}$ for the earlier failures, and $p>U^{20}$ in $I$. We choose $\kappa$ small below and then $c_0$ small enough that $B<U$. In particular $4B<\min\RR$.
+
+\newpage
+\noindent\lead{Two inputs for earlier failures.}
+For $F=F_B$ let $G_B$ be the unit group modulo $\lcm(1,\ldots,4B)$. We lift functions on $G_B$ to $G$. On $p\equiv1\pmod{840}$ the product congruence forces $w\equiv3\pmod4$, so these exclusions agree with those of~\cite{joint}. Write $m_F=\E_G(WF)$. We claim there is an absolute $K$ with
+\begin{equation}\label{eq:lower}
+ m_F\ge e^{-K(\log B)^3}.
+\end{equation}
+If $W=1$, or if $\chi_*$ fails to factor through $G_B$, then $m_F=\E_G F$ by averaging over the kernel of reduction. Use the uniform lower bound of~\cite[Proposition 6]{joint} with cutoff $4B$. Otherwise the same proposition bounds the mass of $F_B$ on either sign of the character from below by the right side of~\eqref{eq:lower}, provided its conductor has a prime divisor larger than an absolute threshold. This holds for large $X$. A primitive real conductor has squarefree odd part and two-part at most $8$. Only finitely many have bounded prime support, and their nonprincipal $L$-functions are nonzero at $1$, whereas $1-\beta\ll1/\log P$. On the negative sign $W\ge1$, proving~\eqref{eq:lower}.
+
+By~\cite[Lemma 8]{joint}, based on Murakami~\cite[Lemmas A.1--A.2 and 8.1]{mur}, for $\xi=e^{-(K+1)(\log B)^3}$ there are real functions on $G_B$ satisfying
+\[
+ P^-\le F\le P^+,\qquad \E_G(P^+-P^-)\le\xi,\qquad
+ \log\cond(\chi)\ll\log(4B)\big(\log(4B)+\log(1/\xi)\big)
+\]
+on their Fourier support. This approximation applies since both tests are unions of residue classes and $F_B$ excludes the other classes modulo $840$. Take $\kappa$ so small that the conductor bound is at most $P^{1/2}$ after exponentiation. We have $\xi\le m_F/100$ by $B\ge210$. For $F=1$ simply use $P^-=P^+=1$, $\xi=0$ and $m_F=1$.
+
+In either case $\E_G|P^\pm|\le\E_G F+\xi$. Applying~\eqref{eq:mv} and using $\Delta\,\E_G F\le2m_F$ and $W\le2$ gives
+\begin{equation}\label{eq:sample}
+ |\nu(F)-m_F|\le 3\xi+m_F/8 .
+\end{equation}
+In particular both samples are nonempty.
+
+\begin{lem}[Transfer of a nonnegative statistic]\label{lem:transfer}
+If $S\ge0$ on $G$ is supported on conductors at most $P^{1/2}$, then for either sampling rule
+\begin{equation}\label{eq:transfer}
+ \E_F S(p)\ll \sup_z \E_z S.
+\end{equation}
+\end{lem}
+\begin{proof}
+The product $P^+S$ is nonnegative and supported in conductor at most $P$. Thus
+\[
+ \nu(FS)\le\nu(P^+S)\le\tfrac98\E_G(WP^+S)
+\]
+by~\eqref{eq:mv} and $W\ge\Delta/2$. The function $P^+$ depends only on the exterior. If $W$ also depends only on the exterior, the last expectation is at most
+\[
+ \E_G(WP^+)\sup_z\E_z S\le (m_F+2\xi)\sup_z\E_z S.
+\]
+Otherwise $\chi_*$ is nontrivial at some $r\in\RR$, and its average there is zero. Hence $m_F=\E_G F$. Using $W\le2$ now bounds the expectation by $2(m_F+\xi)\sup_z\E_z S$. Finally divide by~\eqref{eq:sample}. Since $\log p\asymp\log X$ on $I$, this bounds the unweighted expectation as well.
+\end{proof}
+
+\newpage
+\section{Proof of the probability estimates}
+Applying Lemma~\ref{lem:transfer} to~\eqref{eq:moment} and~\eqref{eq:collide}, we obtain for $i=\I,\II$ and $1\le j\le\min(k,N)$
+\begin{equation}\label{eq:transferred}
+ \E_F |C_i(p)-m_i(z(p))|^{2j}\ll(CjN)^j,\qquad
+ \E_F Q_j(p)\ll U^{-\sigma j}.
+\end{equation}
+Here $z(p)$ is the exterior coordinate of the residue of $p$, and $N=L^3$. All implied constants outside the powers are absolute.
+
+\begin{proof}[Proof of Theorem~\ref{thm:trade}]
+By~\eqref{eq:mi} and~\eqref{eq:mii} fix $0<b<1$ so that both means are at least $4bN$ for all large $U$. We have
+\[
+ \frac{k}{N}=\frac{k^4}{\alpha^3 V^3}\le\frac{c_0^4}{\alpha^3}.
+\]
+Choose $c_0$ so small that $2k\le bN$. The bound $L\ge(\alpha/c_0)V^{1/4}$ ensures that all estimates for large $U$ hold uniformly. By Markov's inequality in~\eqref{eq:transferred} with $j=k$, the probability that either count falls below $2bN$ is
+\[
+ \ll \left(\frac{C'k}{N}\right)^k
+ =\left(\frac{C' k^4}{\alpha^3 V^3}\right)^k .
+\]
+The probability that $Q_k\ge1$ is $O(U^{-\sigma k})=O(X^{-\sigma\alpha})$. Outside these exceptions Lemma~\ref{lem:collision} leaves at least $bN$ product hits in a matching. All split hits have distinct selected primes. Lemma~\ref{lem:sep} gives disjointness across the entire collection. Decreasing $c_0$ once more gives the last condition on $C c_0^4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counts}]
+Keep the same $U$ but use $j=1$ in~\eqref{eq:transferred}. The two uniform mean formulas give
+\[
+ \E_F |C_i(p)-b_i L^3|^2\ll L^3+L^4.
+\]
+Divide by $L^6$ and apply Cauchy--Schwarz for the mean. The probability of even one product collision is $O(U^{-\sigma})$ by the bound on $Q_1$. The separation lemma now applies to all the successful rows.
+\end{proof}
+
+\smallskip\noindent\lead{Disjoint collections within the two families.}
+Let $D_U(p)$ be the largest number of solutions of each type in a disjoint collection obtained exclusively from~\eqref{eq:row1} and~\eqref{eq:row2}. On the event of no collision we have $D_U=\min(C_\I,C_\II)$. Thus, in both samples,
+\[
+ \E_F\left|\frac{D_U(p)}{L^3}-b_\II\right|^2\ll L^{-2},
+ \qquad \E_F D_U(p)=b_\II L^3+O(L^2).
+\]
+Indeed on that event the deviation of the minimum from $\min(b_\I,b_\II)=b_\II$ is bounded by the larger of the two normalized deviations in Theorem~\ref{thm:counts}. Even on its complement, $0\le D_U\le C_\II$ bounds the absolute deviation by $b_\II+|C_\II/L^3-b_\II|$. The probability of the complement is $O(U^{-\sigma})$. This proves the first estimate, and Cauchy--Schwarz gives the second.
+
+\newpage
+\section{Mean values and the typical exponent}\label{sec:means}
+Here we return to all primes up to $X$. Let $f_i(p)$ count all solutions of type $i$ in~\eqref{eq:es}, including possible equal denominators. Put $f=f_\I+f_\II$. Sorting the triples only changes the counting conventions of Elsholtz and Tao by bounded factors.
+
+\begin{cor}\label{cor:exp}
+For $g=D,\ f_\I,\ f_\II$ or $f$, and for every $\eps>0$, the proportion of odd primes $p\le X$ for which
+\begin{equation}\label{eq:exponent}
+ (\log p)^{3-\eps}\le g(p)\le(\log p)^{3+\eps}
+\end{equation}
+tends to one. Moreover
+\[
+ \sum_{2<p\le X}D(p)\asymp X(\log X)^2 .
+\]
+\end{cor}
+\begin{proof}
+Apply Theorem~\ref{thm:main} with $J=1$ to the dyadic intervals ending at $X,X/2,\ldots$ down to $\sqrt X$. The exceptional proportions are uniformly $O(1/\log X)$, and the remaining primes below $\sqrt X$ have relative density zero by the prime number theorem. Hence $D(p)\gg(\log p)^3$ on a set of relative density one. This gives all lower bounds since $D(p)\le\min(f_\I(p),f_\II(p))$. The top dyadic interval already gives the asserted lower bound for the sum.
+
+Elsholtz and Tao~\cite[Theorem 1.1]{et} bound the sum of $f_\II(p)$ by $O(X(\log X)^2)$, which also suffices for $D(p)$. Their bound for $f_\I(p)$ has an extra factor $\log\log X$. For $\sqrt X<p\le X$ the upper tail in~\eqref{eq:exponent} thus has relative size $O_\eps((\log\log X)/(\log X)^\eps)$ by Markov's inequality and the prime number theorem.
+\end{proof}
+
+If one uses the Type~I upper bound of the companion draft~\cite[Theorem~1]{mean}, the same argument gives an upper tail of $O_\eps((\log X)^{-\eps})$. The proof above is independent of that estimate.
+
+The constants in Theorem~\ref{thm:counts} concern the specified families. Lean checks row uniqueness and, under size and injectivity hypotheses, the denominator count \texttt{count\_disjoint}. See \texttt{Certificates/Windows.lean}. The probability and prime estimates remain paper proofs. This AI-assisted draft makes no priority claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{akaka} B. Akaka. \emph{Uniform cubic lower bounds for strict three-unit-fraction representations at primes.} v0.8, 22 September 2026. \href{https://aixiv.online/abs/2609.03153}{aiXiv:2609.03153, indexed abstract}. \href{https://doi.org/10.5281/zenodo.22905042}{doi:10.5281/zenodo.22905042}.
+\bibitem{windows} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/short-windows.pdf}{\emph{Disjoint Erd\H{o}s--Straus solutions just beyond a failed search.}} Companion working draft, 14 December 2026.
+\bibitem{mur} T. Murakami. \emph{The sharp factor two in rare Bernoulli product approximation and Erd\H{o}s--Straus witness avoidance.} \href{https://hexagonmath.org/pdf/2612.01937}{Hexagon 2612.01937v1}, draft v0.7.1, 13 December 2026.
+\bibitem{bv} R. C. Vaughan. \href{https://personal.science.psu.edu/rcv4/Bombieri.pdf\#page=3}{\emph{The Bombieri--Vinogradov theorem.}} Expository notes, \S1.
+\bibitem{gallagher} P. X. Gallagher. \href{https://doi.org/10.1007/BF01403187}{\emph{A large sieve density estimate near $\sigma=1$.}} Invent. Math. \textbf{11} (1970), 329--339.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan. \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa27/aa27126.pdf\#page=3}{\emph{The exceptional set in Goldbach's problem.}} Acta Arith. \textbf{27} (1975), 353--370, especially pp.~356--357.
+\bibitem{joint} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/joint-depth.pdf}{\emph{Simultaneous delays for two Erd\H{o}s--Straus searches.}} Companion working draft, 14 December 2026.
+\bibitem{mean} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/type-I-mean.pdf}{\emph{The mean number of Type~I solutions of the Erd\H{o}s--Straus equation over primes.}} Companion working draft, 14 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

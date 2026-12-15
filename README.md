@@ -22,6 +22,14 @@ We can also prescribe a long delay. For every T with 4T−1 prime and greater th
 
 For a prime p ≡ 1 modulo 4, consider the increasing solutions where exactly one denominator is divisible by p. A [separate Lean proof](ErdosStraus/ProductTriple.lean) gives each such solution a unique positive integer d. It also recovers the solution uniquely from an admissible d. This makes it possible to count such solutions without double counting different choices of the first denominator.
 
+## How many solutions, and what can the sieve prove?
+
+[Guide to the five drafts and Lean checks](research/prime-counts.md) · [Build and replay](article/README.md#rebuild)
+
+Our [prime-counting draft](output/pdf/typical-primes.pdf) gives at least a constant times (log p)³ solutions of each type with every denominator distinct, for almost all primes. The [short-window argument](output/pdf/short-windows.pdf) treats primes where both searches have already missed through a growing cutoff. A [separate proposed proof](output/pdf/type-I-mean.pdf) removes the extra log log X in the Type I mean bound of [Elsholtz and Tao](https://arxiv.org/pdf/1107.1010v6#page=5). For composite inputs, [seven allocations of prime factors](output/pdf/allocations.pdf) give an elementary lower bound of order X (log X)⁹ for the total count through X.
+
+The [sieve obstruction](output/pdf/obstruction.pdf) explains why certain estimates on small moduli cannot rule out a single exceptional prime. [Lean checks the finite construction](ErdosStraus/Obstruction.lean) of a distribution with exactly uniform small projections and a guaranteed mass on a specified event. The application to the full congruence family and the growing-parameter estimates above are paper arguments awaiting further review.
+
 ## Counting all sorted solutions
 
 [Interval sieve (PDF)](output/pdf/interval-sieve.pdf) · [Example and commands](research/interval.md) · [Lean proof](ErdosStraus/Interval.lean) · [C++17 implementation](interval_sieve.cpp)

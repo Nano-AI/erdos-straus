@@ -1,4 +1,6 @@
-# Delayed Type II solutions and disjoint pairs in the Erdős–Straus equation
+# Erdős–Straus papers and verification guide
+
+## Delayed Type II solutions and disjoint pairs
 
 [Six-page PDF](../output/pdf/paired-primes.pdf) · [LaTeX source](paired-primes.tex) · [Lean theorem](../ErdosStraus/PairedTheorem.lean)
 
@@ -26,6 +28,18 @@ The second part compares different first denominators. [A descent](../ErdosStrau
 
 [JointDepth.lean](../Certificates/JointDepth.lean) checks the arithmetic, both prescribed first indices, the density with fixed parameters and four numerical examples. [JointAnalytic.lean](../Certificates/JointAnalytic.lean) checks the abstract finite sieve and character-sum transfer with explicit hypotheses. Estimating the inputs and deducing the bounds with growing cutoff are paper arguments.
 
+## Counts over primes and integers
+
+[Guide to the claims and their limitations](../research/prime-counts.md). These are working drafts. The Lean certificates cover the specified finite steps. The analytic bounds are paper arguments.
+
+| Paper | Source | Finite checks |
+| --- | --- | --- |
+| [Short windows after two searches miss](../output/pdf/short-windows.pdf) | [LaTeX](short-windows.tex) | [Rigidity and fresh coordinates](../Certificates/Windows.lean) |
+| [Disjoint solutions for almost all primes](../output/pdf/typical-primes.pdf) | [LaTeX](typical-primes.tex) | [Disjointness and exact count](../Certificates/Windows.lean) |
+| [Type I mean over primes](../output/pdf/type-I-mean.pdf) | [LaTeX](type-I-mean.tex) | [Parametrization, integral matrices and finite fields](../Certificates/PrimeMean.lean) |
+| [Limits of global congruence weights](../output/pdf/obstruction.pdf) | [LaTeX](obstruction.tex) | [Finite resampling, extrapolation and uniform marginals](../Certificates/Obstruction.lean) |
+| [Seven allocations of prime factors](../output/pdf/allocations.pdf) | [LaTeX](allocations.tex) | [Construction, order and unique recovery](../Certificates/Composite.lean) |
+
 ## Rebuild
 
 Run these commands from the repository root with the pinned Lean and Mathlib 4.36.0 toolchain, Python 3.9 or later, and a full TeX Live distribution. The PDFs were compiled with pdfLaTeX and latexmk on TeX Live 2026. On a fresh checkout, `lake exe cache get` fetches Mathlib's precompiled dependencies.
@@ -39,19 +53,23 @@ lake env lean Certificates/Products.lean
 lake env lean Certificates/Interval.lean
 lake env lean Certificates/JointDepth.lean
 lake env lean Certificates/JointAnalytic.lean
-python3 -B -m unittest -v test_article test_cycles test_products test_interval test_joint
+lake env lean Certificates/Windows.lean
+lake env lean Certificates/PrimeMean.lean
+lake env lean Certificates/Obstruction.lean
+lake env lean Certificates/Composite.lean
+python3 -B -m unittest -v
 mkdir -p tmp/latex output/pdf
-latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
-  -outdir=tmp/latex article/paired-primes.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/divisor-cycles.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/interval-sieve.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=tmp/latex article/joint-depth.tex
-cp tmp/latex/paired-primes.pdf tmp/latex/divisor-cycles.pdf tmp/latex/interval-sieve.pdf tmp/latex/joint-depth.pdf output/pdf/
+for paper in paired-primes divisor-cycles interval-sieve joint-depth \
+             short-windows typical-primes type-I-mean obstruction allocations; do
+  latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
+    -outdir=tmp/latex "article/$paper.tex" || exit 1
+  cp "tmp/latex/$paper.pdf" output/pdf/
+done
 ```
 
 All drafts omit the byline. Set `\ArticleAuthor` near the top of the source to supply one. The article and Lean code were developed with AI assistance.
 
-## What was checked
+## Checks for the paired-primes paper
 
 | Claim | Source and declaration |
 | --- | --- |

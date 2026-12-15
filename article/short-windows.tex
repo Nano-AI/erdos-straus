@@ -1,0 +1,497 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={Disjoint Erdős--Straus solutions just beyond a failed search},
+  pdfauthor={\ArticleAuthor},pdfsubject={Conditional counts of Type I and Type II solutions in short index windows}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else Disjoint solutions beyond a failed search\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Analytic number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\Wt}{\mathcal W}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\FB}{F_B}
+\newcommand{\old}{\mathcal F}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\V}{\mathcal V}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\rad}{\operatorname{rad}}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.035}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+Disjoint Erd\H{o}s--Straus solutions\\
+just beyond a failed search\par}
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} Suppose that two congruence searches for representations of $4/p$ as a sum of three unit fractions have both failed through index $B$. Set $\lambda=(\log B)^2\log T$, where $1<T\le B$. Except for a relative proportion $O(e^{-c\lambda})$, the next indices $B<s\le BT$ yield at least $c\lambda$ solutions of each type, with all denominators distinct. We prove this for reduced residue classes and for primes in long intervals ending at $X$ when $\log B\le\kappa_0(\log X)^{1/4}$. The main step constructs new congruence classes that survive every earlier exclusion at the same large prime. We also obtain a cubic logarithmic exponent for the density of failure of the product search alone.
+\end{quotation}
+
+\section{The short window}
+Let $p\equiv1\pmod{840}$ be prime. In a representation
+\begin{equation}\label{eq:es}
+ \frac4p=\frac1x+\frac1y+\frac1z,\qquad 0<x<y<z,
+\end{equation}
+we call the solution Type~I if one denominator is divisible by $p$ and Type~II if two are. At each positive index $s$ consider the following tests in positive integers.
+\begin{center}
+\begin{tabular*}{0.97\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Search & Parameters & Test for a hit\\
+\midrule
+Product & $D\mid s,\ w\mid4sD+1$ & $p\equiv-w\pmod{4s}$\\
+Split & $e\mid s^2$ & $p\equiv-4e\pmod{4s-1}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For large $p$ relative to $s$, these give solutions of Types~I and~II respectively. For integral $B\ge210$ and real $T$ put
+\[
+ L=\log B,\quad 1<T\le B,\quad \lambda=L^2\log T\ge1,\quad U=\lfloor BT\rfloor,\quad Y=4U .
+\]
+Let $F_B$ be the event that $p\equiv1\pmod{840}$ and both tests fail for all $s\le B$. We use either uniform units modulo $\lcm(1,\ldots,Y)$ or uniform primes in $(X-h,X]$.
+
+\begin{thm}[Disjoint solutions]\label{thm:main}
+There are absolute constants $c,\delta,\kappa_0>0$ with the following property. Conditional on $F_B$, except for a proportion $O(e^{-c\lambda})$, the indices $B<s\le U$ supply at least $c\lambda$ solutions of each type with no repeated denominator anywhere in the collection. For uniform units this means that the same hits work for every prime representative $p>B^{20}$. For primes the bound holds uniformly as $B,X\to\infty$ with
+\begin{equation}\label{eq:range}
+ X^{1-\delta}\le h\le X/2,\qquad L\le\kappa_0(\log X)^{1/4}.
+\end{equation}
+\end{thm}
+The earlier estimate~\cite[Theorem 2]{joint} gives disjoint Type~II solutions by an index $B^C$ for an absolute $C>1$. Here the window can shrink to a relative width tending to zero. For example, $T=1+1/L$ gives $\lambda\sim L$. Apart from a conditional proportion $O(B^{-c'})$ for some $c'>0$, the next $\lfloor B/L\rfloor$ indices supply $\gg L$ solutions of each type.
+
+For fixed $B$ the theorem gives an upper bound on the waiting time on the scale $B/L^2$. Section~\ref{sec:random} obtains a complementary bound after averaging over the starting cutoff. These results concern the depth of the two searches and leave open existence for every prime.
+
+\newpage
+\section{Conditional probabilities on residue classes}
+Write $G=(\Z/M\Z)^\times$ for $M=\lcm(1,\ldots,Y)$. We use events and their indicators interchangeably. Put $\mu_B=\E_G F_B$, which is independent of $U\ge B$ by projection to units modulo $\lcm(1,\ldots,4B)$. The companion paper~\cite[Theorem 1]{joint} gives
+\begin{equation}\label{eq:joint}
+ e^{-A_0L^3}\le\mu_B\le e^{-a_0L^3}
+\end{equation}
+for absolute $A_0,a_0>0$. An upper bound of this scale alone gives little information about the much smaller conditional error we seek for short windows.
+
+Fix a sufficiently small absolute $\gamma\in(0,1/100)$, to be chosen in Section~\ref{sec:mass}. Select all primes $r$ in the range
+\[
+             B^{1-\gamma}<r\le Y .
+\]
+By the Chinese remainder theorem (CRT), choosing a uniform unit is equivalent to choosing independent uniform prime-power coordinates. Fix all coordinates outside the selected primes, writing $z$ for this exterior choice. We need only choices for which $F_B$ has positive conditional probability.
+
+\begin{lem}[Conditioning on earlier failures]\label{lem:fiber}
+On each such exterior choice, conditional on $F_B$ the selected prime-power coordinates remain independent. At each selected prime $r$ they are uniform subject to removing at most $B^{\gamma+o(1)}$ residue classes modulo $r$.
+\end{lem}
+\begin{proof}
+Each earlier modulus $4s$ or $4s-1$ with $s\le B$ has at most one selected prime factor, of multiplicity one, since $B^{2-2\gamma}>4B$. Thus for fixed $z$ each earlier test either is decided or restricts just a single coordinate modulo $r$. At most $4B/r\ll B^\gamma$ moduli involve that prime. For each split modulus the number of classes is bounded by $\tau(s^2)$, and for each product modulus by $\sum_{D\mid s}\tau(4sD+1)$. Both are $B^{o(1)}$ uniformly by the elementary divisor bound. The restriction modulo $840$ concerns only the exterior.
+\end{proof}
+
+Our strategy is to use selected primes also for the new hits. We construct rows, each specifying a hit by one test at one index $s\in(B,U]$. After fixing $z$ each usable row will require just
+\begin{equation}\label{eq:ratio}
+ p\equiv-A/C\pmod r,\qquad (A,C)=1,\quad A>1,\quad AC\le B^{6\gamma}.
+\end{equation}
+Here and below division in a residue class means multiplication by a modular inverse. The main arithmetic point is that this residue will lie outside every earlier exclusion at $r$, even those coming from the other search. It will therefore have conditional probability at least $1/(r-1)$.
+
+Two features of the construction will be useful. Within either family, distinct usable rows at the same prime specify distinct classes. Their probabilities add, although their events are mutually exclusive. At different selected primes the events are independent for fixed $z$. We will estimate each family separately. A comparison of the denominators then lets us combine them without assuming any independence between the two types.
+
+\smallskip\noindent\lead{Division of the argument.}
+We construct the rows and prove compatibility in Sections~\ref{sec:rows}--\ref{sec:old}. We then count their total probability and select disjoint sets of denominators. Finally we transfer the conditional bounds to primes, retaining the effect of a possible exceptional real character. The split construction adapts Murakami's independent family~\cite[Lemma 4.2]{mur} to a short interval of indices. All estimates below are unconditional.
+
+\newpage
+\section{Two families of hits}\label{sec:rows}
+Fix $z$ as above. In both families, $r$ is selected and $B<s\le U$.
+
+\smallskip\noindent\lead{Product rows.}
+Take positive integers $a,b\le B^{\gamma/2}$ with $b$ squarefree. Require
+\begin{equation}\label{eq:product}
+ \begin{gathered}
+ g=a^2b,\quad s=rab,\quad D=a,\quad d=sD=rg,\\
+ B^{5\gamma}\le w\le B^{6\gamma},\qquad
+ w\equiv-z\pmod{4ab},\qquad wv=4rg+1 .
+ \end{gathered}
+\end{equation}
+The corresponding residue~\eqref{eq:ratio} has $(A,C)=(w,1)$. It gives $4s\mid p+w$ by the two congruences, and $w\equiv3\pmod4$. At fixed $r$ the residues of different product rows are distinct. Indeed the residue determines $w<r$, and $4rg\equiv-1\pmod w$ determines $g$ since $g\le B^{3\gamma/2}<w$ and $(4r,w)=1$. The squarefree decomposition of $g$ then determines $a,b$.
+
+\smallskip\noindent\lead{Split rows.}
+Take coprime $a,b\in[B^{\gamma/2},B^\gamma]$ and an odd positive $u\le B^{\gamma/10}$. Require
+\begin{equation}\label{eq:split}
+ a\equiv-zb\pmod u,\qquad 4ab\mid ru+1,\qquad
+ s=(ru+1)/4=abt,\quad e=a^2t,\quad f=b^2t.
+\end{equation}
+Here $ef=s^2$. The corresponding residue has $(A,C)=(a,b)$. Since $4e\equiv a/b\pmod{4s-1}$, the conditions give a split hit on using $4s-1=ru$. At fixed $r$, equal residues force $ab'=a'b$, since the determinant has magnitude below $r$. Coprimality gives identical pairs, and $ru\equiv-1\pmod{4ab}$ determines $u<4ab$. Thus different split rows have distinct residues at $r$. All congruences involving $z$ in the two families use only exterior coordinates.
+
+\section{Why no earlier test excludes these residues}\label{sec:old}
+\begin{lem}\label{lem:no-old}
+For any row in~\eqref{eq:product} or~\eqref{eq:split}, the class~\eqref{eq:ratio} is compatible with $F_B$ on the given exterior choice.
+\end{lem}
+\begin{proof}
+By Lemma~\ref{lem:fiber}, only earlier moduli divisible by $r$ need to be checked.
+
+\smallskip\noindent\lead{An earlier split hit.}
+Suppose $4s'-1=ru'$ with $s'\le B$ and $e'f'=s'^2$. A collision modulo $r$ gives $4Ce'\equiv A\pmod r$. Since $(4e')(4f')\equiv1\pmod r$, we also have $4Af'\equiv C\pmod r$. Write
+\[
+ 4Ce'=A+jr,\qquad 4Af'=C+kr .
+\]
+Both $j,k$ are nonnegative since $A,C<r$. For a split row neither can vanish because $A,C>1$ are coprime. For a product row $A,C$ are odd, so both $j$ and $k$ are positive by parity. Multiplication now gives
+\begin{equation}\label{eq:oldsplit}
+ Ak+Cj+rjk=AC(2u'+r u'^2).
+\end{equation}
+
+Since $u'\le4B^\gamma$, we have $jk\ll AC u'^2$ and hence
+\[
+ Ak+Cj+2ACu'\ll B^{14\gamma}<r.
+\]
+Reducing~\eqref{eq:oldsplit} modulo $r$ and then substituting back gives $Ak+Cj=2ACu'$ and $jk=ACu'^2$. Equality in the arithmetic-geometric mean inequality forces $Ak=Cj=ACu'$. Thus $e'/s'=A/C$ and $f'/s'=C/A$, so $AC\mid s'$.
+
+For a split row this gives $ru'\equiv ru\equiv-1\pmod{4ab}$, impossible since $0<u'<u<4ab$. For a product row it gives $ru'\equiv-1\equiv4rg\pmod w$. But $0<u'<4ab\le4g<w$, again impossible.
+
+\newpage
+\noindent\lead{An earlier product hit.}
+Now suppose $s'=rc\le B$, $D'\mid rc$ and $w'v'=4rcD'+1$. Here $c\le B^\gamma<r$, so $D'=d'$ or $rd'$ for some $d'\mid c$. A collision gives
+\[
+ Cw'=A+jr,\qquad Av'=C+kr,\qquad
+ Ak+Cj+rjk=4ACcD'.
+\]
+Again $j,k\ge0$ and $k>0$ since $A\nmid C$. If $j>0$ and $D'=d'$, the right side is at most $4B^{8\gamma}<r$, a contradiction. If $j>0$ and $D'=rd'$, then $jk\le4ACcd'$ and $0<Ak+Cj\ll B^{14\gamma}<r$, contradicting divisibility by $r$.
+
+Hence $j=0$, which forces $C=1$. Only a product row is possible and $w'=w$. In the case $D'=d'$ we have $g\equiv cd'\pmod w$ by~\eqref{eq:product}. Both numbers are below $w$, so $g=cd'\mid c^2$. Since $g=a^2b$ with $b$ squarefree, $ab\mid c$, contradicting $rc<rab$. In the case $D'=rd'$, multiply $4r^2cd'+1\equiv0\pmod w$ by $4g^2$ and use $4rg\equiv-1\pmod w$. This gives $w\mid cd'+4g^2$, whereas $0<cd'+4g^2\le B^{2\gamma}+4B^{3\gamma}<w$.
+\end{proof}
+
+\section{Counting primes in each block}\label{sec:mass}
+For either family give each row the weight $1/(r-1)$. We shall prove a uniform lower bound $\gg\lambda$ for each total weight. If $T<2$, use a single interval $(S,S']=(B,BT]$. Otherwise take the $\lfloor\log_2 T\rfloor$ complete dyadic intervals $(S,2S]$ starting at $B$ and omit the rest. Write $\theta=(S'-S)/S$ in a block. Then
+\[
+ 0<\theta\le1,\qquad \theta\gg L^{-2},\qquad
+ \sum_{\mathrm{blocks}}\theta\asymp\log T .
+\]
+For fixed other parameters the prime $r$ must fall in the indicated interval and reduced class.
+\begin{center}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Family & Interval for $r$ & Progression of modulus $m$\\
+\midrule
+Product & $(S/(ab),S'/(ab)]$ & $4gr\equiv-1\pmod w$, $m=w$\\
+Split & $((4S-1)/u,(4S'-1)/u]$ & $ur\equiv-1\pmod{4ab}$, $m=4ab$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+All primes in the displayed progressions and intervals are selected. The lower endpoints are at least $B^{1-\gamma}$ and integrality of $s$ gives $s\le U$, hence $r\le Y$. For products $(w,4g)=1$ follows from the unit condition modulo $4ab$. For splits the compatibility condition and $(a,b)=1$ give $(u,4ab)=1$.
+
+The length of each interval is at least a constant times $\theta S B^{-\gamma}$. The lower restriction on $\lambda$ ensures that even the shortest of these intervals has length much larger than $S/B^{10\gamma}$. This lets us apply a common prime distribution estimate throughout the block. We will need it for the primes $r$ indexing rows and later, on an entirely different scale, for the primes $p$ at which solutions are sought.
+
+\newpage
+\begin{lem}[Prime weights]\label{lem:weights}
+For sufficiently small fixed $\gamma$, in each block there is at most one odd prime $\ell$ to omit. For every row of the table with $\ell\nmid m$ if an omission is needed, we have
+\begin{equation}\label{eq:prime}
+ \sum_{\substack{r\text{ prime in the interval}\\r\text{ in the progression}}}
+ \frac1{r-1}\gg\frac{\theta}{L\varphi(m)} .
+\end{equation}
+\end{lem}
+\begin{proof}
+Apply Gallagher's estimate~\cite{gallagher} in the form of Montgomery and Vaughan~\cite[Lemmas 4.1 and 4.3]{mv}, with outer parameter $N=8S$ and conductor bound $P=B^{10\gamma}$. We use the same $P$ for all rows in the block. For $\gamma$ sufficiently small,
+$\exp(\sqrt{\log N})\le P\le N^{c_4}$, in the notation of~\cite[(4.2)]{mv}. For an interval $J$ in the table let $H$ be the number of integers in $J$, obtained by flooring both endpoints. Then
+\[
+ H\gg \theta S B^{-\gamma}\gg N/P,\qquad m\le P .
+\]
+Write $\vartheta_J(\chi)=\sum_{r\in J\ \mathrm{prime}}\chi(r)\log r$. Omitting a possible exceptional character $\chi_*$, the estimate gives
+\[
+ \sum_{q\le P}\ \sum_{\substack{\chi\bmod q\ \mathrm{primitive}\\\chi\ne\chi_*}}
+ \big|\vartheta_J(\chi)-\ind_{q=1}H\big|
+ \ll (H+N/P)\exp\left(-c_3\frac{\log N}{\log P}\right).
+\]
+Since $\log N/\log P\ge1/(10\gamma)$, fix $\gamma$ small enough that this error sum is at most $H/2$ uniformly.
+
+If an exceptional character occurs, its conductor has an odd prime factor $\ell$ for large $B$. Indeed a primitive real character of two-power conductor has conductor at most $8$, and its exceptional zero would have to approach $1$, impossible for this fixed finite set. Discard moduli with $\ell\mid m$. All characters modulo a remaining $m$ induce distinct primitive characters, none exceptional, and their values agree on $J$ since $r>P$. Orthogonality gives a sum of $\log r$ in the progression of at least $H/(2\varphi(m))$. The length of either interval is comparable to $\theta$ times its right endpoint, and $\log r\ll L$, proving~\eqref{eq:prime}.
+\end{proof}
+
+\noindent\lead{Total product weight.}
+For given $a,b$ in~\eqref{eq:product}, summing over $w$ in the prescribed class gives
+\[
+ \sum_{\substack{B^{5\gamma}\le w\le B^{6\gamma}\\w\equiv-z\ (4ab),\ \ell\nmid w}}
+ \frac1{\varphi(w)}\ \ge\
+ \sum_{\substack{B^{5\gamma}\le w\le B^{6\gamma}\\w\equiv-z\ (4ab),\ \ell\nmid w}}\frac1w
+ \gg\frac L{ab},
+\]
+where conditions involving $\ell$ are dropped when no omission is needed. Indeed a dyadic interval $[V,2V)$ in this range contributes at least a constant times $1/(ab)$, since it contains $V/(4ab)+O(1)$ candidates and at most $V/(4ab\ell)+O(1)$ excluded multiples when $\ell\nmid4ab$, with none otherwise. There are $\gg L$ complete intervals.
+
+Both $\sum_{a\le B^{\gamma/2}}1/a$ and $\sum_{b\le B^{\gamma/2}}\mu(b)^2/b$ are $\gg L$, with $\mu$ the M\"obius function. The latter follows by expanding $\mu(b)^2=\sum_{d^2\mid b}\mu(d)$, giving leading coefficient $1/\zeta(2)$ in the harmonic sum. Thus~\eqref{eq:prime} gives $\gg\theta L^2$ per block and $\gg\lambda$ in total. No lower bound depends on $z$.
+
+\newpage
+\section{Split weights and separation of denominators}
+For a split row we need primitive pairs in a congruence class. We give the count, including the possible omission from Lemma~\ref{lem:weights}, for comparison with~\cite[proof of Lemma 4.2]{mur}.
+
+\begin{lem}\label{lem:pairs}
+For each odd $u\le B^{\gamma/10}$ and each exterior choice $z$, we have
+\[
+ \sum_{\substack{B^{\gamma/2}\le a,b\le B^\gamma\\
+ (a,b)=1,\ a\equiv-zb\ (u)\\ \ell\nmid ab}}
+ \frac1{\varphi(4ab)}\gg L^2\frac{\varphi(u)}{u^2}.
+\]
+\end{lem}
+\begin{proof}
+Count pairs in dyadic intervals $[A,2A)$ and $[C,2C)$ inside the given range. Impose $(b,u)=1$, which also gives $(a,u)=1$. Put $\alpha=1-1/\ell$ if an odd $\ell$ is omitted and $\ell\nmid u$, and $\alpha=1$ otherwise. In M\"obius inversion for $(a,b)=1$ only common divisors $d$ coprime to $u$ and the omitted prime can occur. For $d\le D=\lfloor B^{\gamma/4}\rfloor$ the number of admissible $b/d$ before the coprimality test is
+\[
+ \frac C d\frac{\varphi(u)}u\alpha+O(\tau(u)),
+\]
+by inclusion-exclusion. For each such value, the count of $a/d$ is $A\alpha/(du)+O(1)$ by the congruence, subtracting at most one progression modulo $u\ell$. Multiplying, the error is $O((A+C)/d+u)$. The absolute contribution of $d>D$ is $O(AC/D+(A+C)L)$ by dropping congruence conditions and summing $(A/d+1)(C/d+1)$ to $2\min(A,C)$.
+
+Extending the main term to all admissible $d$ thus gives the count
+\[
+ AC\,\frac{\varphi(u)}{u^2}\alpha^2
+ \prod_{q\nmid u\ell}(1-q^{-2})
+ +O\big((A+C)L+Du+AC/D\big),
+\]
+omitting $\ell$ from the product restriction if absent. The error is smaller than half the main term for large $B$ by $u/\varphi(u)\ll1+\log u$ and the indicated powers of $B$. Each pair contributes $\gg1/(AC)$ and there are $\gg L^2$ boxes.
+\end{proof}
+
+Since $\sum_{u\le H,\ u\ \mathrm{odd}}\varphi(u)/u^2\gg\log H$ by the expansion $\varphi(u)/u=\sum_{d\mid u}\mu(d)/d$, Lemmas~\ref{lem:weights} and~\ref{lem:pairs} give total split weight $\gg\theta L^2$ per block. Thus for each fixed $z$ both families have weight
+\begin{equation}\label{eq:mass}
+ \sum_{\mathrm{rows}}\frac1{r-1}\ge c_0\lambda
+\end{equation}
+with absolute $c_0>0$. We may restore all rows omitted in counting.
+
+\smallskip\noindent\lead{Which hits can be used together?}
+For a product row the corresponding denominators are
+\begin{equation}\label{eq:denI}
+ x_\I=(p+w)/4,\qquad k=(pv+1)/4,\qquad y_\I=x_\I k/d,\qquad z_\I=pk.
+\end{equation}
+For a split row put $R=4s-1$. The denominators are
+\begin{equation}\label{eq:denII}
+ x_\II=(ps+e)/R,\qquad y_\II=ps,\qquad z_\II=p(pf+s)/R.
+\end{equation}
+
+\newpage
+\begin{lem}[Separation]\label{lem:disjoint}
+For any prime representative $p>B^{20}$ take a set of product hits with the $w$'s distinct and the $v$'s distinct, and a set of split hits at distinct selected primes. All the denominators in~\eqref{eq:denI} and~\eqref{eq:denII} are then mutually distinct.
+\end{lem}
+\begin{proof}
+These formulas give solutions by~\cite[\S2]{joint}. To check them directly, $w,v\equiv3\pmod4$ imply integrality of $x_\I,k$. We have $wk=x_\I+pd$, $d\mid s^2\mid x_\I^2$ and $(w,d)=1$, giving $d\mid x_\I k$. Also $p\nmid x_\I k$ since $0<x_\I<p$ and $4k=pv+1$. Substituting $wk=x_\I+pd$ proves~\eqref{eq:es}. For splits, $ef=s^2$ and $p\equiv-4e\pmod R$ imply $ps+e\equiv pf+s\equiv0\pmod R$. Put $Z=z_\II/p$. Then $(Rx_\II-ps)Z=eZ=sx_\II$, which is~\eqref{eq:es} after clearing denominators.
+
+For products, $w$ and $v$ distinguish $x_\I$ and $z_\I$. In $y_\I$ the coefficient of $p^2$ is $v/(16d)$. Since $(v,d)=1$, distinct $v$'s give distinct coefficients separated by at least $1/(16d d')$. Here $d=sa\le B^{2+\gamma/2}$ and the remaining terms in $y_\I$ are $O(p)$ since $wv=4d+1$. Thus the $y_\I$'s are distinct. For splits, $R=ru$ determines $r$ since $u\le B^{\gamma/10}$, so the $R$'s and the $s$'s are distinct. The slopes $s/R$ of $x_\II$ and $f/R$ of $z_\II/p$ are reduced fractions, with different denominators. Their separations are at least $1/Y^2$ in each column and constant terms have size at most $Y^2$. This proves distinctness inside each column.
+
+Across columns, $x_\I-p/4=w/4$ while $x_\II-p/4=(p+4e)/(4R)\ge p/(4Y)$. Moreover
+\[
+ y_\II\le p B^2,\quad
+ y_\I\asymp p^2/w,\quad
+ z_\II\asymp p^2 b/a,\quad
+ z_\I\gg p^2 B^{1-7\gamma}.
+\]
+Here $w\in[B^{5\gamma},B^{6\gamma}]$ and the split ratio $b/a$ lies between $B^{-\gamma/2}$ and $B^{\gamma/2}$. Consequently even across different rows,
+\[
+ x_\I<x_\II<p\le y_\II<y_\I<z_\II<z_\I .\qedhere
+\]
+\end{proof}
+
+\section{Random subfamilies of the tests}\label{sec:thin}
+The following random choices are made on the full lists of potential rows before choosing $z$. Incompatible rows simply have no effect at a given $z$. For one family at a time let $F'$ impose $F_B$ and avoidance of all the retained rows of that family. Denote expectation over the random choices by $\E_{\rm sel}$. We claim that for every viable $z$,
+\begin{equation}\label{eq:avoid}
+ \E_{\rm sel}\Prob_G(F'=1\mid F_B,z)\le e^{-c_0\lambda/16}.
+\end{equation}
+
+\noindent\lead{Split rows.}
+Retain each selected prime with probability $1/2$, independently, and take every split row at the retained primes. For fixed $z$, let $d_r$ be the total weight of usable rows at $r$. Their residues are distinct, and by Lemmas~\ref{lem:fiber} and~\ref{lem:no-old} the probability of a hit there is at least $d_r$. Conditional independence gives an upper bound $\prod_r(1-d_r/2)\le e^{-c_0\lambda/2}$ for~\eqref{eq:avoid}. If at most $k$ distinct primes supply hits, the chance that none is retained is at least $2^{-k}$.
+
+\newpage
+\noindent\lead{Product rows.}
+Use a bipartite graph, with values of $w$ on the left and values of $v$ on the right. Each row is an edge, carrying weight $1/(r-1)$. Parallel edges may be kept. Retain every vertex independently with probability $1/2$, keeping an edge if both endpoints are retained. Fix $z$ and consider its usable edges.
+
+For either endpoint $n$, fixing $g$ determines $a,b$ and forces $4rg\equiv-1\pmod n$, a single progression for $r$ if soluble. The other endpoint is then determined by $r$. Summing even over integers $r>B^{1-\gamma}$ up to $Y$, the weight per $g$ is $O(L/n+B^{\gamma-1})$ by dyadic subdivision. Both endpoints are at least $B^{5\gamma}$, since $v\ge4r/w$. Therefore the total weight incident to any one vertex is at most
+\[
+ O\big(B^{3\gamma/2}(L B^{-5\gamma}+B^{\gamma-1})\big)=o(1).
+\]
+For fixed retained vertices the probability of avoidance is at most $e^{-M'}$, with $M'$ the weight of the retained usable edges. Indeed for each $r$ these edges specify distinct residues, all allowed by the earlier tests. Multiply the separate bounds at $r$ using Lemma~\ref{lem:fiber}.
+
+For $0\le d\le1$, $(1+e^{-d})/2\le e^{-d/4}$. With the left choices fixed, average $e^{-M'}$ over right vertices, applying this inequality to their incident weights from retained left vertices. This gives at most $e^{-M''/4}$, where $M''$ counts all edges from retained left vertices. Average over the left vertices in the same way. The result is at most $e^{-c_0\lambda/16}$ by~\eqref{eq:mass}, proving~\eqref{eq:avoid}.
+
+For a given residue, take a maximal matching of its successful product edges. If this matching has size at most $k$, its at most $2k$ endpoints meet every successful edge. The probability that none of these endpoints is retained is at least $4^{-k}$. A matching is precisely what Lemma~\ref{lem:disjoint} requires of the product hits.
+
+\smallskip\noindent\lead{From avoidance to disjoint solutions.}
+For either family, let $E_k$ mean that at most $k$ hits can be chosen subject to the corresponding restriction in Lemma~\ref{lem:disjoint}. Pointwise on $G$ we have
+\begin{equation}\label{eq:point}
+ F_B\ind_{E_k}\le 4^k\,\E_{\rm sel}F'.
+\end{equation}
+Together with~\eqref{eq:avoid} this gives
+\[
+ \Prob_G(E_k\mid F_B)\le4^k e^{-c_0\lambda/16}.
+\]
+Choose $k=\lfloor c_1\lambda\rfloor$ with $c_1\log 4<c_0/32$. The union bound and Lemma~\ref{lem:disjoint} prove the CRT part of Theorem~\ref{thm:main}. The same argument works if we require avoidance of any subfamily of the earlier classes together with $1\bmod840$, including no earlier exclusions. In that case replace $F_B$ throughout by the corresponding event.
+
+\smallskip\noindent\lead{What remains for primes.}
+The inequalities above are conditional on a set whose density may be as small as $e^{-A_0L^3}$. To preserve the relative saving we compare both counts with the same weighted CRT measure. This requires retaining the factor from a possible exceptional zero in the prime error estimate.
+
+\newpage
+\section{The weighted comparison for primes}\label{sec:primes}
+Let $I=(X-h,X]$, $H=\lfloor X\rfloor-\lfloor X-h\rfloor$ and write
+\[
+ \nu(V)=\frac1H\sum_{p\in I\text{ prime}}V(p)\log p .
+\]
+Apply Montgomery and Vaughan~\cite[Lemmas 4.1, 4.3]{mv} again, now with outer parameter $X$ and $P=X^\delta$ for a small absolute $\delta>0$. For large $X$ we have $\exp(\sqrt{\log X})\le P\le X^{c_4}$. If the possible exceptional primitive character induces a character $\chi_*$ on $G$, let $\beta$ be its exceptional zero and put
+\begin{equation}\label{eq:W}
+ W=1-\frac{J}{H}\chi_*,\qquad
+ J=\sum_{n\in I\cap\Z}n^{\beta-1},\qquad
+ \Delta=\min(1,(1-\beta)\log P).
+\end{equation}
+Otherwise put $W=\Delta=1$. In either case $\Delta/2\le W\le2$, since $n\ge X/2\ge P$ and $1-e^{-t}\ge\tfrac12\min(t,1)$ for $t\ge0$.
+
+\begin{lem}[Uniform comparison]\label{lem:prime}
+Fix $D>0$ and set $\xi=e^{-D L^3}$. For suitably small $\delta,\kappa_0$ in~\eqref{eq:range}, if $F$ imposes $1\bmod840$ and avoidance of any subset of the product and split classes through $U$, then
+\begin{equation}\label{eq:comparison}
+ |\nu(F)-\E_G(WF)|\le\tfrac1{16}\Delta\,\E_G F+3\xi .
+\end{equation}
+\end{lem}
+\begin{proof}
+For any function $V$ on $G$ supported on characters of primitive conductor at most $P$, we have
+\begin{equation}\label{eq:gall}
+ |\nu(V)-\E_G(WV)|\le\tfrac1{16}\Delta\,\E_G|V|.
+\end{equation}
+Indeed distinct characters induce distinct primitive characters with the same values at the primes in $I$, which all exceed $Y$. The principal term is $H$ and the exceptional term is $-J$ if present. The sum of absolute errors over all primitive conductors through $P$, divided by $H$, is
+\[
+ \ll \Delta(1+X/(HP))\exp(-c_3\log X/\log P).
+\]
+Here the factor $(1-\beta)\log P$ when needed is the last assertion of~\cite[Lemma 4.3]{mv}. If the exceptional conductor does not divide $M$, no exceptional term occurs in the character expansion on $G$. We use the ordinary bound in that case. With $H\ge X/P-1$, take $\delta$ small enough to make the displayed bound at most $\Delta/16$. Each normalized Fourier coefficient is at most $\E_G|V|$, giving~\eqref{eq:gall}.
+
+By~\cite[Lemma 8]{joint}, using Murakami~\cite[Lemmas A.1--A.2 and 8.1]{mur}, there are real $P^-\le F\le P^+$ with $\E_G(P^+-P^-)\le\xi$ and log conductors
+\[
+ \ll (\log Y)\big(\log Y+\log(1/\xi)\big)\ll_D L^4.
+\]
+Take $\kappa_0$ small enough that this is at most $\log P$. Apply~\eqref{eq:gall} to each approximant. Since $\E_G|P^\pm|\le \E_G F+\xi$ and $W\le2$, the two bounds give~\eqref{eq:comparison}.
+\end{proof}
+
+\newpage
+\section{Preserving the conditional saving}
+First we need a lower bound on the weighted mass of $F_B$. For an absolute $A>0$,
+\begin{equation}\label{eq:wmass}
+ \E_G(WF_B)\ge e^{-A L^3}.
+\end{equation}
+When $W=1$ use~\eqref{eq:joint}. If $\chi_*$ does not factor through reduction to the unit group at cutoff $4B$, its average on each fiber of that reduction vanishes and the same argument applies. Otherwise the largest prime divisor of its conductor exceeds every fixed constant for sufficiently large $X$. Indeed primitive real conductors have squarefree odd part and two-part at most $8$, and the finite set of real primitive characters with bounded prime support has no zero at $1$. The exceptional interval $1-\beta\ll1/\log P$ shrinks to zero in width. The sign bound in~\cite[Proposition 6]{joint} now applies to the negative sign of $\chi_*$ at cutoff $4B$. There $W\ge1$, proving~\eqref{eq:wmass}.
+
+\begin{lem}\label{lem:weighted}
+For either random subfamily in Section~\ref{sec:thin},
+\[
+ \E_{\rm sel}\E_G(WF')\le 4e^{-c_0\lambda/16}\E_G(WF_B).
+\]
+\end{lem}
+\begin{proof}
+Fix the exterior $z$ as in Lemma~\ref{lem:fiber}. If $W$ is determined by $z$, multiply~\eqref{eq:avoid} by its fixed value. Otherwise $\chi_*$ is nontrivial on at least one selected coordinate at a prime $r$. Its mean on the original uniform coordinate is zero. The excluded fraction there, after conditioning on $F_B,z$, is at most $B^{\gamma+o(1)}/(r-1)=o(1)$. Its conditional mean thus has magnitude $o(1)$. By independence the full character has conditional mean $o(1)$ as well. In particular $\E_G(W\mid F_B,z)\ge1/2$. Use $W\le2$ on the left of~\eqref{eq:avoid}, then integrate over the exterior choices with their $F_B$ masses.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for primes]
+By $W\ge\Delta/2$,~\eqref{eq:comparison} puts $\nu(F)$ between $\tfrac78\E_G(WF)-3\xi$ and $\tfrac98\E_G(WF)+3\xi$. Fix $D>A+c_0+2$. As $\lambda\le L^3$,~\eqref{eq:wmass} gives
+\[
+ \xi\le e^{-(c_0+2)L^3}\E_G(WF_B).
+\]
+Use~\eqref{eq:comparison} for $F_B$ and for every realization of $F'$. Each $F'$ is an avoidance event of the required form since a product row specifies a single class modulo $4s$ and a split row one modulo $4s-1$. Lemma~\ref{lem:weighted} gives
+\[
+ \frac{\E_{\rm sel}\nu(F')}{\nu(F_B)}\ll e^{-c_0\lambda/16}.
+\]
+Apply~\eqref{eq:point} with the same $k$ as in the CRT proof. All weights $\log p$ are comparable in $I$, and $p>B^{20}$ for large $X$ in~\eqref{eq:range}. The union bound over the two families and Lemma~\ref{lem:disjoint} finish the proof.
+\end{proof}
+This proof too allows any subset of earlier exclusions in the class $1\bmod840$. The modified event contains $F_B$, so~\eqref{eq:wmass} remains valid by nonnegativity of $W$. The fiber argument only uses the upper bound for the number of deleted residues and the fact that the new rows avoid them all.
+
+\newpage
+\section{Consequences for the depth of the searches}
+Write $N_B$ for the number of primes in $I$ satisfying $F_B$. A first consequence of Theorem~\ref{thm:main} is the pair of tail bounds
+\begin{equation}\label{eq:tail}
+ \frac{\mu_U}{\mu_B}\ll e^{-c\lambda},\qquad \frac{N_U}{N_B}\ll e^{-c\lambda}.
+\end{equation}
+Indeed $F_U$ allows no hit in the window. The same bounds apply to the probability, conditional on $F_B$, of no new product hit or of no new split hit.
+
+\begin{cor}[All larger windows at once]\label{cor:nested}
+Fix $1\le u\le L^3$. Except for conditional probability $O(e^{-cu})$, one can choose nested lists of disjoint solutions, of size $\gg\lambda$ for each type, simultaneously for all $T$ with $u\le\lambda=L^2\log T\le L^3$. The CRT statement uses one uniform unit at cutoff $4B^2$, conditioned on $F_B$.
+\end{cor}
+\begin{proof}
+Apply the theorem to $\lambda_j=2^ju\le L^3$, $j\ge0$, and $T_j=\exp(\lambda_j/L^2)$. Reduction to each smaller CRT modulus preserves the conditional distribution. The exceptional probabilities sum to $O(e^{-cu})$. For clarity, on this common space use the row selections in Lemma~\ref{lem:disjoint}, valid for every prime representative $p>B^{20}$.
+
+At stage $j$ the new pool consists of at least $c\lambda_j$ solutions of each type, disjoint within and across the types. Keep $\lceil c'\lambda_j\rceil$ of each type in total, retaining earlier choices. In the CRT setting one may work with the distinct product endpoints and selected split primes as in Lemma~\ref{lem:disjoint}. Each earlier triple rules out at most three members of the new pool, by the endpoint or prime restrictions. For actual primes this also follows by counting denominators. If the desired size has increased, $c'\lambda_j>1$, and at most $6\lceil c'\lambda_{j-1}\rceil\le9c'\lambda_j$ new members are excluded. Choosing $c'<c/12$ leaves enough to extend both lists. The first stage needs no deletions. Between stages use the preceding choice, losing at most a factor two.
+\end{proof}
+
+\begin{cor}[Failure of the product search alone]\label{cor:product}
+Among uniform CRT units at cutoff $4B$, the proportion equal to $1$ modulo $840$ with no product hit through $B$ is $e^{-\Theta(L^3)}$. This remains true when only hits with
+\[
+ s,\quad d=sD,\quad w,\quad v=(4d+1)/w\quad\text{all at most }B
+\]
+are counted, even requiring $w\le B^{2\gamma}$. The same conclusions hold among all primes in $I$ under~\eqref{eq:range}.
+\end{cor}
+\begin{proof}
+The lower bounds follow from $F_B$ and~\cite[Theorem 1]{joint}. For the upper bounds take the starting index $B_0=\lfloor B^{1/3}\rfloor$ and $T=B_0$ in the version of Theorem~\ref{thm:main} imposing only $1\bmod840$ and no earlier exclusions. Its exponent is $(\log B_0)^3\asymp L^3$. The product rows used in its proof have $s\le B_0^2$, $d\le B_0^{2+\gamma/2}$, $v\le4d+1<B$ and $w\le B_0^{6\gamma}\le B^{2\gamma}$. Projection gives the CRT assertion at the larger cutoff. For primes, the total count in $I$ is comparable to $h/\log X$ by~\eqref{eq:gall} with $V=1$.
+\end{proof}
+
+\newpage
+\section{The size of the gap for a random cutoff}\label{sec:random}
+For fixed $B$,~\eqref{eq:tail} gives an upper bound on the scale of the waiting time after failure. In fact for $1\le t\le L^3$ take $T=e^{t/L^2}$. The probability that either search must wait past $Be^{t/L^2}$ is $O(e^{-ct})$. For fixed $t$ the added length is asymptotic to $tB/L^2$. We now give a complementary bound in a model that also averages over $B$.
+
+\begin{cor}[Two-stage sampling]\label{cor:random}
+Let $R\to\infty$. First choose $u$ uniformly in $[R,2R]$ and put $B=\lfloor e^u\rfloor$. Then sample a CRT unit or a prime conditional on $F_B$. For the CRT experiment use a common cutoff $4\lfloor e^{4R}\rfloor$. For primes assume the range~\eqref{eq:range} with $2R+1\le\kappa_0(\log X)^{1/4}$. For $0<t\le1$, the probability that either test has any hit in
+\[
+ B<s\le\lfloor e^{u+t/R^2}\rfloor
+\]
+is $O(t)$. For $1\le t\le R^3/2$ the probability that at least one of the tests has no hit in this window is $O(e^{-ct})$.
+\end{cor}
+\begin{proof}
+Let $m(v)$ denote $\mu_{\lfloor e^v\rfloor}$ for CRT sampling or $N_{\lfloor e^v\rfloor}/(h/\log X)$ for primes. The function $g(v)=-\log m(v)$ is nondecreasing. By~\cite[Theorem 1]{joint} its variation on $[R,2R+1]$ is $O(R^3)$. Write $\rho=t/R^2$ with $0<t\le1$. Conditional on $u$, the probability of any hit in the window is exactly
+\[
+ 1-\frac{m(u+\rho)}{m(u)}\le g(u+\rho)-g(u).
+\]
+Integrating the difference gives
+\[
+ \frac1R\left(\int_{2R}^{2R+\rho} g(v)\,dv-
+                  \int_R^{R+\rho}g(v)\,dv\right)
+ \le\frac{\rho}R\big(g(2R+1)-g(R)\big)\ll t .
+\]
+This order of sampling is essential to the calculation. The conditional probability is formed before averaging the cutoff.
+
+For the second assertion use $T=e^{u+t/R^2}/B$. Then $1<T\le B$ for large $R$ and $\lambda\gg t$. Theorem~\ref{thm:main} gives the claim for $\lambda\ge1$, and bounded $t$ is absorbed by the implied constant.
+\end{proof}
+
+Thus in the two-stage experiment the gap is of order $B/(\log B)^2$ in probability, in the sense of the two tails above. We have no matching lower bound for every fixed cutoff.
+
+Lean checks row uniqueness, exclusion of earlier hits using the selected prime and the denominator count \texttt{count\_disjoint} under explicit arithmetic hypotheses. See \texttt{Certificates/Windows.lean}. The distribution and prime estimates remain paper proofs. This AI-assisted draft makes no priority claim.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{joint} \href{https://github.com/Nano-AI/erdos-straus/blob/main/output/pdf/joint-depth.pdf}{\emph{Simultaneous delays for two Erd\H{o}s--Straus searches.}} Companion working draft, 14 December 2026.
+\bibitem{mur} T. Murakami. \emph{The sharp factor two in rare Bernoulli product approximation and Erd\H{o}s--Straus witness avoidance.} \href{https://hexagonmath.org/pdf/2612.01937}{Hexagon 2612.01937v1}, draft v0.7.1, 13 December 2026.
+\bibitem{gallagher} P. X. Gallagher. \href{https://doi.org/10.1007/BF01403187}{\emph{A large sieve density estimate near $\sigma=1$.}} Invent. Math. \textbf{11} (1970), 329--339.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan. \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa27/aa27126.pdf\#page=3}{\emph{The exceptional set in Goldbach's problem.}} Acta Arith. \textbf{27} (1975), 353--370, especially pp.~356--357.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,680 @@
+% Compile from the repository root with the commands in article/README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.99in,top=0.96in,bottom=0.95in,headheight=24pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.89]{sourcesans}
+\usepackage[scaled=0.90]{zi4}
+\usepackage{microtype,booktabs,xcolor,fancyhdr,lastpage,titlesec}
+\usepackage[unicode,colorlinks]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\providecommand{\ArticleAuthor}{}
+\definecolor{ink}{HTML}{16292F}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{50666D}
+\definecolor{hairline}{HTML}{B3C9C6}
+\hypersetup{allcolors=accent,pdftitle={The mean number of Type I solutions of the Erdős--Straus equation over primes},
+  pdfauthor={\ifx\ArticleAuthor\empty Anonymous\else\ArticleAuthor\fi},pdfkeywords={unit fractions, Erdős--Straus equation, primes, Kloosterman sums, hyperbolic geometry},pdfsubject={An upper bound for the sum of the Type I counts over primes}}
+\newcommand{\smallhead}[1]{{\sffamily\small\color{muted}#1}}
+\newcommand{\lead}[1]{{\bfseries\color{accent}#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smallhead{\ifnum\value{page}=1\lead{NUMBER THEORY}\else The Type I mean over primes\fi}}
+\fancyhead[R]{\smallhead{\ifnum\value{page}=1 Research note \enspace\textperiodcentered\enspace 14 December 2026\else Erd\H{o}s--Straus equation\fi}}
+\fancyfoot[L]{\smallhead{Working draft \enspace\textperiodcentered\enspace Analytic number theory}}
+\fancyfoot[R]{\smallhead{\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height 0.55pt\hfill}\vskip 6pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\newtheoremstyle{note}{8pt}{6pt}{\normalfont}{}{\color{accent}\bfseries}{.}{0.48em}{}
+\theoremstyle{note}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\Zd}{\mathcal Z_d}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\SL}{\mathrm{SL}_2}
+\newcommand{\PSL}{\mathrm{PSL}_2}
+\newcommand{\GL}{\mathrm{GL}_2}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\acosh}{\operatorname{arcosh}}
+\newcommand{\sect}[1]{\smallskip\noindent\lead{#1.}\enspace}
+\setlength{\parindent}{1.18em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.11}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\noindent{\fontsize{21.2}{25}\selectfont\bfseries
+The mean number of Type~I solutions of\\
+the Erd\H{o}s--Straus equation over primes\par}
+\ifx\ArticleAuthor\empty\else\medskip\noindent\ArticleAuthor\par\fi
+\medskip
+\begin{quotation}\small\noindent
+\lead{Abstract.} A Type~I representation of $4/p$ as a sum of three unit fractions has just one denominator divisible by $p$. We obtain an upper bound of order $X(\log X)^2$ for the sum of the Type~I counts over primes $p\le X$, matching the lower bound of Elsholtz and Tao. The difficulty occurs when the progression in their application of Brun--Titchmarsh is short. We sieve other parameters, using incomplete Kloosterman sums in one range and hyperbolic balls on congruence covers in another. A count of pairs of integral trace-zero matrices controls the second moment needed for the latter sieve.
+\end{quotation}
+
+\section{The prime mean}
+For an odd prime $p$, let $f(p)$ count ordered positive integer solutions of
+\begin{equation}\label{eq:es}
+  \frac4p=\frac1x+\frac1y+\frac1z .
+\end{equation}
+We follow Elsholtz and Tao~\cite{et}. Write $f_\I(p)$ for the count with $p\mid x$ and $(p,yz)=1$, and $f_\II(p)$ for the count with $p\mid y$, $p\mid z$ and $p\nmid x$. Clearing denominators shows that $p$ divides at least one of them. If it divided all three, the sum would be at most $3/p$. Thus $f(p)=3f_\I(p)+3f_\II(p)$, even when some denominators coincide.
+
+\begin{thm}\label{thm:mean}
+For $X\ge 3$ one has
+\[
+ \sum_{2<p\le X} f_\I(p)\ll X(\log X)^2.
+\]
+Consequently each of $\sum_{2<p\le X} f_\I(p)$, $\sum_{2<p\le X} f_\II(p)$ and $\sum_{2<p\le X} f(p)$ has order of magnitude $X(\log X)^2$ as $X\to\infty$.
+\end{thm}
+
+The second assertion uses the lower bounds for both types and the upper bound for Type~II in~\cite[Theorem~1.1]{et}. The upper bound there for Type~I has an additional factor $\log\log X$. The authors locate the loss in the short progressions of their argument and conjecture its removal~\cite[p.~5]{et}.
+
+By the prime number theorem, the average of $f_\I(p)$ over odd primes up to $X$ therefore lies between two positive multiples of $(\log X)^3$. Section~\ref{sec:disjoint} compares this mean with a lower bound for disjoint collections of solutions on almost all primes.
+
+\sect{Idea of the proof}
+In the parametrization $p=4acd-f$, $ef=4a^2d+1$, keep the sieve in $c$ near the boundaries of the parameter ranges and when $a,d$ are comparable. Elsewhere the larger of $a,d$ determines how to proceed. When $d$ is large we count pairs $e,f$ with product $1$ modulo $4a^2$. When $a$ is large we fix $d$ and view the factorizations as points on the upper half-plane. Factoring a positive kernel into three ball averages separates two geometric counting problems from the spectral estimate.
+
+\newpage
+\section{The scales in the parametrization}\label{sec:scales}
+It suffices to bound the sum for $X/2<p\le X$ with $X$ large and then sum a geometric series. Interchanging $y,z$ at a cost of at most two, take $y\le z$. By~\cite[Proposition~2.2, (2.6)--(2.7) and Lemma~2.8]{et}, each solution counted by $f_\I$ supplies positive integers satisfying
+\begin{equation}\label{eq:params}
+ p=4acd-f,\qquad ef=4a^2d+1,\qquad p/4<acd\le3p/4,\qquad (p,acd)=1.
+\end{equation}
+The parameters determine the solution, since $b=ce-a$ and $(x,y,z)=(abdp,acd,bcd)$. We can drop any further restrictions. In particular $f<4acd$ suffices. From now on $f$ without an argument denotes this factor.
+
+For example, $p=7$ and $(a,c,d,e,f)=(1,3,1,1,5)$ give $b=2$, hence
+\[
+ \frac47=\frac1{14}+\frac13+\frac16 .
+\]
+
+Write $a\sim A$ for $A\le a<2A$, with $A$ a power of two, and similarly $c\sim C$, $d\sim D$. A nonempty block satisfies $ACD\asymp X$. Set
+\[
+ L=\log X,\qquad W=L/\log L,\qquad t=\log(2C),\qquad
+ u=\min\{\log A,\log D,|\log(A/D)|\}.
+\]
+All logarithms are natural. We use $\EE$ for a factor $\exp(O(W))$, allowing the absolute constant to change. This absorbs any fixed powers of $L$ and of the divisor function $\tau(m)$ for positive $m\le X^{O(1)}$ by the classical divisor bound. We also use
+\begin{equation}\label{eq:weight}
+ B(m)=m/\varphi(m),\quad B(mn)\le B(m)B(n),\quad
+ B(m)\ll\sum_{j\mid m}1/j,\quad \sum_{m\le Y} B(m)\ll Y .
+\end{equation}
+The divisor majorant follows prime by prime with total loss at most $\zeta(2)$.
+
+\begin{prop}[Two bounds per block]\label{prop:block}
+The count of $(a,c,d,e,f)$ in~\eqref{eq:params} is $\ll XL/t$ in every block. For a sufficiently large absolute $K$, it is $\ll XL/u$ whenever
+\begin{equation}\label{eq:good}
+ u>K(t+W).
+\end{equation}
+\end{prop}
+
+\begin{proof}[Deduction of Theorem~\ref{thm:mean}]
+At fixed $C$ there are $O(1)$ choices for $\log A+\log D=L-\log C+O(1)$. For each choice, $u$ is a piecewise linear function of $\log A$ with boundedly many pieces and slopes of magnitude at least one. Thus $O_K(t+W)$ blocks fail~\eqref{eq:good}. Their total contribution is
+\[
+ \ll_K XL\sum_{C\text{ dyadic},\,C\ll X}\left(1+\frac Wt\right)
+ \ll_K XL(L+W\log L)\ll_K XL^2.
+\]
+Group the other blocks by $j=\lfloor u\rfloor\ge1$. By~\eqref{eq:good} there are $O(j+1)$ choices of $C$ per $j$ and $O(1)$ blocks per choice by the slope argument. Summing $(j+1)XL/j$ over $j\ll L$ gives $O(XL^2)$.
+\end{proof}
+
+\sect{The transition range}
+The first bound covers $A=1$, $D=1$, and the transition between the two sieves, including a strip of width $O_K(W)$ around $\log A=\log D$. Outside that strip a small power of $e^u$ absorbs the factors $\EE$ in the errors. We fix $K$ large enough for all these absorptions.
+
+\newpage
+\section{The first bound and an upper sieve}\label{sec:sieve}
+For fixed $a,d,f$ in~\eqref{eq:params}, the primes lie in the reduced class $-f\bmod 4ad$ since $(f,4ad)=1$. The Brun--Titchmarsh inequality~\cite[(A.10)]{et} gives $\ll C B(ad)/t$ choices, using the trivial bound for bounded $C$. Here and in later applications $X$ divided by the modulus is comparable to the length of the progression in the free parameter.
+
+\begin{lem}\label{lem:weighted}
+Uniformly in the blocks above,
+\[
+ \sum_{a\sim A,\ d\sim D} B(ad)\tau(4a^2d+1)\ll ADL .
+\]
+\end{lem}
+\begin{proof}
+Use~\eqref{eq:weight} with $s\mid a,r\mid d$ and coefficient $O(1/(sr))$. For $sr\le\sqrt{AD}$, apply~\cite[Proposition~1.4]{et} to $a=sa'$, $d=rd'$ with coefficient $4s^2r$. Its polynomial size hypothesis holds since
+\[
+ 4s^2r\le4AD\le4(AD/(sr))^2 .
+\]
+Enlarging the scaled upper endpoints by bounded factors to be at least two, we get a total $\ll ADL\sum_{s,r\ge1}\log(2sr)/(s^2r^2)\ll ADL$. For $sr>\sqrt{AD}$ the contribution per $a,d$ is
+\[
+ \ll(AD)^{-1/2}\tau(a)\tau(d)\tau(4a^2d+1)\ll 1
+\]
+by the divisor bound at scale $AD$.
+\end{proof}
+Appendix~\ref{sec:appendix} gives another proof of Lemma~\ref{lem:weighted}. Multiplying by $C/t$ proves the first bound of Proposition~\ref{prop:block}. Assume~\eqref{eq:good} henceforth.
+
+\begin{lem}[Upper sieve]\label{lem:sieve}
+Let $Z=e^{u/200}$ and let $M_0$ be even. In a finite sequence of integers $P$ with nonnegative weights, suppose the weight on $q\mid P$ is
+\begin{equation}\label{eq:distribution}
+ S(q)=g(q)Y+O(q^3R)\qquad(q\le Z^2,\ q\text{ squarefree},\ (q,M_0)=1).
+\end{equation}
+Here $Y,R\ge0$ and $g$ is multiplicative, with $0<g(\ell)\le 1/\ell$ and $g(\ell)=1/\ell+O(1/\ell^2)$ at each allowed prime $\ell$. The weight at primes $P>X/2$ is
+\begin{equation}\label{eq:upper}
+ \ll YB(M_0)/u+Z^{10}R .
+\end{equation}
+\end{lem}
+\begin{proof}
+Restrict all indices $k$ to squarefree $k\le Z$ coprime to $M_0$. Define $h$ multiplicatively by $h(\ell)=g(\ell)/(1-g(\ell))$, put $G=\sum_k h(k)$ and choose $\lambda_k$ by
+\[
+ \sum_{k:\,r\mid k}\lambda_k g(k)=\mu(r)h(r)/G
+\]
+for the same set of indices $r$. Möbius inversion gives $\lambda_1=1$ and $|\lambda_k|\le h(k)/g(k)\le k$. Since $Z<X/2$, the square $(\sum_{k\mid P}\lambda_k)^2$ majorizes the desired indicator, also for sequences containing zero or negative terms.
+
+\newpage
+Expanding this square and using~\eqref{eq:distribution} at $\operatorname{lcm}(j,k)$ costs $O(Z^{10}R)$ in errors, since there are at most $Z^2$ pairs. The main term is
+\[
+ Y\sum_{j,k}\frac{\lambda_jg(j)\lambda_kg(k)}{g((j,k))}
+ =Y\sum_r\frac{1}{h(r)}\left(\sum_{k:\,r\mid k}\lambda_k g(k)\right)^2
+ =Y/G .
+\]
+Here $1/g((j,k))=\sum_{r\mid(j,k)}1/h(r)$. To bound $G$ from below, expand the product of $1+h(\ell)$ over allowed primes $\ell\le Z^{1/4}$. With probabilities proportional to the terms in the expansion, the mean log of the corresponding divisor is
+\[
+ \sum_{\substack{\ell\le Z^{1/4}\\\ell\nmid M_0}}g(\ell)\log\ell
+ \le \tfrac14\log Z+O(1).
+\]
+At least half the weight lies on divisors $\le Z$. Since $1+h(\ell)=(1-g(\ell))^{-1}$, Mertens' estimates give $G\gg(\log Z)/B(M_0)$. This proves~\eqref{eq:upper}.
+\end{proof}
+
+\section{The range \texorpdfstring{$D>A$}{D greater than A}}\label{sec:largeD}
+For $f\le\sqrt D$ fix $a,c,f$. By~\eqref{eq:params} we have $(f,4a)=1$, so $d$ is determined modulo $f$. The primes lie in one class modulo $4acf$. Any class containing an actual solution is reduced since $(p,ac)=1$ and $f<p$. As $X/(4acf)\asymp D/f\ge\sqrt D$, Brun--Titchmarsh gives $\ll DB(acf)/(f\log D)$ choices. Using~\eqref{eq:weight} and $\sum_{f\le Y}B(f)/f\ll\log(2Y)$ costs $O(X)$ in total.
+
+Now take $f>\sqrt D$. Split $f\sim F$, $e\sim H$. There are $O(L)$ pairs of dyadic scales, since
+\[
+ FH\asymp A^2D,\qquad F\ll ACD,\qquad H\ll A^2\sqrt D .
+\]
+Fix $a,c$ and put $M=4a^2$. Enlarge the set to all pairs in these two intervals with $ef\equiv1\pmod M$. Then $d=(ef-1)/M$ is integral. Sieve the sequence
+\begin{equation}\label{eq:Psieve}
+ P=4acd-f,\qquad aP=f(ce-a)-c.
+\end{equation}
+Use $M_0=2ac$. For squarefree $q$ coprime to $2ac$, exactly $\varphi(q)$ pairs of residues $(e,f)$ modulo $q$ give $q\mid P$. Indeed $f$ must be a unit, and then $e$ is uniquely determined.
+
+\begin{lem}[Modular inverses in two progressions]\label{lem:modinv}
+For each of these residue pairs, the number of $e\sim H$, $f\sim F$ in the pair with $ef\equiv1\pmod M$ is
+\begin{equation}\label{eq:modinv}
+ \frac{HF\varphi(M)}{q^2 M^2}
+ +O\left(\EE\left(\sqrt M+1+\frac{H+F}M\right)\right).
+\end{equation}
+\end{lem}
+\begin{proof}
+The two progressions have step $q$ coprime to $M$ and lengths $H/q+O(1)$ and $F/q+O(1)$. Split each into complete periods of $M$ terms and one incomplete period. Two complete periods give exactly $\varphi(M)$ pairs. A complete and an incomplete period of length $b$ give $b\varphi(M)/M+O(\tau(M))$, by Möbius inversion for the units in the latter.
+
+\newpage
+For the two incomplete periods, let $u_j,v_k$ be the normalized additive Fourier coefficients of their indicators on $\Z/M\Z$. The geometric sum gives
+\[
+ |u_j|\ll(1+|qj|_M)^{-1},\qquad |v_k|\ll(1+|qk|_M)^{-1},
+\]
+where $|j|_M$ is the least absolute residue. Fourier inversion gives the count as
+\[
+ \sum_{j,k\bmod M}u_j v_k
+ \sum_{x\bmod M}^{*}\exp\big(2\pi i(jx+kx^{-1})/M\big).
+\]
+The star restricts to units. The zero pair gives the expected main term. For all other pairs the inner sum is at most $\tau(M)\sqrt{M(j,k,M)}$ in magnitude by the Weil--Estermann bound~\cite[Corollary~11.12]{ik}.
+
+Reindexing both frequencies by $q$ leaves the gcd unchanged. Majorize its square root by $\sum_{r\mid(j,k,M)}\sqrt r$. For each $r\mid M$ the sum of $(1+|j|_M)^{-1}$ over nonzero multiples of $r$ is $O(\log(2M)/r)$. Omitting the zero pair, we therefore get an error
+\[
+ \ll \tau(M)\sqrt M\sum_{r\mid M}\sqrt r
+ \left(\frac{\log(2M)}r+\frac{\log^2(2M)}{r^2}\right)
+ \ll \EE\sqrt M .
+\]
+Adding the complete periods and rounding lengths gives~\eqref{eq:modinv}.
+\end{proof}
+
+By Lemma~\ref{lem:modinv},~\eqref{eq:distribution} holds for~\eqref{eq:Psieve} with
+\[
+ g(q)=\frac{\varphi(q)}{q^2},\qquad Y=\frac{HF\varphi(M)}{M^2}\ll D,\qquad
+ R\ll\EE(A+\sqrt D+CD/A+1)\ll D e^{-u/3}.
+\]
+Indeed $D/A\ge e^u$, $D,A\ge e^u$, and $\log C$ and $W$ are small relative to $u$ by~\eqref{eq:good}. Since $Z^{10}=e^{u/20}$, Lemma~\ref{lem:sieve} bounds the count per $a,c,H,F$ by $\ll D B(ac)/u$. Summing yields $O(XL/u)$ as required.
+
+\section{Small factors when \texorpdfstring{$A>D$}{A greater than D}}\label{sec:roots}
+For the rest of the proof of Proposition~\ref{prop:block} assume $A>D$ and put
+\[
+ U=(A/D)^{1/20}.
+\]
+Then $C\le U$ by~\eqref{eq:good}. For $f\le A/U$, fix $c,d,f$. Write $\rho_d(f)$ for the number of roots of $4a^2d+1\equiv0\pmod f$. Each root gives a class for $p$ modulo $4cdf$. For an actual solution the class is reduced by~\eqref{eq:params} and $f<p$. Since $X/(4cdf)\asymp A/f$ and $\log(A/f)\ge u/20$, Brun--Titchmarsh gives $\ll A B(cdf)/(fu)$ choices per root.
+
+\begin{lem}[Weighted root count]\label{lem:roots}
+One has
+\begin{equation}\label{eq:rhobound}
+ \sum_{d\sim D} B(d)\sum_{f\le A}\frac{B(f)\rho_d(f)}f\ll DL .
+\end{equation}
+\end{lem}
+
+\newpage
+\begin{proof}
+We give the details of a variant of~\cite[(7.10)]{et}. For any $m\ge1$, $\rho_m$ vanishes at even arguments. At odd primes away from $m$ the roots are simple, so the count at a prime power equals the count at the prime. There are no roots at primes dividing $m$. Thus $\rho_m$ is submultiplicative, $\rho_m(j)\le\tau(j)$, and for odd $j$,
+\[
+ \rho_m(j)\le\sum_{k\mid j}\left(\frac{-m}{k}\right).
+\]
+The Jacobi-symbol inequality follows on prime powers, and every local sum on the right is nonnegative. For $s\in\Z_{\ge1}$ and $V,Y\ge1$ we claim
+\begin{equation}\label{eq:rho}
+ \sum_{b\le V}\sum_{j\le Y}\frac{\rho_{sb}(j)}j\ll V\log(2Y)\log(2s).
+\end{equation}
+The preceding majorant bounds the left side by
+\[
+ \sum_{\substack{k\le Y\\k\ {\rm odd}}}\frac1k
+ \left(\sum_{\substack{v\le Y/k\\v\ {\rm odd}}}\frac1v\right)
+ \sum_{b\le V}\left(\frac{-sb}{k}\right).
+\]
+For $k\le V$ the squares cost $O(V\log(2Y))$ by convergence of $\sum 1/n^2$. For the nonsquares the $b$-sum is $O(k)$, since the symbol either vanishes identically or is a constant times a nonprincipal character modulo $k$. In $V<k\le sV$ the trivial bound gives $O(V\log(2Y)\log(2s))$.
+
+For $k>sV$ fix $b$. Extended by zero to even $k$, the symbol is the Kronecker character for the negative discriminant $-4sb$. It is odd, so its partial sums are $O(sb)$ by periodicity modulo $4sb$. Summation by parts against the decreasing weight costs $O(\log(2Y))$ per $b$. This proves~\eqref{eq:rho}.
+
+Expand the two weights in~\eqref{eq:rhobound} by~\eqref{eq:weight} with $d=sb$, $f=rj$. Using $\rho_{sb}(rj)\le\tau(r)\rho_{sb}(j)$ and~\eqref{eq:rho} with $V=2D/s$, $Y=A/r$ gives
+\[
+ \ll DL\sum_{s,r\ge1}\frac{\log(2s)\tau(r)}{s^2r^2}\ll DL .\qedhere
+\]
+\end{proof}
+
+By~\eqref{eq:weight}, summing the progression bounds over $c,d,f$ now costs $O(XL/u)$. The remaining factors may be too large to leave a long progression in $a$. We count them with $d$ fixed.
+
+\section{Factorizations as points in the upper half-plane}\label{sec:points}
+Take $f>A/U$, $f\sim F$ with $A/(2U)<F\ll ACD$, and fix $c,d$. On the upper half-plane $\HH$ use hyperbolic distance $\dist$ and area $d\mu=dx\,dy/y^2$. Let $\Zd$ be the set of points
+\begin{equation}\label{eq:mat}
+ z_\alpha=\frac nf+\frac{i}{\sqrt d\,f},\qquad
+ \alpha=\begin{pmatrix}dn&-e\\df&-dn\end{pmatrix},\qquad
+ n\in\Z,\quad e,f\in\Z_{>0},\quad ef=1+dn^2 .
+\end{equation}
+The matrix has trace zero and determinant $d$. It fixes $z_\alpha$ by fractional linear action. The imaginary and real parts recover $f,n$ and hence $e$. All matrices are primitive since $(e,dn)=1$.
+
+\newpage
+The original points have $n=2a$ and give $P_\alpha=2cdn-f=p$. We will sieve this same integer $P_\alpha$ on all of~\eqref{eq:mat}, with a nonnegative weight. Set $y_0=A/F$ and $z_0=iy_0$. For the original points,
+\begin{equation}\label{eq:location}
+ \frac1{dU}\ll y_0\ll U,\qquad
+ \cosh\dist(z_0,z_\alpha)=\frac{|z_\alpha|^2+y_0^2}{2y_0\operatorname{Im} z_\alpha}
+ \ll A\sqrt d ,
+\end{equation}
+since $C\le U$, $n\asymp A$ and $f\asymp F$.
+
+Let $\Gamma$ be the image of $\Gamma_0(d)$ in $\PSL(\R)$. Modulo $d$ each matrix in~\eqref{eq:mat} has image and kernel equal to the first coordinate line, with upper right entry a unit. The upper triangular group preserves this description. Conjugation by a determinant-one matrix acts by change of basis on the form
+\[
+ Q_\alpha(v)=\det(v,\alpha v)=df\,v_1^2-2dn\,v_1v_2+e\,v_2^2.
+\]
+In particular it preserves positive definiteness and so preserves the sign condition in~\eqref{eq:mat}. Hence $\Gamma$ preserves $\Zd$. Conversely, any $\SL(\Z)$ conjugacy between two such matrices preserves the kernel line modulo $d$ and belongs to $\Gamma_0(d)$. This also holds for simultaneous conjugacies of pairs.
+
+\begin{lem}[Number of orbits]\label{lem:orbits}
+For $H_d=|\Gamma\backslash\Zd|$ one has
+\begin{equation}\label{eq:orbits}
+ H_d\ll\EE\sqrt d,\qquad
+ \sum_{d\sim D}B(d)H_d\ll D^{3/2}.
+\end{equation}
+\end{lem}
+\begin{proof}
+Since $Q_\alpha$ determines $\alpha$, the preceding injection bounds $H_d$ by the number of positive integral forms $[a,2b,c']$ with $ac'-b^2=d$ and $|2b|\le a\le c'$. These letters are local to the proof. Indeed take a shortest primitive first vector, complete to an oriented integral basis and translate the second vector by an integral multiple of the first to reduce the mixed term. In particular $a\ll\sqrt d$.
+
+For each $a$, $b$ solves $b^2\equiv-d\pmod a$ in an interval of length $a$, and $c'$ is determined. For integers $v,h$ with $h\ge1$ we use
+\begin{equation}\label{eq:sqrt}
+ \#\{b\bmod h:b^2\equiv v\bmod h\}\le4^{\omega(h)}\sqrt{(h,v)},
+\end{equation}
+where $\omega(h)$ counts distinct prime divisors. Modulo $\ell^j$ there are $\ell^{\lfloor j/2\rfloor}$ roots of zero. Otherwise the valuation must be even, say $2k<j$, and reduction to a unit gives at most $4\ell^k$ roots, also at two. Summing~\eqref{eq:sqrt} gives
+\[
+ H_d\ll\EE\sum_{a\ll\sqrt d}\sum_{h\mid(a,d)}\sqrt h
+ \ll\EE\sqrt d\sum_{h\mid d}h^{-1/2}\ll\EE\sqrt d.
+\]
+
+For the second sum take $a\ll\sqrt D$, $|b|\le a/2$, $c'\ll D/a$. If $h\mid d$, then $ac'\equiv b^2\pmod h$ gives $\ll D(a,h)/(ah)+1$ choices for $c'$. There are $O(a)$ choices for $b$. Using $(a,h)\le\sum_{k\mid(a,h)}k$, the total number of forms for this $h$ is
+\[
+ \ll\sum_{a\ll\sqrt D}\left(\frac{D(a,h)}h+a\right)
+ \ll D^{3/2}\tau(h)/h+D.
+\]
+Multiply by $1/h$ and sum over $h\le2D$ using~\eqref{eq:weight}. The result follows from convergence of $\sum_h\tau(h)/h^2$ and $D\log(2D)\ll D^{3/2}$.
+\end{proof}
+
+\newpage
+\section{A bound for pairs of points}\label{sec:pairs}
+When we square a sum of ball indicators, each pair contributes the area of an intersection. The following estimate counts the pairs that are close enough to contribute. Its dependence on $d$ is important because we shall take balls of area comparable to $\sqrt d$.
+
+\begin{lem}\label{lem:pairs}
+For $1\le M\ll d$ let $N_d(M)$ count ordered pairs in $\Zd$ modulo simultaneous $\Gamma$ action with $\cosh\dist(z_\alpha,z_\beta)\le M$. Then
+\begin{equation}\label{eq:pair}
+ N_d(M)\ll\EE(\sqrt d+M).
+\end{equation}
+\end{lem}
+\begin{proof}
+The diagonal costs $H_d$. For distinct points put
+\[
+ \gamma=-\alpha\beta/d,\qquad m=\tr\gamma .
+\]
+The product $\alpha\beta$ vanishes modulo $d$ by~\eqref{eq:mat}, so $\gamma\in\SL(\Z)$. Since $\alpha^2=\beta^2=-dI_2$, we have $\alpha\gamma\alpha^{-1}=\gamma^{-1}$ and $\beta=\alpha\gamma$. Direct multiplication and~\eqref{eq:mat} give
+\[
+ m=e_\alpha f_\beta+e_\beta f_\alpha-2dn_\alpha n_\beta
+   =2\cosh\dist(z_\alpha,z_\beta).
+\]
+Thus $3\le m\le2M$. By Section~\ref{sec:points} it suffices to count simultaneous $\SL(\Z)$ conjugacy classes of $(\gamma,\alpha)$. We may first count $\GL(\Z)$ classes, losing at most a factor two.
+
+\sect{The lattice of a pair}
+Fix $m$. The polynomial $T^2-mT+1$ is irreducible over $\Q$. Let $K_m=\Q(\sqrt{m^2-4})$ and $\xi=(m+\sqrt{m^2-4})/2$. Identify $\Q^2$ with $K_m$ so that $\gamma$ acts by multiplication by $\xi$. Indeed the field $\Q[\gamma]\simeq K_m$ acts on $\Q^2$, which consequently has dimension one over that field. The image of $\Z^2$ is a full lattice $I$. Since $\xi^{-1}=\bar\xi$, the relation with $\alpha$ gives
+\[
+ \alpha(x)=\lambda\bar x,\qquad
+ \lambda\bar\lambda=-d,\qquad \lambda\bar I\subset I .
+\]
+Indeed $\alpha(\xi x)=\bar\xi\alpha(x)$, so $\lambda=\alpha(1)$, and the norm follows by squaring. The quotient $I/(\lambda\bar I)$ has order $d$ and is cyclic by primitivity of $\alpha$ and Smith normal form.
+
+Any change of identification commutes with multiplication by $\xi$, so it multiplies by some $v\in K_m^\times$. It sends
+\begin{equation}\label{eq:scaling}
+ (I,\lambda)\longmapsto(vI,(v/\bar v)\lambda).
+\end{equation}
+Conversely these data up to~\eqref{eq:scaling} determine the simultaneous integral conjugacy class, by choosing a lattice basis.
+
+\sect{The multiplier order}
+Put $\OO=(I:I)=\{x\in K_m:xI\subset I\}$. This order contains $\Z[\xi]$, whose discriminant is $m^2-4$. Thus $\Delta=\operatorname{disc}\OO$ divides $m^2-4$ with square quotient. There are at most $\tau(m^2-4)$ possibilities for $\OO$, since a quadratic order is determined by its index in the maximal order. Indeed, modulo $\Z$ the maximal order is infinite cyclic.
+
+\newpage
+The lattice $I$ is invertible as a fractional $\OO$-ideal. To see this directly, scale it to $\Z+\tau\Z$, where $a\tau^2+b\tau+c'=0$ is a primitive integral equation. Multiplying the two basis vectors by $x+y\tau$ for $x,y\in\Z$ shows that the multiplier condition is $a\mid yb$ and $a\mid yc'$, equivalently $a\mid y$. Hence
+\[
+ \OO=\Z+a\tau\Z,\qquad aI\bar I=\OO.
+\]
+The latter product is spanned by $a,a\tau,a\bar\tau,c'$ and contains $1$ since $a(\tau+\bar\tau)=-b$. In particular $[\bar I]=[I]^{-1}$ in the ordinary ideal class group.
+
+\sect{An ideal of index $d$}
+Set $J=(\lambda)\bar I I^{-1}$. This integral invertible ideal is unchanged by~\eqref{eq:scaling}, since $(v/\bar v)\bar v/v=1$. The equality $JI=\lambda\bar I$ shows that $\OO/J$ has order $d$ and is cyclic additively. Indeed $I/JI$ is invertible over the finite ring $\OO/J$ and hence free of rank one, by decomposing that ring into local factors.
+
+A unital ring with cyclic additive group of order $d$ is $\Z/d\Z$, since its characteristic equals the additive exponent. Writing $\OO=\Z[\omega]$, we obtain $J=(d,\omega-r)$ for a root $r$ of the monic quadratic of $\omega$ modulo $d$. As $(2r-\Tr\omega)^2\equiv\Delta\pmod d$, the number of choices for $J$ is at most
+\[
+ \EE\sqrt{(d,\Delta)}\le\EE\sqrt{(d,m^2-4)}
+\]
+by~\eqref{eq:sqrt}, allowing a factor two in recovering $r$.
+
+\sect{Classes and units}
+Since $[\bar I]=[I]^{-1}$, a given $J$ requires $[I]^2=[J]^{-1}$. The solutions, if any, form a coset of the kernel of squaring. We bound the $2$-torsion of the ordinary class group by $O(\tau(|\Delta|))$. Any class of order dividing two admits $I=\eta\bar I$, with $\eta\bar\eta=\pm1$ by covolumes. The classes admitting norm $-1$, if any, inject into the classes admitting norm $1$ by division by one fixed negative case.
+
+For norm $1$, write $\eta=\mu/\bar\mu$ by taking $\mu=1+\eta$ unless $\eta=-1$, when a nonzero trace-zero element works. Then $I/\mu$ is invariant under conjugation. Scale rationally to an integral ideal contained in no $j\OO$ with $j>1$. Its quotient is cyclic by Smith normal form, so the ideal is $(h,\omega-r)$ as above. Invariance gives $2r\equiv\Tr\omega\pmod h$. Thus $h\mid\Delta$ and there are at most two choices of $r$ per $h$, proving the bound.
+
+Fix a representative $I$ of each class. For fixed $I,J$ the choices of $\lambda$ differ by units of $\OO$. Multiplication by $v/\bar v$ for $v\in\OO^\times$ preserves the class of the pair by~\eqref{eq:scaling}. This subgroup contains all fourth powers, since $(v/\bar v)^2=v^4$ for units. Its index is bounded absolutely by the unit theorem in the real quadratic maximal order, whose unit group has rank one and torsion $\{\pm1\}$.
+
+We have proved an upper bound $\EE\sqrt{(d,m^2-4)}$ per trace, allowing arbitrary prime powers in $d$. Since $m^2\equiv4\pmod g$ has $O(\EE)$ roots for $g\mid d$ by~\eqref{eq:sqrt},
+\[
+ \sum_{3\le m\le2M}\sqrt{(d,m^2-4)}
+ \ll\EE\sum_{g\mid d}\sqrt g(M/g+1)
+ \ll\EE(M+\sqrt d).
+\]
+Adding the diagonal by~\eqref{eq:orbits} proves~\eqref{eq:pair}.
+\end{proof}
+
+\newpage
+\section{Local proportions on congruence covers}\label{sec:cover}
+Take squarefree $q$ with $(q,2cd)=1$ and let $\Lambda$ be the image of $\Gamma_0(d)\cap\Gamma(q)$ in $\Gamma$. Here $\Gamma(q)$ denotes the principal congruence subgroup. Put $I_q=[\Gamma:\Lambda]\le q^3$. Indeed $\Gamma_0(d)$ surjects modulo $q$ onto $\SL(\Z/q\Z)$ by the Chinese remainder theorem and surjectivity of integral reduction. The latter follows, for instance, by elementary row operations over the prime power factors. The order of this finite group is $\prod_{\ell\mid q}\ell(\ell^2-1)$. Passing to the effective quotient preserves uniform probabilities for conjugation since the center acts trivially.
+
+The subset $\Zd(q)$ defined by $q\mid P_\alpha$ is $\Lambda$-invariant. At a prime $\ell\mid q$ all matrices of trace zero and determinant $d$ form one $\SL(\FF_\ell)$ orbit. Their characteristic polynomial has distinct roots over the algebraic closure, so they are conjugate under $\GL(\FF_\ell)$. The centralizer has surjective determinant, being the diagonal torus in a suitable basis or the multiplicative group of the quadratic field with its norm. Hence the conjugating determinant can be adjusted to one.
+
+Since $d$ is invertible modulo $\ell$, all these matrices have the form~\eqref{eq:mat} over $\FF_\ell$. The total count is
+\[
+ \ell(\ell-1)+\ell(1+\chi_\ell(-d))=\ell(\ell+\chi_\ell(-d)),
+\]
+where $\chi_\ell$ is the quadratic character. The first term counts $f\ne0$. For $f=0$ one needs $dn^2=-1$ and $e$ is free. Exactly $\ell-1$ matrices give $f=2cdn$, since $n$ must be nonzero, and each such $n$ determines $e,f$. Define $g$ multiplicatively on the allowed squarefree integers by
+\begin{equation}\label{eq:local}
+ g(\ell)=\frac{\ell-1}{\ell(\ell+\chi_\ell(-d))}.
+\end{equation}
+These local factors satisfy both bounds in Lemma~\ref{lem:sieve}.
+
+\begin{lem}[Orbit weights]\label{lem:lifts}
+With subscripts denoting stabilizers, put $m_d=\sum_{z\in\Gamma\backslash\Zd}|\Gamma_z|^{-1}\le H_d$. Then
+\begin{equation}\label{eq:weights}
+ \sum_{z\in\Lambda\backslash\Zd(q)}|\Lambda_z|^{-1}=I_q\,g(q)m_d .
+\end{equation}
+\end{lem}
+
+\begin{proof}
+For each representative $z$ downstairs, the fraction of cosets in $\Lambda\backslash\Gamma$ carrying $z$ to $\Zd(q)$ equals $g(q)$ by~\eqref{eq:local} and the Chinese remainder theorem. The cosets giving the orbit of $\gamma z$ form an orbit under right multiplication by $\Gamma_z$, of size $|\Gamma_z|/|\Lambda_{\gamma z}|$. Dividing by $|\Gamma_z|$ and summing proves~\eqref{eq:weights}, also at elliptic points.
+\end{proof}
+Write $V_\Gamma$ for the area of $\Gamma\backslash\HH$. We have $V_\Gamma\gg d$ by the index formula
+\[
+ [\PSL(\Z):\Gamma]=d\prod_{\ell\mid d}(1+1/\ell),
+\]
+obtained by counting primitive vectors up to unit scaling modulo each prime power. The area upstairs is $I_q V_\Gamma$.
+
+\newpage
+\section{The three ball operators}\label{sec:balls}
+For $R\ge2$ let $k_R(z,w)=\ind_{\cosh\dist(z,w)\le R}$, with mass $v_R=2\pi(R-1)$. Write $T_R$ for convolution by $k_R$ on $\Lambda$-automorphic functions. Thus we integrate the function on the full plane against $k_R$, or equivalently use the kernel summed over group elements on a fundamental domain.
+
+\begin{lem}[Spectral estimate]\label{lem:norm}
+Uniformly for the congruence groups above, on the subspace of mean-zero functions,
+\begin{equation}\label{eq:norm}
+ \|T_R\|_{L^2_0\to L^2_0}\ll R^{3/4}\log(2R).
+\end{equation}
+\end{lem}
+\begin{proof}
+Selberg's $3/16$ theorem~\cite{selberg} bounds the nonconstant Laplace spectrum below by $3/16$. In Golubev and Kamber~\cite[Proposition~7.2, (3)$\Rightarrow$(1), pp.~16--18]{gk} take their exponent $p=4$, since $1/4-(1/2-1/4)^2=3/16$. Their result applies also to finite-area orbifolds. For the normalized circular average $A_r$ at distance $r$ it gives $\|A_r\|_{L^2_0\to L^2_0}\le(1+r)e^{-r/4}$. Integrating in polar coordinates yields
+\[
+ \|T_R\|_{L^2_0\to L^2_0}\le 2\pi\int_0^{\acosh R}
+ (1+r)e^{-r/4}\sinh r\,dr\ll R^{3/4}\log(2R).\qedhere
+\]
+\end{proof}
+
+\sect{A common weight for all $q$}
+Take a sufficiently large absolute $B_0$ and set
+\[
+ R_1=B_0d,\qquad R_2=B_0 A/d,\qquad R_3=B_0\sqrt d .
+\]
+All three are at least two by~\eqref{eq:good}. For kernels on $\HH$ define $(k*k^\prime)(z,w)=\int_{\HH}k(z,x)k^\prime(x,w)\,d\mu(x)$. Take
+\[
+ \mathcal K(z,w)=(k_{R_1}*k_{R_2}*k_{R_3})(z,w).
+\]
+This kernel is nonnegative and compactly supported in $w$ at each fixed $z$. Its mass $v_{R_1}v_{R_2}v_{R_3}$ is comparable to $A\sqrt d$. The middle operator will supply a saving in $A/d$. We first verify that the weight does not lose any original point.
+
+Put $r_j=\acosh R_j$. Choose $B_0$ so that each $r_j>3$ and the distance bound in~\eqref{eq:location} implies $\dist(z_0,z_\alpha)\le\sum_j(r_j-2)$. This is possible since $\acosh R\ge\log R$ and $R_1R_2R_3=B_0^3 A\sqrt d$. Split the geodesic from $z_0$ to $z_\alpha$ into three lengths between zero and $r_j-2$, respectively, by allocating the length successively. Move each interior point independently in a unit ball around its location. By the triangle inequality all three new lengths stay within their radii. This argument allows zero lengths, even coincident endpoints. The two unit balls in the convolution give
+\begin{equation}\label{eq:majorant}
+ \mathcal K(z_0,z_\alpha)\gg1
+\end{equation}
+for every original point.
+
+\newpage
+\section{Second moments of the two outer balls}
+On the cover $\Lambda\backslash\HH$ define
+\[
+ v(z)=\sum_{\gamma\in\Lambda}k_{R_1}(z,\gamma z_0),\qquad
+ w(z)=\sum_{\zeta\in\Zd(q)}k_{R_3}(z,\zeta).
+\]
+The first sum uses group elements and the second uses distinct points. Both are locally finite, since the group acts properly discontinuously and~\eqref{eq:mat} allows only finitely many points in any compact set.
+
+\begin{lem}\label{lem:l2}
+With respect to hyperbolic area on the cover,
+\begin{equation}\label{eq:l2}
+ \|v\|_2^2\ll\EE dU,\qquad \|w\|_2^2\ll\EE I_q d .
+\end{equation}
+\end{lem}
+\begin{proof}
+Two balls of parameter $R$ with centers $z,z'$ at distance $h$ intersect only when $\cosh h\le2R^2$. For their midpoint $m$ the hyperbolic cosine law gives
+\[
+ \cosh\dist(x,z)+\cosh\dist(x,z')
+   =2\cosh(h/2)\cosh\dist(x,m).
+\]
+Thus the overlap lies in the ball of parameter $R/\cosh(h/2)$ about $m$ and has area $\ll R/\sqrt{\cosh h}$.
+
+For $v$, unfold one sum to obtain the sum of overlaps for $z_0,\gamma z_0$ over $\gamma\in\Lambda$. We may enlarge to $\Gamma$. For $1\le M\ll d^2$, the number with $\cosh\dist(iy_0,\gamma iy_0)\le M$ is
+\begin{equation}\label{eq:centercount}
+ \ll\EE(1+M/d+\sqrt M\,U).
+\end{equation}
+Indeed for $\gamma=\left(\begin{smallmatrix}a&b\\dk&h\end{smallmatrix}\right)$ the distance condition reads
+\[
+ a^2+h^2+(b/y_0)^2+(dky_0)^2\le 2M .
+\]
+For each $b,k$ the determinant gives $ah=1+dbk$. A nonzero right hand side has $O(\EE)$ factorizations, since its magnitude is $O(M)$. The zero case requires $d=1$, $bk=-1$ and costs $O(\sqrt M)$. There are $\ll(1+\sqrt M y_0)(1+\sqrt M/(dy_0))$ pairs $b,k$. Now use~\eqref{eq:location}.
+
+Summing the overlap bound over dyadic upper endpoints $M$ using~\eqref{eq:centercount} gives
+\[
+ \|v\|_2^2
+ \ll\EE R_1\sum_{\substack{M\ll d^2\\M\ \mathrm{dyadic}}}
+ \frac{1+M/d+\sqrt M\,U}{\sqrt M}
+ \ll\EE d U.
+\]
+For $w$, expand the square and group the ordered pairs by simultaneous $\Lambda$ action. Unfolding each orbit gives its full-plane overlap divided by the order of its pair stabilizer. Each $\Gamma$-orbit of pairs splits into at most $I_q$ orbits upstairs, even before imposing the local conditions. By Lemma~\ref{lem:pairs},
+\[
+ \|w\|_2^2
+ \ll\EE I_q R_3\sum_{\substack{M\ll d\\ M\ \mathrm{dyadic}}}
+ \frac{\sqrt d+M}{\sqrt M}
+ \ll\EE I_q d.\qedhere
+\]
+\end{proof}
+
+\newpage
+\section{Completion of the upper bound}
+We apply Lemma~\ref{lem:sieve} to $P_\alpha=2cdn-f$ for $z_\alpha\in\Zd$, with weights $\mathcal K(z_0,z_\alpha)$. The support is finite. For allowed $q$ the divisibility sum is
+\begin{equation}\label{eq:kernel}
+ S(q)=\sum_{z_\alpha\in\Zd(q)}\mathcal K(z_0,z_\alpha)
+     =\langle v,T_{R_2}w\rangle_{\Lambda\backslash\HH}.
+\end{equation}
+Indeed, unfolding the group sum in $v$ gives the full-plane integral of $k_{R_1}(z,z_0)(T_{R_2}w)(z)$. Expanding $w$ then gives the convolution. More explicitly, the integral after unfolding is
+\[
+ \int_{\HH}\int_{\HH} k_{R_1}(z_0,z)k_{R_2}(z,z')
+ \sum_{\zeta\in\Zd(q)} k_{R_3}(z',\zeta)\,d\mu(z')\,d\mu(z).
+\]
+All terms are nonnegative. The cover varies with $q$ but the underlying weighted sequence in~\eqref{eq:kernel} is fixed.
+
+For $v$ each group element contributes to the unfolding, even when $z_0$ has nontrivial stabilizer. For $w$ an orbit contributes the mass of a ball divided by the order of the stabilizer. Thus by~\eqref{eq:weights},
+\[
+ \int_{\Lambda\backslash\HH}v\,d\mu=v_{R_1},\qquad
+ \int_{\Lambda\backslash\HH}w\,d\mu=v_{R_3}I_q g(q)m_d .
+\]
+On constants $T_{R_2}$ acts by $v_{R_2}$. Hence the contribution of the constant projection is $g(q)Y$ with
+\[
+ Y=\frac{v_{R_1}v_{R_2}v_{R_3}\,m_d}{V_\Gamma}\ll\frac{A H_d}{\sqrt d}.
+\]
+On subtracting the two means, the norms of $v,w$ can only decrease. By Cauchy--Schwarz,~\eqref{eq:norm},~\eqref{eq:l2} and $I_q\le q^3$, the remaining term is
+\[
+ \ll\EE q^{3/2}d U^{1/2}(A/d)^{3/4}
+ \ll\EE q^{3/2}A(D/A)^{9/40}
+ \ll q^3 A e^{-u/6}.
+\]
+The factor $d(A/d)^{3/4}=A(d/A)^{1/4}$ supplies the saving. The possible loss at the center $z_0$ is $U^{1/2}=(A/D)^{1/40}$, leaving exponent $1/4-1/40=9/40$. The last inequality uses~\eqref{eq:good} with large absolute $K$.
+
+Take $M_0=2cd$ and $R=A e^{-u/6}$ in~\eqref{eq:distribution}. The error in~\eqref{eq:upper} is $A e^{-7u/60}$. Thus by~\eqref{eq:majorant} the number of original points per $c,d,F$ is
+\[
+ \ll \frac Au\left(1+\frac{B(cd)H_d}{\sqrt d}\right).
+\]
+For this fixed $F$, equations~\eqref{eq:weight} and~\eqref{eq:orbits} now give a total
+\[
+ \ll \frac{A}{u}\bigg(CD+\frac{C}{\sqrt D}\sum_{d\sim D}B(d)H_d\bigg)
+ \ll \frac{ACD}{u}\ll\frac Xu.
+\]
+The $O(L)$ possible $F$ give the remaining bound in Proposition~\ref{prop:block}, proving Theorem~\ref{thm:mean}.
+
+\newpage
+\section{Disjoint collections and the distribution over primes}\label{sec:disjoint}
+In this section we also use the lower bound for disjoint collections in the companion draft~\cite[Theorem~1]{typical}. The proof of Theorem~\ref{thm:mean} above is independent of that result.
+
+For each odd prime $p$ let $D(p)$ be the largest integer $d$ such that we can choose $d$ solutions of each type with no denominator occurring twice in the entire collection. The companion counts sorted triples. Each sorted triple of Type~I can be put in our order by moving its unique multiple of $p$ to the first position and arranging the other two in increasing order. Similarly the unique nonmultiple goes first for Type~II. In particular,
+\[
+ D(p)\le\min\{f_\I(p),f_\II(p)\}.
+\]
+
+\begin{cor}\label{cor:dyadic}
+Choose a prime uniformly in $(X/2,X]$ and write $\mathbb P_X,\mathbb E_X$ for probability and expectation. For $g$ equal to $D$, $f_\I$, $f_\II$ or $f$, one has
+\begin{equation}\label{eq:means}
+ \mathbb E_X g(p)\asymp(\log X)^3,\qquad
+ \sum_{X/2<p\le X} g(p)\asymp X(\log X)^2 .
+\end{equation}
+For each fixed $J>0$ there is $c_J>0$ such that, uniformly for $T\ge1$,
+\[
+ \mathbb P_X\!\left(c_J(\log X)^3\le D(p)\le f(p)\le T(\log X)^3\right)
+ \ge 1-O_J((\log X)^{-J})-O(1/T).
+\]
+\end{cor}
+\begin{proof}
+In~\cite[Theorem~1]{typical} choose $h=X/2$, which satisfies $X^{1-\delta}\le h\le X/2$ for all sufficiently large $X$. It gives $\mathbb P_X(D(p)<c_J(\log X)^3)\ll_J(\log X)^{-J}$. With $J=1$ we get the lower bound for each expectation. The upper bound for $f$ follows by dividing Theorem~\ref{thm:mean} and the Type~II estimate of~\cite[Theorem~1.1]{et} by the number of primes in the interval, asymptotic to $X/(2\log X)$. This proves~\eqref{eq:means}. Markov's inequality for $f$ gives the upper tail.
+\end{proof}
+
+Thus a fixed upper multiple of $(\log X)^3$ suffices outside any prescribed positive exceptional proportion, with the multiple depending on that proportion. The estimate allows the proportion to tend to zero if $T$ grows. It does not show that every prime has a representation.
+
+On each dyadic interval $(Y/2,Y]$ down to $\sqrt X$ take $T=(\log Y)^\varepsilon/2$. Since $\log p=\log Y+O(1)$ there, this gives
+\[
+ (\log p)^{3-\varepsilon}\le D(p)\le f(p)\le(\log p)^{3+\varepsilon}
+\]
+for a proportion tending to one of the odd primes $p\le X$, for each fixed $\varepsilon>0$. Indeed the exceptional proportions tend uniformly to zero on those intervals and primes below $\sqrt X$ have vanishing relative density. This exponent conclusion also follows from the earlier mean bound with its $\log\log X$ factor, as explained in~\cite{typical}.
+
+\sect{Status}
+This draft used AI assistance. Lean checks the Type~I parameter bijection with $d$ squarefree, the trace gap for distinct integral points and the two finite-field counts for the surface and its linear section (\texttt{Certificates/PrimeMean.lean}). The analytic estimate in Theorem~\ref{thm:mean} remains a paper proof.
+
+\newpage
+\appendix
+\section{A direct divisor estimate}\label{sec:appendix}
+For completeness we supply an alternative derivation of Lemma~\ref{lem:weighted}. It uses~\eqref{eq:rho} and a bound for the two polynomial families appearing in the proof. This also explains why only a single logarithm is needed per block before sieving.
+
+\begin{lem}\label{lem:prefix}
+Let $P$ be a polynomial with integer coefficients with $1\le P(n)\le N^{k}$ for $1\le n\le N$, where $k$ is fixed and $N\ge2$. Let $\rho(m)$ count its roots modulo $m$. Suppose $\rho$ is submultiplicative and $\rho(\ell^a)\le C_0$ for every prime power. Then
+\[
+ \sum_{n\le N}\tau(P(n))\ll_{k,C_0} N\sum_{m\le N}\rho(m)/m .
+\]
+\end{lem}
+\begin{proof}
+Write $P(n)$ as a product of primes in nondecreasing order, with multiplicity. Let $b$ be the longest initial product at most $N$, allowing the empty product. If it is the whole product or the next prime is at least $\sqrt N$, then $\tau(P(n))\ll_k\tau(b)$, since at most $2k$ prime factors remain. Sum over $m\mid b$ using
+\[
+ \#\{n\le N:m\mid P(n)\}\le(1+N/m)\rho(m)\le2N\rho(m)/m
+ \qquad(m\le N).
+\]
+Otherwise the next prime is $<\sqrt N$. Multiplying by it would exceed $N$, so $b>\sqrt N$ and the largest prime of $b$ lies in
+$(N^{1/(r+1)},N^{1/r}]$ for some integer $2\le r\le\log N/\log2$. The remaining product has at most $k(r+1)$ prime factors. At least half the divisors of $b$ are $\ge\sqrt b>N^{1/4}$, by pairing complementary divisors. Putting $y=N^{1/r}$, the contribution at this $r$ is therefore
+\begin{equation}\label{eq:prefix}
+ \ll_k N\min(e^{K_1 r},N^{1/16})
+ \sum_{\substack{N^{1/4}<m\le N\\P^+(m)\le y}}\rho(m)/m,
+\end{equation}
+where $P^+$ denotes the largest prime factor and $K_1$ depends only on $k$. The second bound uses $\tau(P(n))\ll_k N^{1/16}$.
+
+Indeed $\tau(P(n))\le \tau(b)\,2^{k(r+1)}$ by submultiplicativity. The complementary divisor pairing bounds $\tau(b)$ by twice the number of admissible divisors. The same number is at least one, so we may use the smaller of the two estimates in~\eqref{eq:prefix}.
+
+Choose $H>4(K_1+1)$ and $\eta=\min(H/\log y,1/2)$. Define $J_\eta$ multiplicatively by $J_\eta(\ell^a)=\ell^{a\eta}-\ell^{(a-1)\eta}$, so $m^\eta=\sum_{d\mid m}J_\eta(d)$. By nonnegativity and submultiplicativity, writing $m=dj$, we obtain
+\[
+ \sum_{\substack{m\le N\\P^+(m)\le y}}\rho(m)m^{\eta-1}
+ \le\left(\sum_{j\le N}\frac{\rho(j)}j\right)
+ \prod_{\ell\le y}\left(1+\frac{C_0(\ell^\eta-1)}{\ell(1-\ell^{\eta-1})}\right),
+\]
+with $P^+(1)=1$. The product is $O_{H,C_0}(1)$ since $\ell^\eta-1\ll_H\log\ell/\log y$, $1-\ell^{\eta-1}\ge1-2^{-1/2}$ and $\sum_{\ell\le y}(\log\ell)/\ell\ll\log y$ over primes.
+
+\newpage
+To see precisely how the saving enters, put $S=\sum_{j\le N}\rho(j)/j$. Since $m>N^{1/4}$ in~\eqref{eq:prefix}, we have
+\[
+ \sum_{\substack{N^{1/4}<m\le N\\P^+(m)\le y}}\frac{\rho(m)}m
+ \le N^{-\eta/4}\sum_{\substack{m\le N\\P^+(m)\le y}}\rho(m)m^{\eta-1}
+ \ll_{H,C_0} N^{-\eta/4} S .
+\]
+The factor $N^{-\eta/4}$ has two forms. When $\eta=H/\log y$ it equals $e^{-Hr/4}$, summable against $e^{K_1r}$. In the other case it is $N^{-1/8}$, which absorbs both $N^{1/16}$ and the $O(\log N)$ choices of $r$. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Alternative proof of Lemma~\ref{lem:weighted}]
+Expand by $s\mid a,r\mid d$ and handle $sr>\sqrt{AD}$ exactly as in the original proof. For $sr\le\sqrt{AD}$ put $A'=2A/s$, $D'=2D/r$, $a=sa'$, $d=rd'$. We seek a bound for
+\[
+ \sum_{a'\le A'}\sum_{d'\le D'}\tau(4s^2r(a')^2 d'+1).
+\]
+With $N=\max(2,A',D')$ the coefficient $4s^2r$ is $O((A'D')^2)$, so the polynomial values are $\le N^k$ for a fixed $k$. If $D'\ge A'$, fix $a'$ and apply Lemma~\ref{lem:prefix} in $d'$. The linear polynomial has at most one root modulo every integer, and its root count is submultiplicative. The resulting bound is $\ll A'D'L$.
+
+If $A'>D'$, fix $d'$ and apply the lemma in $a'$ with root function $\rho_{s^2r d'}$ from Section~\ref{sec:roots}. Its prime-power bounds and submultiplicativity were checked there. By~\eqref{eq:rho}, the result after summing over $d'$ is
+\[
+ \ll A'\sum_{d'\le D'}\sum_{j\le N}\frac{\rho_{s^2r d'}(j)}j
+ \ll A'D'L\log(2sr).
+\]
+In both cases the coefficient $1/(sr)$ of the weight expansion leaves the convergent sum of $\log(2sr)/(s^2r^2)$, proving the claim.
+\end{proof}
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{et} C. Elsholtz and T. Tao. \emph{Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions.} J. Aust. Math. Soc. \textbf{94} (2013), 50--105. Numbering and page references follow \href{https://arxiv.org/pdf/1107.1010v6}{arXiv:1107.1010v6}.
+\bibitem{gk} K. Golubev and A. Kamber. \href{https://doi.org/10.1007/s10711-019-00433-5}{\emph{Cutoff on hyperbolic surfaces.}} Geom. Dedicata \textbf{203} (2019), 225--255. Proposition~7.2, \href{https://arxiv.org/pdf/1712.10149v1\#page=16}{arXiv:1712.10149v1, pp.~16--18}.
+\bibitem{ik} H. Iwaniec and E. Kowalski. \emph{Analytic Number Theory.} American Mathematical Society Colloquium Publications \textbf{53}, Providence, RI, 2004.
+\bibitem{selberg} A. Selberg. \href{https://doi.org/10.1090/pspum/008/0182610}{\emph{On the estimation of Fourier coefficients of modular forms.}} In \emph{Theory of Numbers}, Proc. Sympos. Pure Math. \textbf{8} (1965), 1--15.
+\bibitem{typical} \emph{Disjoint Erd\H{o}s--Straus solutions for almost all primes.} Companion working draft, 14 December 2026, Theorem~1. Source file \texttt{article/typical-primes.tex}.
+\end{thebibliography}
+\endgroup
+\end{document}
