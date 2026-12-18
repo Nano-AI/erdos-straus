@@ -43,7 +43,7 @@ This is an AI-assisted exploration, written with OpenAI Codex and Anthropic Clau
 
 | | |
 |---|---|
-| **Lean proofs** | 196 modules with about 1,800 theorems and lemmas, built on Mathlib |
+| **Lean proofs** | 204 modules with about 1,880 theorems and lemmas, built on Mathlib |
 | **Plain-language guides** | 20 notes in [`research/`](research/README.md), each with examples |
 | **Draft papers** | 31 PDFs in [`output/pdf/`](output/pdf), indexed in [`article/README.md`](article/README.md) |
 | **Search programs** | Python, C and C++ programs with 98 tests |
@@ -63,12 +63,14 @@ Each row is a question we asked and the answer Lean checked. Most answers are ne
 | Can a denominator be a polynomial in p? | Not a simple one. At p = 139,819,681 no denominator of any solution equals f(p)/E when E ≤ 11 and the three lowest coefficients of f are at most 11 in absolute value. Higher coefficients are unrestricted. | [Coordinate](Certificates/Coordinate.lean) | [coordinates](research/coordinates.md) |
 | Can we reach a solution by exchanging two denominators at a time? | Not always. At p = 29,743,561 the moves reach 65 triples and none of them works. | [ExchangeExample](ErdosStraus/ExchangeExample.lean) | [exchanges](research/exchanges.md) |
 | How many solutions do prime powers have? | For almost all primes p, there are K triples for every m/pⁿ with m ≤ M and every n ≥ 1. No denominator repeats, even after removing all factors of p. | [TowerDensity](ErdosStraus/TowerDensity.lean) | [towers](research/towers.md) |
-| Which common divisors can a solution have? | For almost all primes p ≡ 1 modulo 4, every g in a fixed list is the gcd of a solution with two multiples of p. With one multiple of p, exactly the nonsquares modulo p occur. | [GcdDensity](ErdosStraus/GcdDensity.lean) | |
+| Which common divisors can a solution have? | For almost all primes p ≡ 1 modulo 4, every g in a fixed list is the gcd of a solution with two multiples of p. With one multiple of p, exactly the nonsquares modulo p occur. The case of one multiple of p was largely known; see below the table. | [GcdDensity](ErdosStraus/GcdDensity.lean) | |
 | How many solutions can there be? | For every ε > 0, at most C(ε) n^ε √(n/m) sorted triples represent m/n. | [PointwisePower](ErdosStraus/PointwisePower.lean) | [pointwise](research/pointwise.md) |
 | How rare are unsolved primes? | Their proportion among all primes tends to zero. This was already known. | [PrimePairs](ErdosStraus/PrimePairs.lean) | [paired](research/paired.md) |
-| Is one simple test enough? | Unknown. It has not failed for any prime below 100,000,000. Lean checks it below 100,000. | [Nested](ErdosStraus/Nested.lean) | [nested](research/nested.md) |
+| Is one simple test enough? | Unknown. It is a 2010 conjecture of Bello-Hernández, Benito and Fernández, who checked primes below 10¹⁴. Our search covers 10⁹ and Lean checks it below 100,000. Lean also proves it never passes a perfect square. | [Nested](ErdosStraus/Nested.lean), [NestedSign](ErdosStraus/NestedSign.lean) | [nested](research/nested.md) |
 
 "Almost all primes" means the exceptions have relative density zero. That still allows infinitely many exceptions.
+
+On common divisors: that the gcd of a solution with one multiple of p is a nonsquare modulo p follows in one line from Yamamoto's reciprocity condition (Mem. Fac. Sci. Kyushu Univ. Ser. A 19 (1965), 37–47, Lemma 4; see also [Bright and Loughran](https://arxiv.org/abs/1908.02526), Corollary 1.3 and Appendix A). [Kastoris](https://doi.org/10.5281/zenodo.24695011) (November 2026) states it for p ≡ 1 modulo 8 in Proposition 2.2, and Theorem 1.1 there proves a stronger, uniform converse for those primes. What this repository adds is a Lean proof, the case p ≡ 5 modulo 8, and the statement for solutions with two multiples of p. We claim no priority for the sign condition or for the converse when p ≡ 1 modulo 8.
 
 ## A worked example
 
@@ -86,7 +88,7 @@ and read off the triple `(ga, gac, pgc)`:
 4/409 = 1/104 + 1/6136 + 1/627406
 ```
 
-[Lean proves](ErdosStraus/Nested.lean) that a success always gives a solution, and exactly which solutions arise this way. Whether every odd prime passes for some g is open.
+[Lean proves](ErdosStraus/Nested.lean) that a success always gives a solution, and exactly which solutions arise this way. The family goes back to Bello-Hernández, Benito and Fernández ([arXiv:1010.2035](https://arxiv.org/abs/1010.2035)). Whether every odd prime passes for some g is open.
 
 ## Why the problem is hard
 
@@ -124,8 +126,8 @@ lake env lean Certificates/Towers.lean
 Rerun the search behind the last row of the results table:
 
 ```sh
-cc -O2 -o nested_search nested_search.c
-./nested_search 100000000
+cc -O2 -pthread -o cubic_search cubic_search.c -lm
+./cubic_search depth 100000000
 ```
 
 ## Repository layout
@@ -146,7 +148,7 @@ cc -O2 -o nested_search nested_search.c
 ## Open questions
 
 * **The conjecture.** Force a solution for every prime in the six remaining classes.
-* **The one-line test.** Does every odd prime pass the test in [the worked example](#a-worked-example)? This is stronger than the conjecture.
+* **The one-line test.** Does every odd prime pass the test in [the worked example](#a-worked-example)? This is the conjecture of Bello-Hernández, Benito and Fernández, and it is stronger than Erdős–Straus.
 * **Prior work.** Several results here have not been checked against the literature. Pointers are welcome.
 * **Review.** The analytic arguments in the draft papers need a human reader.
 
@@ -156,6 +158,7 @@ cc -O2 -o nested_search nested_search.c
 2. [Erdős, 1950](https://users.renyi.hu/~p_erdos/1950-02.pdf#page=4). The original statement, in Hungarian.
 3. [Elsholtz and Tao, Counting the number of solutions to the Erdős–Straus equation on unit fractions](https://arxiv.org/abs/1107.1010). The two types of solution and the formulation used here, which allows repeated denominators.
 4. [Mihnea and Dumitru](https://arxiv.org/abs/2509.00128). A reported verification through 10¹⁸. It was not rerun here.
+5. [Bello-Hernández, Benito and Fernández, On Egyptian fractions](https://arxiv.org/abs/1010.2035). The source of the one-line test in the worked example, its square obstruction and the conjecture that every prime 1 modulo 4 passes.
 
 [`NOTES.md`](NOTES.md#reading-order) has the longer list.
 
